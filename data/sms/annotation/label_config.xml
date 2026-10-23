@@ -1,0 +1,7 @@
+<View>
+  <Text name="text" value="$text"/>
+  <Choices name="label" toName="text" choice="single" showInline="true">
+    <Choice value="spam"/>
+    <Choice value="ham"/>
+  </Choices>
+</View>

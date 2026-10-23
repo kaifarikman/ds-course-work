@@ -1,0 +1,49 @@
+# Конфигурация сбора. Здесь живут URL, лицензии, цитаты и квоты, а не в коде адаптеров.
+seed: 42
+
+quotas:          # сколько сообщений каждого класса нужно в слепом пуле
+  spam: 100
+  ham: 100
+
+priority: [smishtank, mendeley, nus]   # при дефиците класса добираем из следующего источника
+
+filters:
+  min_chars: 10
+  max_chars: 500
+  min_ascii_ratio: 0.9
+  min_alpha_ratio: 0.5
+  ocr_min_alpha_ratio: 0.65
+
+dedup:
+  near_threshold: 90      # rapidfuzz.fuzz.ratio по нормализованным текстам
+
+mask:
+  enabled: true           # телефоны, ссылки, email → <PHONE>, <URL>, <EMAIL> (только в пуле)
+
+reference:                # базовый датасет, с которым сверяем кандидатов
+  url: https://huggingface.co/datasets/codesignal/sms-spam-collection/resolve/main/sms-spam-collection.csv
+  sha256: 02036afebc8c1b3e034f9dded2dbb15974048aa5e733f564b7b9991e70fa8b97
+
+sources:
+  smishtank:
+    enabled: true
+    label: spam
+    endpoint: https://l0sry40g26.execute-api.us-west-1.amazonaws.com/prod/getsmish
+    site_url: https://smishtank.com/
+    license: "отдельной лицензии нет; условия сайта требуют цитирования"
+    citation: "Timko & Rahman (2023, 2024), SmishTank"
+  nus:
+    enabled: true
+    label: ham
+    url: https://github.com/kite1988/nus-sms-corpus/raw/master/smsCorpus_en_xml_2015.03.09_all.zip
+    years: [2012, 2015]    # UCI вышел в 2011, поэтому берём более поздние сообщения
+    sha256: null           # после первой загрузки впишите сюда хеш из raw/nus/*/corpus.zip.sha256
+    license: "Public domain (по архивной копии сайта корпуса)"
+    citation: "Chen & Kan (2013), NUS SMS Corpus"
+  mendeley:
+    enabled: true
+    url: https://data.mendeley.com/public-files/datasets/f45bkkt8pr/files/edb361de-918d-469f-9106-e84823830665/file_downloaded
+    landing_url: https://data.mendeley.com/datasets/f45bkkt8pr
+    label_map: {spam: spam, smishing: spam}   # ham из этого источника не используется
+    license: "CC BY 4.0"
+    citation: "Mishra & Soni (2022), Mendeley Data"

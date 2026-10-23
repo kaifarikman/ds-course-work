@@ -1,0 +1,48 @@
+{
+  "reference_size": 5096,
+  "sources": {
+    "smishtank": {
+      "fetched": 100,
+      "kept": 30,
+      "filtered:too_long": 41,
+      "filtered:url_only": 7,
+      "filtered:low_alpha": 3,
+      "filtered:non_english": 14,
+      "dup:internal_near": 1,
+      "dup:internal_exact": 4
+    },
+    "mendeley": {
+      "fetched": 1127,
+      "filtered:encoding_noise": 28,
+      "kept": 191,
+      "dup:reference_exact": 735,
+      "dup:reference_near": 100,
+      "dup:internal_exact": 38,
+      "filtered:low_alpha": 3,
+      "filtered:non_english": 9,
+      "dup:internal_near": 23
+    },
+    "nus": {
+      "fetched": 4511,
+      "kept": 2455,
+      "filtered:non_english": 975,
+      "dup:internal_exact": 225,
+      "filtered:too_short": 786,
+      "filtered:low_alpha": 30,
+      "dup:reference_exact": 4,
+      "dup:internal_near": 29,
+      "dup:reference_near": 4,
+      "filtered:url_only": 3
+    }
+  },
+  "shortfall": {},
+  "pool": {
+    "ham": 100,
+    "spam": 100
+  },
+  "pool_by_source": {
+    "nus:ham": 100,
+    "smishtank:spam": 30,
+    "mendeley:spam": 70
+  }
+}
