@@ -1,0 +1,71 @@
+"""Second, independent AI annotator for the 200 collected SMS, followed by agreement statistics.
+
+The model sees only the codebook and the masked text from pool.json; it never sees the first
+annotator's labels, the source or the prior label. Time per message is recorded.
+"""
+import json
+import re
+import time
+
+import requests
+from sklearn.metrics import cohen_kappa_score
+
+from common import RESULTS, ROOT, read_json, save_csv, save_json
+
+MODEL = "qwen3:8b"
+CODEBOOK = (ROOT / "docs/annotation-codebook.md").read_text(encoding="utf-8").split("## Фотографии")[0]
+SYSTEM = ("You are an annotator. Label one SMS as spam or ham strictly following this codebook "
+          "(written in Russian):\n\n" + CODEBOOK +
+          '\n\nAnswer with JSON only: {"label": "spam"} or {"label": "ham"}.')
+
+
+def krippendorff_nominal(pairs):
+    """Krippendorff's alpha for two coders, nominal data, no missing values."""
+    from collections import Counter
+    o = Counter()
+    for a, b in pairs:
+        o[(a, b)] += 1
+        o[(b, a)] += 1
+    n_c = Counter()
+    for (a, _), v in o.items():
+        n_c[a] += v
+    n = sum(n_c.values())
+    d_o = sum(v for (a, b), v in o.items() if a != b) / n
+    d_e = sum(n_c[a] * n_c[b] for a in n_c for b in n_c if a != b) / (n * (n - 1))
+    return 1 - d_o / d_e
+
+
+def main():
+    tasks = read_json(ROOT / "data/sms/annotation/ai_annotations.json")
+    rows = []
+    for task in tasks:
+        text = task["data"]["text"]
+        start = time.perf_counter()
+        body = requests.post("http://localhost:11434/api/chat", timeout=300, json=dict(
+            model=MODEL, stream=False, format="json", think=False, options=dict(temperature=0, seed=42),
+            messages=[dict(role="system", content=SYSTEM), dict(role="user", content=text)])).json()
+        seconds = time.perf_counter() - start
+        try:
+            label = json.loads(body["message"]["content"])["label"].strip().lower()
+        except (ValueError, KeyError, AttributeError):
+            label = re.findall(r"spam|ham", body["message"]["content"].lower())[0]
+        first = task["annotations"][0]["result"][0]["value"]["choices"][0]
+        rows.append(dict(id=task["data"]["pool_id"], annotator_1=first, annotator_2=label,
+                         agree=int(first == label), seconds_annotator_2=round(seconds, 3)))
+    save_csv(RESULTS / "sms_second_annotation.csv", rows)
+    a1 = [r["annotator_1"] for r in rows]
+    a2 = [r["annotator_2"] for r in rows]
+    summary = dict(
+        items=len(rows), annotator_1="Claude (first pass, codebook, self-review)",
+        annotator_2=f"{MODEL} via Ollama, temperature 0, blind to annotator 1",
+        percent_agreement=sum(r["agree"] for r in rows) / len(rows),
+        cohen_kappa=cohen_kappa_score(a1, a2), krippendorff_alpha=krippendorff_nominal(zip(a1, a2)),
+        confusion={f"{x}->{y}": sum(1 for r in rows if (r["annotator_1"], r["annotator_2"]) == (x, y))
+                   for x in ("spam", "ham") for y in ("spam", "ham")},
+        mean_seconds_annotator_2=sum(r["seconds_annotator_2"] for r in rows) / len(rows))
+    save_json(RESULTS / "sms_agreement.json", summary)
+    print(summary)
+
+
+if __name__ == "__main__":
+    main()

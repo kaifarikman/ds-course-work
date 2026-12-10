@@ -1,0 +1,40 @@
+{
+  "frames": 55,
+  "accepted": 54,
+  "review_seconds_total": 195,
+  "review_edits": {
+    "dropped": 89,
+    "added": 74,
+    "draft_boxes": 858
+  },
+  "real_frames_by_source": {
+    "own": 25,
+    "openimages-v7": 54
+  },
+  "coverage": [
+    {
+      "label": "car",
+      "accepted_boxes": 449,
+      "accepted_frames": 66,
+      "needed": 0
+    },
+    {
+      "label": "person",
+      "accepted_boxes": 231,
+      "accepted_frames": 50,
+      "needed": 0
+    },
+    {
+      "label": "traffic light",
+      "accepted_boxes": 200,
+      "accepted_frames": 55,
+      "needed": 0
+    },
+    {
+      "label": "traffic sign",
+      "accepted_boxes": 344,
+      "accepted_frames": 63,
+      "needed": 0
+    }
+  ]
+}

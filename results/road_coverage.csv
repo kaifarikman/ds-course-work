@@ -1,5 +1,5 @@
-label,raw_boxes,raw_frames,accepted_boxes,accepted_frames,needed
-car,64,23,63,22,28
-person,92,23,85,19,31
-traffic light,57,13,52,12,38
-traffic sign,223,23,198,21,29
+label,accepted_boxes,accepted_frames,needed
+car,449,66,0
+person,231,50,0
+traffic light,200,55,0
+traffic sign,344,63,0

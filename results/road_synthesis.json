@@ -1,0 +1,48 @@
+{
+  "recipe": "flip-scale-shift-brightness-contrast-v1",
+  "per_parent": 2,
+  "development_parents": 3000,
+  "generated": 6000,
+  "unique_pixels": 6000,
+  "redraws": 797,
+  "dropped_boxes": 713,
+  "flips": {
+    "0": 2907,
+    "1": 3093
+  },
+  "splits": {
+    "fold1": {
+      "eligible": 4800,
+      "selected": 3500,
+      "parents": 2238
+    },
+    "fold2": {
+      "eligible": 4800,
+      "selected": 3500,
+      "parents": 2238
+    },
+    "fold3": {
+      "eligible": 4800,
+      "selected": 3500,
+      "parents": 2238
+    },
+    "fold4": {
+      "eligible": 4798,
+      "selected": 3500,
+      "parents": 2234
+    },
+    "fold5": {
+      "eligible": 4802,
+      "selected": 3500,
+      "parents": 2242
+    },
+    "final": {
+      "eligible": 6000,
+      "selected": 3500,
+      "parents": 2497
+    }
+  },
+  "generation_wall_seconds": 18.411,
+  "generation_cpu_user_seconds": 144.91,
+  "timing_note": "measured with zsh time for the whole pool of 6000 variants on all CPU cores"
+}

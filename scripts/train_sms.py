@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import math
+import random
+import re
 import resource
 import sys
 import time
@@ -22,6 +24,29 @@ def assess(y, probability):
     return dict(f1_spam=f1_score(y,pred,zero_division=0), macro_f1=f1_score(y,pred,average="macro"),
                 precision=precision_score(y,pred,zero_division=0),recall=recall_score(y,pred,zero_division=0),
                 loss=log_loss(y,probability,labels=[0,1]),confusion=confusion_matrix(y,pred,labels=[0,1]).tolist())
+
+
+WORD = re.compile(r"(?<![<&\w])[A-Za-z]{4,}(?![\w>;])")
+
+
+def perturb(rows, kind, level, seed):
+    """Swap two adjacent interior letters, or invert letter case, in a share of eligible words.
+    Placeholders such as <URL>, HTML entities and numbers are never touched."""
+    out, changed = [], 0
+    for r in rows:
+        rng = random.Random(f"{seed}|{kind}|{level}|{r['id']}")
+        def edit(m):
+            w = m.group()
+            if rng.random() >= level:
+                return w
+            if kind == "case_inversion":
+                return w.swapcase()
+            i = rng.randrange(1, len(w) - 2)
+            return w[:i] + w[i + 1] + w[i] + w[i + 2:]
+        text = WORD.sub(edit, r["text"])
+        changed += text != r["text"]
+        out.append({**r, "text": text})
+    return out, changed
 
 
 def run(split, mode, pilot):
@@ -85,6 +110,14 @@ def run(split, mode, pilot):
                 steps=steps,batch=batch,protocol_sha256=sha256(ROOT/"configs/protocol.yaml"),
                 train_digest=hashlib.sha256("\n".join(r["id"]+" "+r["text"] for r in train).encode()).hexdigest(),
                 **assess(truth,prob))
+    if split=="final" and not pilot:
+        for kind,levels in settings["robustness"].items():
+            for level in levels:
+                noisy,changed=perturb(eval_set,kind,level,cfg["seed"])
+                p_noisy=model.predict_proba(features.transform([r["text"] for r in noisy]))[:,1]
+                result[f"{kind}_{level}"]=dict(changed_messages=changed,messages=len(noisy),**assess(truth,p_noisy))
+                save_csv(out/f"predictions_{kind}_{level}.csv",(dict(id=r["id"],group=r["group"],label=r["label"],p_spam=float(p))
+                                    for r,p in zip(eval_set,p_noisy,strict=True)))
     save_json(out/"metrics.json",result)
     if pilot: save_json(RESULTS/"sms_pilot.json",result)
     print(result)

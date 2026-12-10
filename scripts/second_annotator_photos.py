@@ -1,0 +1,139 @@
+"""Second, independent AI annotator for the accepted real frames (own + Open Images), and agreement.
+
+qwen2.5vl:7b sees only the image and the class rules; never annotator 1's boxes. The image is resized
+to sides that are multiples of 28 (Qwen2.5-VL patch grid) so the returned pixel coordinates refer to
+the image actually sent; they are scaled back to the original frame.
+Agreement: boxes matched per class at IoU >= 0.5 (greedy by IoU), and Cohen's kappa on
+"frame contains class" decisions (frames x 4 classes).
+"""
+import base64
+import io
+import json
+import re
+import time
+
+import numpy as np
+import requests
+from PIL import Image
+from sklearn.metrics import cohen_kappa_score
+
+from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_csv, save_json
+
+MODEL = "qwen2.5vl:7b"
+PROMPT = (
+    "You annotate a street photo for object detection. Find every visible object of these classes:\n"
+    "- car: passenger cars, SUVs, minivans (parked too). Not buses, trucks, vans for cargo, motorcycles, bicycles.\n"
+    "- person: a pedestrian on foot. Not drivers, not cyclists or motorcyclists riding, not people inside vehicles, "
+    "not pictures of people.\n"
+    "- traffic light: one road or pedestrian signal housing, any side. Not the pole, not countdown timers.\n"
+    "- traffic sign: the face of a road sign (regulatory, warning, direction, parking). Not the back side, not "
+    "street-name plates, shop signs or advertising.\n"
+    "Skip objects whose shorter side is below 8 pixels or that you can only guess.\n"
+    'Answer with JSON only: [{"label": "car", "bbox_2d": [x1, y1, x2, y2]}, ...] in pixel coordinates of this image.'
+)
+
+
+def resize(image, limit=1008):
+    w, h = image.size
+    scale = min(1.0, limit / max(w, h))
+    nw, nh = max(28, round(w * scale / 28) * 28), max(28, round(h * scale / 28) * 28)
+    return image.resize((nw, nh), Image.BICUBIC)
+
+
+def annotate(path):
+    with Image.open(path) as im:
+        image = im.convert("RGB")
+    sent = resize(image)
+    buffer = io.BytesIO()
+    sent.save(buffer, format="JPEG", quality=92)
+    start = time.perf_counter()
+    body = requests.post("http://localhost:11434/api/chat", timeout=900, json=dict(
+        model=MODEL, stream=False, options=dict(temperature=0, seed=42, num_predict=3000),
+        messages=[dict(role="user", content=PROMPT, images=[base64.b64encode(buffer.getvalue()).decode()])])).json()
+    seconds = time.perf_counter() - start
+    text = body["message"]["content"]
+    match = re.search(r"\[.*\]", text, re.S)
+    try:
+        items = json.loads(match.group()) if match else []
+    except ValueError:
+        items = [json.loads(m) for m in re.findall(r"\{[^{}]*\}", text) if '"bbox_2d"' in m]
+    sx, sy = image.size[0] / sent.size[0], image.size[1] / sent.size[1]
+    boxes = []
+    for it in items:
+        label = str(it.get("label", "")).strip().lower()
+        box = it.get("bbox_2d")
+        if label in CLASSES and isinstance(box, list) and len(box) == 4:
+            x1, y1, x2, y2 = box[0] * sx, box[1] * sy, box[2] * sx, box[3] * sy
+            if x2 > x1 and y2 > y1:
+                boxes.append((CLASSES.index(label), x1, y1, x2, y2))
+    return boxes, image.size, seconds
+
+
+def first_annotator(label_path, size):
+    w, h = size
+    out = []
+    for line in (ROOT / label_path).read_text().splitlines():
+        k, x, y, bw, bh = line.split()
+        x, y, bw, bh = float(x) * w, float(y) * h, float(bw) * w, float(bh) * h
+        out.append((int(k), x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2))
+    return out
+
+
+def iou(a, b):
+    x1, y1, x2, y2 = max(a[1], b[1]), max(a[2], b[2]), min(a[3], b[3]), min(a[4], b[4])
+    inter = max(0, x2 - x1) * max(0, y2 - y1)
+    return inter / ((a[3] - a[1]) * (a[4] - a[2]) + (b[3] - b[1]) * (b[4] - b[2]) - inter)
+
+
+def match(a, b):
+    pairs = sorted(((iou(x, y), i, j) for i, x in enumerate(a) for j, y in enumerate(b) if x[0] == y[0]), reverse=True)
+    used_a, used_b, ious = set(), set(), []
+    for v, i, j in pairs:
+        if v >= 0.5 and i not in used_a and j not in used_b:
+            used_a.add(i); used_b.add(j); ious.append((a[i][0], v))
+    return ious
+
+
+def main():
+    frames = read_csv(MANIFESTS / "road/real.csv")
+    rows, presence_1, presence_2 = [], [], []
+    totals = {k: dict(a1=0, a2=0, matched=0, ious=[]) for k in CLASSES}
+    for r in frames:
+        boxes2, size, seconds = annotate(ROOT / r["image"])
+        boxes1 = first_annotator(r["label"], size)
+        matched = match(boxes1, boxes2)
+        for k, name in enumerate(CLASSES):
+            totals[name]["a1"] += sum(b[0] == k for b in boxes1)
+            totals[name]["a2"] += sum(b[0] == k for b in boxes2)
+            totals[name]["matched"] += sum(c == k for c, _ in matched)
+            totals[name]["ious"] += [v for c, v in matched if c == k]
+            presence_1.append(int(any(b[0] == k for b in boxes1)))
+            presence_2.append(int(any(b[0] == k for b in boxes2)))
+        rows.append(dict(id=r["id"], source=r["source"], boxes_annotator_1=len(boxes1), boxes_annotator_2=len(boxes2),
+                         matched_iou50=len(matched), seconds_annotator_2=round(seconds, 2),
+                         boxes_2=json.dumps([[CLASSES[b[0]], *map(lambda v: round(v, 1), b[1:])] for b in boxes2])))
+        print(r["file"], len(boxes1), len(boxes2), len(matched), round(seconds, 1), flush=True)
+    save_csv(RESULTS / "photo_second_annotation.csv", rows)
+    per_class = {}
+    for name, t in totals.items():
+        p = t["matched"] / t["a2"] if t["a2"] else 0.0
+        rc = t["matched"] / t["a1"] if t["a1"] else 0.0
+        per_class[name] = dict(boxes_annotator_1=t["a1"], boxes_annotator_2=t["a2"], matched_iou50=t["matched"],
+                               share_of_a1_matched=rc, share_of_a2_matched=p,
+                               f1_agreement=2 * p * rc / (p + rc) if p + rc else 0.0,
+                               mean_iou_matched=float(np.mean(t["ious"])) if t["ious"] else None)
+    a1 = sum(t["a1"] for t in totals.values()); a2 = sum(t["a2"] for t in totals.values())
+    m = sum(t["matched"] for t in totals.values())
+    summary = dict(frames=len(frames), annotator_1="Claude (YOLO11x/Open Images draft + review by codebook)",
+                   annotator_2=f"{MODEL} via Ollama, temperature 0, blind",
+                   box_f1_agreement_iou50=2 * m / (a1 + a2), per_class=per_class,
+                   presence_items=len(presence_1),
+                   presence_percent_agreement=float(np.mean(np.array(presence_1) == np.array(presence_2))),
+                   presence_cohen_kappa=float(cohen_kappa_score(presence_1, presence_2)),
+                   mean_seconds_annotator_2=float(np.mean([r["seconds_annotator_2"] for r in rows])))
+    save_json(RESULTS / "photo_agreement.json", summary)
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()

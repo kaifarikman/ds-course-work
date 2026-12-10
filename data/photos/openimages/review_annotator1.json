@@ -1,0 +1,958 @@
+{
+ "annotator": "Claude (annotator 1), draft = YOLO11x + Open Images human sign boxes, then review by codebook",
+ "review_seconds_total": 195,
+ "frames": {
+  "e9a622da36f44229": {
+   "drop": [
+    10,
+    13,
+    17
+   ],
+   "add": [
+    [
+     3,
+     152,
+     78,
+     330,
+     250
+    ],
+    [
+     3,
+     64,
+     384,
+     104,
+     422
+    ],
+    [
+     3,
+     42,
+     380,
+     68,
+     406
+    ]
+   ],
+   "note": "drivers inside vehicles removed; unclear object on gantry removed; direction and parking signs added"
+  },
+  "da74bb2b26b1bc3a": {
+   "drop": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ],
+   "add": [],
+   "note": "occupants of hot rod, people on billboard and street-name plate removed"
+  },
+  "d67533156d52e10c": {
+   "drop": [
+    2
+   ],
+   "add": [
+    [
+     3,
+     178,
+     520,
+     197,
+     541
+    ]
+   ],
+   "note": "cyclist is a rider; small red regulatory sign added"
+  },
+  "c7b1e6f7c38fa1a0": {
+   "drop": [],
+   "add": [
+    [
+     3,
+     878,
+     427,
+     897,
+     470
+    ]
+   ],
+   "note": "white regulatory plate on the pole added"
+  },
+  "b657fb701244d7c6": {
+   "drop": [],
+   "add": [
+    [
+     3,
+     780,
+     240,
+     803,
+     266
+    ]
+   ],
+   "note": "no-U-turn sign added"
+  },
+  "9c7e9f0b7713352b": {
+   "drop": [],
+   "add": [],
+   "note": "street-name plates not labelled by codebook"
+  },
+  "7a70cee165246048": {
+   "drop": [
+    0
+   ],
+   "add": [
+    [
+     3,
+     708,
+     66,
+     751,
+     132
+    ],
+    [
+     2,
+     0,
+     22,
+     145,
+     90
+    ],
+    [
+     2,
+     88,
+     318,
+     140,
+     335
+    ]
+   ],
+   "note": "cyclist removed; NO MOTORIZED VEHICLES plate and two horizontal signal heads added"
+  },
+  "77bbdd2308cb2cad": {
+   "drop": [
+    1,
+    13
+   ],
+   "add": [],
+   "note": "cyclist removed; inner duplicate of the pedestrian signal removed"
+  },
+  "5efd8178715f0d89": {
+   "drop": [
+    19,
+    20
+   ],
+   "add": [
+    [
+     3,
+     650,
+     266,
+     762,
+     291
+    ],
+    [
+     3,
+     560,
+     263,
+     620,
+     280
+    ],
+    [
+     3,
+     561,
+     280,
+     620,
+     292
+    ],
+    [
+     3,
+     250,
+     312,
+     273,
+     323
+    ]
+   ],
+   "note": "street-name plate and unclear box removed; overhead guide signs added"
+  },
+  "5e0a138b32ed3dbf": {
+   "drop": [
+    10,
+    11
+   ],
+   "add": [
+    [
+     3,
+     451,
+     156,
+     505,
+     219
+    ],
+    [
+     3,
+     848,
+     143,
+     903,
+     247
+    ],
+    [
+     3,
+     922,
+     148,
+     995,
+     218
+    ],
+    [
+     3,
+     284,
+     435,
+     332,
+     494
+    ],
+    [
+     3,
+     860,
+     443,
+     905,
+     497
+    ],
+    [
+     3,
+     903,
+     404,
+     938,
+     455
+    ],
+    [
+     3,
+     695,
+     475,
+     713,
+     492
+    ],
+    [
+     3,
+     693,
+     493,
+     715,
+     516
+    ]
+   ],
+   "note": "group box over the gantry removed; individual signs added"
+  },
+  "4b3189f87731c7d0": {
+   "drop": [],
+   "add": [],
+   "note": "dense far pedestrians accepted from draft"
+  },
+  "47bf14d20a0ea25f": {
+   "drop": [
+    13,
+    25
+   ],
+   "add": [],
+   "note": "driver inside car and street-name plate removed"
+  },
+  "243cb9f462917e8a": {
+   "drop": [
+    15
+   ],
+   "add": [
+    [
+     3,
+     66,
+     347,
+     102,
+     371
+    ],
+    [
+     3,
+     765,
+     387,
+     791,
+     421
+    ]
+   ],
+   "note": "duplicate signal box removed; yield sign and red-white plate added"
+  },
+  "e2d374466ed3743a": {
+   "drop": [
+    21
+   ],
+   "add": [
+    [
+     3,
+     870,
+     238,
+     915,
+     288
+    ],
+    [
+     3,
+     66,
+     207,
+     99,
+     228
+    ]
+   ],
+   "note": "person inside car removed; tow-away and DO NOT plates added"
+  },
+  "45f9b594fd32feb1": {
+   "drop": [
+    18,
+    24,
+    27,
+    28,
+    29,
+    30,
+    41,
+    42,
+    47
+   ],
+   "add": [
+    [
+     3,
+     226,
+     286,
+     358,
+     388
+    ],
+    [
+     3,
+     272,
+     388,
+     340,
+     410
+    ]
+   ],
+   "note": "people inside cars, a truck, unclear far boxes and a sign back removed; overhead direction sign added"
+  },
+  "ff34bd4af5e3f7c4": {
+   "drop": [],
+   "add": [],
+   "note": "accepted"
+  },
+  "f6199f9633be7c5d": {
+   "drop": [
+    5,
+    9,
+    12
+   ],
+   "add": [
+    [
+     3,
+     480,
+     0,
+     1024,
+     768
+    ]
+   ],
+   "note": "two partial stop-sign boxes replaced by one box over the visible face; sign back removed"
+  },
+  "efac4488147bcaa4": {
+   "drop": [],
+   "add": [],
+   "note": "accepted; bus not labelled"
+  },
+  "d7deef955e16cc20": {
+   "drop": [
+    9
+   ],
+   "add": [],
+   "note": "unclear small box removed; utility jeep not labelled as car"
+  },
+  "ce0731a57599ab5b": {
+   "drop": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "add": [
+    [
+     3,
+     38,
+     325,
+     108,
+     377
+    ],
+    [
+     3,
+     581,
+     447,
+     607,
+     477
+    ],
+    [
+     3,
+     896,
+     374,
+     914,
+     393
+    ]
+   ],
+   "note": "level-crossing signals are not road traffic lights; crossing sign, keep-left and far round sign added"
+  },
+  "ca9831058cb63318": {
+   "drop": [
+    6,
+    10,
+    11,
+    13
+   ],
+   "add": [],
+   "note": "backs of round signs and a person inside a car removed"
+  },
+  "b8a3f2ea385e45b3": {
+   "drop": [
+    21,
+    22
+   ],
+   "add": [
+    [
+     3,
+     865,
+     6,
+     937,
+     28
+    ],
+    [
+     3,
+     724,
+     146,
+     789,
+     167
+    ],
+    [
+     3,
+     907,
+     147,
+     931,
+     190
+    ],
+    [
+     3,
+     539,
+     145,
+     559,
+     170
+    ],
+    [
+     3,
+     429,
+     157,
+     451,
+     188
+    ],
+    [
+     3,
+     525,
+     83,
+     548,
+     116
+    ],
+    [
+     3,
+     320,
+     141,
+     339,
+     170
+    ]
+   ],
+   "note": "passengers in a taxi removed; ONE WAY and regulatory signs added"
+  },
+  "ab4683781632491c": {
+   "drop": [
+    12,
+    14
+   ],
+   "add": [
+    [
+     3,
+     711,
+     246,
+     755,
+     290
+    ]
+   ],
+   "note": "cut dark objects at the bottom edge removed; no-parking sign added"
+  },
+  "aa16deaffe1bff25": {
+   "drop": [
+    7
+   ],
+   "add": [
+    [
+     3,
+     693,
+     447,
+     732,
+     484
+    ],
+    [
+     3,
+     379,
+     355,
+     402,
+     380
+    ],
+    [
+     3,
+     4,
+     333,
+     35,
+     360
+    ],
+    [
+     3,
+     473,
+     292,
+     494,
+     312
+    ],
+    [
+     3,
+     604,
+     294,
+     626,
+     314
+    ]
+   ],
+   "note": "own-vehicle hood removed; keep-left, warning and parking signs added"
+  },
+  "a7c91fcbe2e958ce": {
+   "drop": [
+    2
+   ],
+   "add": [
+    [
+     3,
+     584,
+     110,
+     645,
+     197
+    ]
+   ],
+   "note": "blurred edge object removed; pedestrian-crossing sign added"
+  },
+  "a73131b1a97b999d": {
+   "drop": [],
+   "add": [],
+   "note": "accepted; bus and motorcycle not labelled"
+  },
+  "a60a058fa04eeed0": {
+   "drop": [
+    21
+   ],
+   "add": [
+    [
+     3,
+     978,
+     296,
+     1020,
+     334
+    ],
+    [
+     3,
+     212,
+     322,
+     230,
+     348
+    ],
+    [
+     3,
+     647,
+     330,
+     667,
+     350
+    ]
+   ],
+   "note": "bus driver removed; warning and ONE WAY signs added"
+  },
+  "a0766aebae64a7bf": {
+   "drop": [],
+   "add": [],
+   "note": "accepted; old SUV labelled car"
+  },
+  "989532067e3483bb": {
+   "drop": [
+    12,
+    15,
+    19
+   ],
+   "add": [
+    [
+     3,
+     585,
+     183,
+     615,
+     217
+    ],
+    [
+     3,
+     803,
+     293,
+     845,
+     335
+    ],
+    [
+     3,
+     189,
+     292,
+     222,
+     304
+    ]
+   ],
+   "note": "tram driver, car occupant and motorcyclist removed; turn-prohibition and one-way signs added"
+  },
+  "97293a439963c5f2": {
+   "drop": [],
+   "add": [
+    [
+     3,
+     421,
+     280,
+     495,
+     316
+    ]
+   ],
+   "note": "supplementary plate under no-entry sign added; street-name and private-parking plates not labelled"
+  },
+  "9534dcd470194472": {
+   "drop": [
+    0
+   ],
+   "add": [],
+   "note": "cyclist removed; bus not labelled"
+  },
+  "94c99b3aea7ee041": {
+   "drop": [],
+   "add": [],
+   "note": "accepted; signal backs kept as traffic lights; trucks not labelled"
+  },
+  "8f6b5a81b9cecc3e": {
+   "drop": [
+    3,
+    5,
+    6,
+    9,
+    11,
+    13
+   ],
+   "add": [],
+   "note": "motorcycle riders, a cargo truck and unclear boxes removed"
+  },
+  "85d86e58ea8df974": {
+   "drop": [
+    4,
+    5,
+    7,
+    11
+   ],
+   "add": [
+    [
+     3,
+     918,
+     203,
+     956,
+     265
+    ]
+   ],
+   "note": "scooter riders removed; parking sign added"
+  },
+  "1facf3b79b412cf8": {
+   "drop": [
+    0,
+    2
+   ],
+   "add": [],
+   "note": "cyclist and an unclear box removed"
+  },
+  "f5c34a3ee9a0860f": {
+   "exclude": "frame stored rotated by 90 degrees",
+   "drop": [],
+   "add": []
+  },
+  "afd383a6b94c70f3": {
+   "drop": [
+    0,
+    2
+   ],
+   "add": [],
+   "note": "back of a stop sign and countdown timer removed"
+  },
+  "ad9a8dc4642fc95f": {
+   "drop": [],
+   "add": [
+    [
+     3,
+     281,
+     0,
+     420,
+     72
+    ]
+   ],
+   "note": "partly visible priority-road sign added"
+  },
+  "c1034d2988b33706": {
+   "drop": [
+    1
+   ],
+   "add": [],
+   "note": "source box marked the signal as a sign; kept as traffic light only"
+  },
+  "8df8d4edab0bd9fa": {
+   "drop": [
+    1
+   ],
+   "add": [],
+   "note": "push-button information plate is not a traffic sign"
+  },
+  "8d1e53413cd9c13f": {
+   "drop": [],
+   "add": [],
+   "note": "accepted"
+  },
+  "821f75f1f4061c79": {
+   "drop": [
+    4
+   ],
+   "add": [
+    [
+     3,
+     463,
+     368,
+     630,
+     426
+    ],
+    [
+     3,
+     50,
+     590,
+     192,
+     763
+    ]
+   ],
+   "note": "back of a signal removed; track plate and CHECK FOR APPROACHING TRAINS sign added"
+  },
+  "81da569b065335f6": {
+   "drop": [
+    5,
+    6,
+    8,
+    9
+   ],
+   "add": [],
+   "note": "trucks and a sign back removed; private IN arrow not labelled"
+  },
+  "80baa9ad9e61c6a1": {
+   "drop": [
+    5
+   ],
+   "add": [
+    [
+     3,
+     749,
+     235,
+     767,
+     254
+    ]
+   ],
+   "note": "unclear box removed; no-left-turn sign added"
+  },
+  "7f8fa84cf0f95971": {
+   "drop": [
+    9
+   ],
+   "add": [
+    [
+     3,
+     752,
+     321,
+     784,
+     337
+    ],
+    [
+     3,
+     965,
+     282,
+     1000,
+     308
+    ]
+   ],
+   "note": "false car box removed; RAMP and lane signs added"
+  },
+  "7f41370fa8018909": {
+   "drop": [
+    2,
+    6
+   ],
+   "add": [
+    [
+     3,
+     430,
+     388,
+     457,
+     414
+    ],
+    [
+     3,
+     428,
+     425,
+     456,
+     452
+    ],
+    [
+     3,
+     440,
+     458,
+     466,
+     490
+    ],
+    [
+     3,
+     319,
+     478,
+     361,
+     511
+    ]
+   ],
+   "note": "motorcyclist and unclear box removed; speed, parking and supplementary signs added"
+  },
+  "7ebeee3412864b41": {
+   "drop": [
+    0,
+    1,
+    2
+   ],
+   "add": [
+    [
+     3,
+     390,
+     88,
+     645,
+     472
+    ],
+    [
+     3,
+     376,
+     414,
+     572,
+     534
+    ]
+   ],
+   "note": "level-crossing lights are not road traffic lights; crossbuck and TRACKS plate added"
+  },
+  "7de4d90206cb3554": {
+   "drop": [],
+   "add": [
+    [
+     3,
+     748,
+     200,
+     800,
+     370
+    ],
+    [
+     3,
+     763,
+     372,
+     810,
+     458
+    ]
+   ],
+   "note": "route-marker signs on the pole added; street-name plate not labelled"
+  },
+  "79445a6e49ee53b9": {
+   "drop": [
+    12
+   ],
+   "add": [
+    [
+     3,
+     463,
+     183,
+     486,
+     210
+    ],
+    [
+     3,
+     996,
+     350,
+     1024,
+     385
+    ]
+   ],
+   "note": "tram passenger removed; ONE WAY and turn signs added"
+  },
+  "fd9057ccc7dee19f": {
+   "drop": [],
+   "add": [],
+   "note": "accepted"
+  },
+  "f9796848b90791a9": {
+   "drop": [
+    2
+   ],
+   "add": [],
+   "note": "pole box removed; signal housings seen from below kept"
+  },
+  "1e77e36490ba8249": {
+   "drop": [
+    24,
+    25
+   ],
+   "add": [],
+   "note": "bus driver and passenger removed"
+  },
+  "472433c727aa4d93": {
+   "drop": [
+    7,
+    8,
+    29
+   ],
+   "add": [],
+   "note": "motorcyclist and people inside cars removed; pedestrian signal housings kept"
+  },
+  "1aae1ebd06a23670": {
+   "drop": [],
+   "add": [
+    [
+     3,
+     677,
+     150,
+     746,
+     200
+    ],
+    [
+     3,
+     777,
+     131,
+     790,
+     150
+    ]
+   ],
+   "note": "direction and regulatory signs added"
+  },
+  "1e77cd8bee353623": {
+   "drop": [],
+   "add": [
+    [
+     3,
+     502,
+     312,
+     602,
+     345
+    ],
+    [
+     3,
+     706,
+     412,
+     762,
+     446
+    ],
+    [
+     3,
+     945,
+     380,
+     982,
+     428
+    ]
+   ],
+   "note": "direction signs added; service and advertising boards not labelled"
+  }
+ },
+ "extra_person_batch": "4 frames added after the first pass left person at 46 accepted frames",
+ "review_seconds_scope": "measured wall-clock for the first 51 frames only; the 4-frame person batch was not timed"
+}
