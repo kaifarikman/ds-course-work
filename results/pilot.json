@@ -1,0 +1,45 @@
+{
+  "task": "road",
+  "pilot": true,
+  "device": "mps",
+  "torch": "2.15.0",
+  "ultralytics": "8.4.225",
+  "settings": {
+    "train_frames": 256,
+    "validation_frames": 64,
+    "image_size": 640,
+    "batch": 4,
+    "epochs": 3
+  },
+  "signature": "89dbf64257e4f2c5a97c77a3269d9b078e54cf884c072f0e85a46fb9f7207166",
+  "manifest_sha256": "c775d5b5603e74d389fab9ffc6d4ae723660dc57801c0d22cfc1a4ba8c9b9e3f",
+  "initial_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "final_weights": "runs/pilot-road/89dbf64257e4/detector/weights/last.pt",
+  "final_weights_sha256": "49bbdf1990f13f0b92c90d69442eb303099204895afe8f45918c38e33e1b816d",
+  "restarted_after_epoch": 1,
+  "total_optimizer_updates": 192,
+  "epoch_seconds": [
+    20.736348832957447,
+    8.62964545795694,
+    8.050751707982272
+  ],
+  "first_batch_seconds": 8.62270070798695,
+  "warm_mean_batch_seconds": 0.0952380742808735,
+  "validation_seconds_per_frame": 0.01914468923435682,
+  "peak_rss_bytes": 865058816,
+  "peak_mps_driver_bytes_sampled_per_batch": 1327775744,
+  "last_epoch_metrics": {
+    "metrics/precision(B)": 0.37572,
+    "metrics/recall(B)": 0.21404,
+    "metrics/mAP50(B)": 0.20012,
+    "metrics/mAP50-95(B)": 0.08338,
+    "val/box_loss": 2.18871,
+    "val/cls_loss": 1.60595,
+    "val/dfl_loss": 1.32877
+  },
+  "projected_detector_hours_p10_p90": [
+    1.03269051738072,
+    1.1715454160438799
+  ],
+  "projection_assumptions": "24 runs, one largest-mode pass (50 real frames assumed), one validation and save per run; excludes data preparation, robustness tests and resume overhead."
+}

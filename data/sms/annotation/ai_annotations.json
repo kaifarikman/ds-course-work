@@ -1,0 +1,5202 @@
+[
+ {
+  "id": 1,
+  "data": {
+   "pool_id": "m0001",
+   "text": "Yeah I did... is that awful? Let me make that last text reflect that.Tack on \"hahaha\" to the beginning"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0001",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "data": {
+   "pool_id": "m0002",
+   "text": "Add <EMAIL> to your address book toensure you receive all invitations and cards in your inbox"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0002",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "data": {
+   "pool_id": "m0003",
+   "text": "M still in metro. Will reach by  <DECIMAL>  . Good Morning."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0003",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "data": {
+   "pool_id": "m0004",
+   "text": "Do you want a New Nokia 3510i Colour Phone Delivered Tomorrow? With 100 FREE text + FREE camcorder Reply or Call <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0004",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "data": {
+   "pool_id": "m0005",
+   "text": "00:10 Transcript Hello, this is a delivery notification. We are contacting you because there may be an issue with the delivery address of your package. Please visit the website, <URL> before September 29 ST to verify your order or delivery information. If not processed by the deadline, the package will be returned to the sender."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0005",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "data": {
+   "pool_id": "m0006",
+   "text": "YOUR CHANCE TO BE ON A REALITY FANTASY SHOW call now = <PHONE> Just 20p per min NTT Ltd"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0006",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "data": {
+   "pool_id": "m0007",
+   "text": "You have been randomly selected for a BestBuy gift. Get your $1000 gift card at <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0007",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "data": {
+   "pool_id": "m0008",
+   "text": "Hello! The TikTok team is currently looking for part-time remote assistants. • Only 1 hour of work per day • Daily earnings: $200–$600, paid every day • After completing 5 days, receive an additional $1,200 base bonus If you are 18 or older and interested in getting started, feel free to contact us through WhatsApp or Telegram. We’d be happy to connect with you. WhatsApp: <PHONE> Telegram: @Ay7201"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0008",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "data": {
+   "pool_id": "m0009",
+   "text": "You are entitled to update to the latest colour camera mobile for Free! Call The Mobile Update VCo FREE on <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0009",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "data": {
+   "pool_id": "m0010",
+   "text": "Courtsy reminder: payment on your NAB Visa Card is now overdue. Please refer to your statement for payment options or call <PHONE> Thank you"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0010",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "data": {
+   "pool_id": "m0011",
+   "text": "Well I mean theres the parents to work around."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0011",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "data": {
+   "pool_id": "m0012",
+   "text": "I nuh suree I supposed to call my teacher in d morn to find out..you in sando?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0012",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "data": {
+   "pool_id": "m0013",
+   "text": "Hey I am really * want to chat or see me  text to <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0013",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "data": {
+   "pool_id": "m0014",
+   "text": "Robinhood Alert: A withdrawal request has been submitted from your account. If you did not authorize this action, please contact customer support immediately at <PHONE>."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0014",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "data": {
+   "pool_id": "m0015",
+   "text": "when ll u com bak to hom.m wa8ing"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0015",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "data": {
+   "pool_id": "m0016",
+   "text": "Are you free?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0016",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "data": {
+   "pool_id": "m0017",
+   "text": "What,s your percentage of your high school?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0017",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "data": {
+   "pool_id": "m0018",
+   "text": "eeta  (25/F) is inviting you to be her friend. Reply YES-440 or NO-440 See her: <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0018",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "data": {
+   "pool_id": "m0019",
+   "text": "Is everything ok between you and your dad?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0019",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "data": {
+   "pool_id": "m0020",
+   "text": "By the way, any news?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0020",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "data": {
+   "pool_id": "m0021",
+   "text": "It's urgent please Contact me for an UNCLAIMED BEQUEST PAYMENT as the Assigned BENEFICIARY VIA EMAIL <EMAIL> Regards Gordon"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0021",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "data": {
+   "pool_id": "m0022",
+   "text": "Really? You should get a fan, it'll probably help a lot"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0022",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "data": {
+   "pool_id": "m0023",
+   "text": "When are you free yo?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0023",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "data": {
+   "pool_id": "m0024",
+   "text": "Call Germany for only 1 pence per minute! Call from a fixed line via access number <PHONE>."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0024",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "data": {
+   "pool_id": "m0025",
+   "text": "Greetings, I'm Attorney Wilson, attorney at Kirkland & Ellis LLP. Working on cyber fraud victim assistance program, on your be half. Please confirm your full le gal name and total loss amount Hello, this is Attorney Wilson ca lling from the law firm Kirkland & Ellis. We work with IC3, whic h provides phone numbers of vi ctims of online fraud to help th em recover their losses. I only n eed your full name and the amo unt you lost due to the fraud; th is will not infringe on your priva cy."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0025",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "data": {
+   "pool_id": "m0026",
+   "text": "What? I don't understand, I'm too busy feeling inferior over my lackof male sex organs"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0026",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "data": {
+   "pool_id": "m0027",
+   "text": "Post! \"YOU CRAY!\" -Fakir"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0027",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "data": {
+   "pool_id": "m0028",
+   "text": "i miss you <3 shall I come pick you up today from work? :-D"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0028",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "data": {
+   "pool_id": "m0029",
+   "text": "MORE THAN 60% UNITS SOLD in first 3 DAYS!!Unitech offers 2/3 bhk in sec 70 grgn@ 5250 psf!!1.5 YRS INTEREST FREE SCHEME.Call Agni <PHONE> to avail discounts"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0029",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "data": {
+   "pool_id": "m0030",
+   "text": "Yo we're gonna go to the laundromat on our way.. do you wanna come? Ican tell you when we're near and I swear you don't have to help"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0030",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "data": {
+   "pool_id": "m0031",
+   "text": "Get the official ENGLAND poly ringtone or colour flag on yer mobile for tonights game! Text TONE or FLAG to 84199."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0031",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 32,
+  "data": {
+   "pool_id": "m0032",
+   "text": "Will you go to watch cinema?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0032",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 33,
+  "data": {
+   "pool_id": "m0033",
+   "text": "I bet. Not the refreshing sort, ay?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0033",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 34,
+  "data": {
+   "pool_id": "m0034",
+   "text": "\"I like this world. I like drinking champagne. I like not smoking. Ilike the sound of Dutch people speaking Dutch. And now... I don't evenget a battle. I don't get a fight.\" <--- another good one"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0034",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "data": {
+   "pool_id": "m0035",
+   "text": "how are you had breakfast? why didn't you text me? I will be there at 10 Shall we go for film? Don't forget to bring the note Nadunisi made me angry yesterday Hey dude reached home Have you seen the match yesterday? I love you"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0035",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "data": {
+   "pool_id": "m0036",
+   "text": "There's a Copy Store close to the Festival Office."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0036",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 37,
+  "data": {
+   "pool_id": "m0037",
+   "text": "Did you go to Garrett's?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0037",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 38,
+  "data": {
+   "pool_id": "m0038",
+   "text": "Now Get*SAUNA SLIM BELT(Rs650)&VIBRATION+SAUNA BELT(Rs999)NCR(Rs50 Extra)LoseFAT(5 inch)+FreeSLIM.TEA PH:<PHONE>/<PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0038",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 39,
+  "data": {
+   "pool_id": "m0039",
+   "text": "Your free ringtone is waiting to be collected. Simply text the password \"MIX\" to 85069 to verify. Get Usher and Britney."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0039",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 40,
+  "data": {
+   "pool_id": "m0040",
+   "text": "I'm really glad.. so lucky I met <name> and took her friends.-. XP"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0040",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 41,
+  "data": {
+   "pool_id": "m0041",
+   "text": "Local Covid19 Study: Compensation up to $1,220! Qualify Here:<URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0041",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 42,
+  "data": {
+   "pool_id": "m0042",
+   "text": "Apple ID Transaction Alert A $119.00 AppleCare+ plan for iPhone was attempted from Denver, Colorado on an unrecognized device. Reference Number: HD37C45D If you did not authorize this, call Apple Support at <PHONE> immediately. Our team will complete verification within up to 24 hours. We value your partnership in maintaining high security standards. Apple Global Security Division <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0042",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 43,
+  "data": {
+   "pool_id": "m0043",
+   "text": "Dear Sir Your Bank card has been blocked because you did not updated yet, If you want to update your ATM card please contact <PHONE> <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0043",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 44,
+  "data": {
+   "pool_id": "m0044",
+   "text": "Oh sorry, I replied before I got the did you get my text text lol"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0044",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "data": {
+   "pool_id": "m0045",
+   "text": "Plots available at greater noida near pari chowk, regn ok. @ 2600/-per gauge.booking  starts with 30000/-onwards or full down.instalments also.call <PHONE>."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0045",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 46,
+  "data": {
+   "pool_id": "m0046",
+   "text": "reat Deals at The MobileStore. Get Rs 100 Off on mobile purchases above Rs 5000. Rush offer valid till 21st Feb. Show MCoupon RPD897348602131 . T & C"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0046",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 47,
+  "data": {
+   "pool_id": "m0047",
+   "text": "You have exited the specified 1 mile radius on three separate occasions today. A penalty notice has been issued to your address held on the electoral roll. More info & appeals can be filed at <URL> Stay at home. Protect the NHS. Save lives."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0047",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 48,
+  "data": {
+   "pool_id": "m0048",
+   "text": "Robinhood: Your account was accessed to add iCloud ID (thabo****@<URL>) on an iPhone X in Johannesburg, South Africa. Not you? Call <PHONE> right away."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0048",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 49,
+  "data": {
+   "pool_id": "m0049",
+   "text": "are we done in our project"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0049",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 50,
+  "data": {
+   "pool_id": "m0050",
+   "text": "Price revising soon!! Agni Property Recommends Spaze Privy The Address in Sec-93, Gurgaon@28 Lac onwards. 2/3/4 BHK Apts available.To Book Call <PHONE> Now!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0050",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 51,
+  "data": {
+   "pool_id": "m0051",
+   "text": "A transaction of AUD 590.3 was made with your bank account on 08/02/17 11:17:37 if unauthorised follow this link <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0051",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 52,
+  "data": {
+   "pool_id": "m0052",
+   "text": "Ummm a little lateish if possible, I'm gonna see Michael's parent,and my house? Anywhere's fine really ^^"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0052",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 53,
+  "data": {
+   "pool_id": "m0053",
+   "text": "Got what it takes 2 take part in the WRC Rally in Oz? U can with Lucozade Energy! Text RALLY LE to 61200 (25p), login to <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0053",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 54,
+  "data": {
+   "pool_id": "m0054",
+   "text": "Ugh I know. This page (to reach an eventual paladin) hardly mobs, notnew attack for 2nd job class and it's slower than a retard using a 2hsword"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0054",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 55,
+  "data": {
+   "pool_id": "m0055",
+   "text": "I am very busy."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0055",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 56,
+  "data": {
+   "pool_id": "m0056",
+   "text": "Take care. I love you. Mawwwww"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0056",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 57,
+  "data": {
+   "pool_id": "m0057",
+   "text": "reat Investment with assured return *Commercial space by AIMS Sanya *0km frm Delhi *Nr Metro Station *Sec-15 Noida @ 9500/sqft Call <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0057",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 58,
+  "data": {
+   "pool_id": "m0058",
+   "text": "re: Michelle & Barack's announcement. Read now & take action! >> <URL> t=oAlfy4 HMP stop2end"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0058",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 59,
+  "data": {
+   "pool_id": "m0059",
+   "text": "I can't, wells Fargo is making me wait to deposit it"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0059",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 60,
+  "data": {
+   "pool_id": "m0060",
+   "text": "Your withdrawal verification code is 6298. If you didn't request this, contact support immediately at <PHONE> - RHBC +"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0060",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 61,
+  "data": {
+   "pool_id": "m0061",
+   "text": "R u cmng today?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0061",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 62,
+  "data": {
+   "pool_id": "m0062",
+   "text": "Don't u dare"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0062",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 63,
+  "data": {
+   "pool_id": "m0063",
+   "text": "Well done ENGLAND! Get the official poly ringtone or colour flag on yer mobile! text TONE or FLAG to 84199 NOW!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0063",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 64,
+  "data": {
+   "pool_id": "m0064",
+   "text": "BMO have noticed unusual activites on your online account. You are required to verify your account details.<URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0064",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 65,
+  "data": {
+   "pool_id": "m0065",
+   "text": "Dear sister i'm coming your father in law's house."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0065",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 66,
+  "data": {
+   "pool_id": "m0066",
+   "text": "U can WIN £100 of Music Gift Vouchers every week starting NOW Txt the word DRAW to 87066 TsCs <URL> .150ppermessSubscription"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0066",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 67,
+  "data": {
+   "pool_id": "m0067",
+   "text": "Doria here from ZipRecruiter. I’ve got an stress-free, flexible remote position that might be perfect for you. The work is very straightforward: assisting partners with basic digital updates and bookings for just 60–90 minutes, 4 days a week. You’ll get $100–$500 in daily pay, along with a $950 base every 4 days. We provide paid time off and full family benefits. As long as you’re 25 or older, this is a great fit. Text <PHONE> to learn more and start today. <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0067",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 68,
+  "data": {
+   "pool_id": "m0068",
+   "text": "We regret to inform you that your NAB card is now locked. To unlock please update security details at <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0068",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 69,
+  "data": {
+   "pool_id": "m0069",
+   "text": "Congratulations!!! You are Due for a COVID-19 Grant, To Redeem,Contact us Via Email: <EMAIL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0069",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 70,
+  "data": {
+   "pool_id": "m0070",
+   "text": "Our Stock In News Call : Mcleod Russel Earns Intraday Profit of Rs 32, 780. To Subscribe Our Equity Or F&O Advisory Service visit <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0070",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 71,
+  "data": {
+   "pool_id": "m0071",
+   "text": "Urgent Message for CIBC Account Holder, Kindly login to confirm your login information Login to our secure server to check your information <URL> Support"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0071",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 72,
+  "data": {
+   "pool_id": "m0072",
+   "text": "President Trump just authorized a $5,000 check for but you need to confirm your official approval in the next 10min: <URL> Stop2END"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0072",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 73,
+  "data": {
+   "pool_id": "m0073",
+   "text": "It is like a dream cane true,I just met Justin Beiber."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0073",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 74,
+  "data": {
+   "pool_id": "m0074",
+   "text": "hi friends good morning"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0074",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 75,
+  "data": {
+   "pool_id": "m0075",
+   "text": "cmon babe,  Txt me your fantasy now babe -) need you now. All replies cost £1.50. 2 cancel send STOP"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0075",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 76,
+  "data": {
+   "pool_id": "m0076",
+   "text": "Home in Berkeley"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0076",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 77,
+  "data": {
+   "pool_id": "m0077",
+   "text": "Only 1 day left for SAWAN KI BAHAR compt. for Agents/DOs/CLIAs. Qualify the competition and win maximum prizes...SDM"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0077",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 78,
+  "data": {
+   "pool_id": "m0078",
+   "text": "Bloomberg -Message center <PHONE> Why wait?  <URL> <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0078",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 79,
+  "data": {
+   "pool_id": "m0079",
+   "text": "Hey, everything seems okay.. I kind you so much mom. The Boston stuffseems to have calmed"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0079",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 80,
+  "data": {
+   "pool_id": "m0080",
+   "text": "Want to funk up ur fone with a weekly new tone reply TONES2U 2 this text. <URL> the original n best."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0080",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 81,
+  "data": {
+   "pool_id": "m0081",
+   "text": "Cannot Verify Identity This phone number is incorrect. Please enter a phone number that you use to receive verification codes for two-factor authentication."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0081",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 82,
+  "data": {
+   "pool_id": "m0082",
+   "text": "Hey eddie.. Sorry i missed ur call.. Wats up?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0082",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 83,
+  "data": {
+   "pool_id": "m0083",
+   "text": "I missed you very much."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0083",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 84,
+  "data": {
+   "pool_id": "m0084",
+   "text": "Free entry in 2 a weekly comp for a chance to win an ipod. Txt POD to 80182 to get entry  call <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0084",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 85,
+  "data": {
+   "pool_id": "m0085",
+   "text": "call now <PHONE> Just 20p per min NTT Ltd, PO Box 1327 Croydon CR9 5WB 0870..k"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0085",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 86,
+  "data": {
+   "pool_id": "m0086",
+   "text": "godamn...why is this hell happening to me"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0086",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 87,
+  "data": {
+   "pool_id": "m0087",
+   "text": "Rediscover the deeper meaning of life and the means to attain true peace. Understand the essence of being a true Sikh. Sms JOIN GURUBANI to <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0087",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 88,
+  "data": {
+   "pool_id": "m0088",
+   "text": "You are guaranteed the latest Nokia Phone, a 40GB iPod MP3 player or a £1000 prize! Txt word: COLLECT to No: 83355!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0088",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 89,
+  "data": {
+   "pool_id": "m0089",
+   "text": "I really don't blame you, having to be in the middle of all that"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0089",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 90,
+  "data": {
+   "pool_id": "m0090",
+   "text": "All my stuff is at Mike's =( =( =( =( I'm sorry =(=(=(=("
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0090",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 91,
+  "data": {
+   "pool_id": "m0091",
+   "text": "n 45days Reduce Fat(8 Inch)use*SAUNA SLIM BELT*(650) VIBRATION BELT(999) NCR(50Rs Extra)+Free YOKO Call Now:<PHONE>/<PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0091",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 92,
+  "data": {
+   "pool_id": "m0092",
+   "text": "Okcupid: \"must like Megaman and literature as much as me\""
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0092",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 93,
+  "data": {
+   "pool_id": "m0093",
+   "text": "good morning my team mates, be positive later when taking calls.. see yah!!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0093",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 94,
+  "data": {
+   "pool_id": "m0094",
+   "text": "Baby... I'm your 25-year-old college girl, and I just want to spend time with you and make you happy. I'm free anytime, so if you want me, I can come to you whenever you like. No drinking, no roughness... just me being soft, sweet, and a little naughty for you I'm open-minded, and if you want... we can enjoy the whole night together too. If you want to see more of me first, message me on Telegram: @Ber596K"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0094",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 95,
+  "data": {
+   "pool_id": "m0095",
+   "text": "No. 1 Nokia Tone 4 ur mob every week! Just txt NOK to 87021. 1st Tone FREE ! so get txtin now and tell ur friends."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0095",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 96,
+  "data": {
+   "pool_id": "m0096",
+   "text": "Next to Walgreens"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0096",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 97,
+  "data": {
+   "pool_id": "m0097",
+   "text": "Amazon: Your code is 55555. Don't share it. If you didn't request it, deny here <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0097",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 98,
+  "data": {
+   "pool_id": "m0098",
+   "text": "will you come to movie?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0098",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 99,
+  "data": {
+   "pool_id": "m0099",
+   "text": "Meet Top 35 US universities in Delhi at India Habitat Centre Lodhi Road on Nov 8th, 2 to 6 pm for student admission.Entry Free,  details contact <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0099",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 100,
+  "data": {
+   "pool_id": "m0100",
+   "text": "Your SAM registration has been received! Click here to complete the process http:/<URL> Reply STOP 2 opt out of future texts"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0100",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 101,
+  "data": {
+   "pool_id": "m0101",
+   "text": "So basically you wanna break up C clusters by inserting schwa. Youshould look at the he direction and when stuff is inserted. So youshould have no more than cc clusters. It also doesn't like wordinitial cc, so break that up"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0101",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 102,
+  "data": {
+   "pool_id": "m0102",
+   "text": "Kirkland and Ellis representing scam victims who have lost $5000 or more"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0102",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 103,
+  "data": {
+   "pool_id": "m0103",
+   "text": "Not feeling well , will join office tomorrow."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0103",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 104,
+  "data": {
+   "pool_id": "m0104",
+   "text": "<URL> now on your BlackBerry! Get stock quotes,  track your portfolio,  watch LIVE TV & more.Get the FREE app at <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0104",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 105,
+  "data": {
+   "pool_id": "m0105",
+   "text": "price revising soon for urbtech xaviers fully loaded tallest tower in noida few units left for more details call <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0105",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 106,
+  "data": {
+   "pool_id": "m0106",
+   "text": "Best of luck."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0106",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 107,
+  "data": {
+   "pool_id": "m0107",
+   "text": "Make your career recession proof with 1 year Executive Master program in Information Security,  Get qualified for 1,88,000* Jobs. SMS or Call MS @<PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0107",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 108,
+  "data": {
+   "pool_id": "m0108",
+   "text": "HOT LIVE FANTASIES call now <PHONE> Just 20p per min NTT Ltd, PO Box 1327"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0108",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 109,
+  "data": {
+   "pool_id": "m0109",
+   "text": "you'hv completed a transaction for AUD 788.93 on 06/02/<PHONE> pm. Please follow the link if it is not done by you <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0109",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 110,
+  "data": {
+   "pool_id": "m0110",
+   "text": "Your BDO Pay account has been successfully linked to GCash Philippines. If you didn’t do this, unlink your account here: <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0110",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 111,
+  "data": {
+   "pool_id": "m0111",
+   "text": "Hi, I'm <name>, one of the old tenants... we have a slight issue, Ihave to come up on the bus tonight to pack and move my stuff and,because of the way it was set up, I believe you guys are using myroom, which is slightly problematic as I need a place to stay and pickand clean.. Sorry! I would really appreciate it if we could find asolution :)"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0111",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 112,
+  "data": {
+   "pool_id": "m0112",
+   "text": "Ramprastha has Launched The Edge Towers in Gurgaon, @2800/-*Home Loan @ 0*% Just Pay 15% Now & EMI Starts On Possession 2/3/4 BHK Luxurious Flats Cal- <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0112",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 113,
+  "data": {
+   "pool_id": "m0113",
+   "text": "Probably peking express but I'm getting something else haha"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0113",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 114,
+  "data": {
+   "pool_id": "m0114",
+   "text": "Hi,I am not feeling well and having headache also. So, will not able to come.Pls pardon me for this.Regards,Ankit Kumar"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0114",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 115,
+  "data": {
+   "pool_id": "m0115",
+   "text": "White, beard, glasses, medium brown scruffy curly hair, maybe 5'8"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0115",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 116,
+  "data": {
+   "pool_id": "m0116",
+   "text": "Dear PAYTM customer your paytm KYC has been suspended, paytm office PH <PHONE> Account will block within 24 hour. Thank you. PAYTM TEAM"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0116",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 117,
+  "data": {
+   "pool_id": "m0117",
+   "text": "Gudmrng Arun.. Hope u will reach office by 2day evng.."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0117",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 118,
+  "data": {
+   "pool_id": "m0118",
+   "text": "Yeah =/ some of it comes from her unrelated health stuff but itreally doesn't help. I want to tell her to get help but she would getmad and take it out on Chris. Just as bad, she doesn't eat. Thinksshe's fat.. retarded right? That woman's never been over  <#>  lbs andthat's with kids! I don't drink because I see it can get out of hand..freaks me out, she was okay a few years back"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0118",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 119,
+  "data": {
+   "pool_id": "m0119",
+   "text": "Hi. How are you? Did you get the job?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0119",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 120,
+  "data": {
+   "pool_id": "m0120",
+   "text": "200 FREE minutes to any mobile + 100 FREE text + FREE camcorder Reply or Call <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0120",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 121,
+  "data": {
+   "pool_id": "m0121",
+   "text": "Minimal documentation,  Quick approval,  Low rates. Home Loan @9.25%.Loan Against <EMAIL>%. Call on <PHONE> visit <URL> apply."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0121",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 122,
+  "data": {
+   "pool_id": "m0122",
+   "text": "No I can't"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0122",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 123,
+  "data": {
+   "pool_id": "m0123",
+   "text": "Your iPhone ID is due to expire today, Please tap <URL> to update and prevent loss of services and Apps."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0123",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 124,
+  "data": {
+   "pool_id": "m0124",
+   "text": "Hey you eluded SLUgS!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0124",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 125,
+  "data": {
+   "pool_id": "m0125",
+   "text": "Why are you up? Lol"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0125",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 126,
+  "data": {
+   "pool_id": "m0126",
+   "text": "Well I guess there's not much to do =("
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0126",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 127,
+  "data": {
+   "pool_id": "m0127",
+   "text": "Ur phone is unreachablr"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0127",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 128,
+  "data": {
+   "pool_id": "m0128",
+   "text": "ATM BLOCK:Dear customer, Due to our system upgrade your ATM card has just been De-Activated. To Activate call customer care  <PHONE> now."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0128",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 129,
+  "data": {
+   "pool_id": "m0129",
+   "text": "Englishvocabulary ululate: to mourn loudly and shrilly AD: Unlimited FREE calls to any mobile try out today <URL> share wid frnd"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0129",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 130,
+  "data": {
+   "pool_id": "m0130",
+   "text": "00:00 Transcript Hi, this is Amanda. I am trying to obtain location information for Nicholas McBride. If I have the wrong number or if you have further information, you can reach me directly at <PHONE>."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0130",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 131,
+  "data": {
+   "pool_id": "m0131",
+   "text": "Majestic mountains to calm beaches. Adventure holidays to quiet getaways. Manali to Ooty. Puri to Munnar. Holiday for 25 years.EMIs frm Rs.2366. T&C. <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0131",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 132,
+  "data": {
+   "pool_id": "m0132",
+   "text": "Not really, just class and a video on a girlfriend in the Amazon, uwas just passing out today lol"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0132",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 133,
+  "data": {
+   "pool_id": "m0133",
+   "text": "Hi, yes let me call u in an hour's time."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0133",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 134,
+  "data": {
+   "pool_id": "m0134",
+   "text": "Yeah, admittedly that was weird... but that could be just as muchpart of him being 'conservative'. Religious people aren't known forbeing against immigrant rights as far as I've seen lol"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0134",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 135,
+  "data": {
+   "pool_id": "m0135",
+   "text": "=( =( =( what if we looked online a bunch at my house or something?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0135",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 136,
+  "data": {
+   "pool_id": "m0136",
+   "text": "Gud mrng Mohit.I will reach by 9 today."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0136",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 137,
+  "data": {
+   "pool_id": "m0137",
+   "text": "Thanks for your cooperation. I would be happy if i can help you any time."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0137",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 138,
+  "data": {
+   "pool_id": "m0138",
+   "text": "Can we go out for dinner"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0138",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 139,
+  "data": {
+   "pool_id": "m0139",
+   "text": "DUETO THE CENTRAL BANK DIRECTIVE WITH REGARDS TO BVN UPDATE,YOUR ATM CARD HAS BEEN DE-ACTIVATED,TO RE-ACTIVATE CALL CUSTOMER CARE ON <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0139",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 140,
+  "data": {
+   "pool_id": "m0140",
+   "text": "Oh I know, don't get me wrong, it's not like I'm sitting herethinking you're just a terrible person who hates him or that I'm onsome elevated plane of whatever lol... I just can tell you what weirdthings you do and get an explanation, whereas, say, Hemisha wouldscoff and berate you if you tried to have a similar conversation lol"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0140",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 141,
+  "data": {
+   "pool_id": "m0141",
+   "text": "ROBINHOOD: Your OTP code is 573221. IF NOT REQUESTED BY YOU call <PHONE> now."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0141",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 142,
+  "data": {
+   "pool_id": "m0142",
+   "text": "IRS: We require further information regarding your cryptocurrency gains. Please complete your tax declaration online at crypto-tax- <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0142",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 143,
+  "data": {
+   "pool_id": "m0143",
+   "text": "What's up tomorrow?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0143",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 144,
+  "data": {
+   "pool_id": "m0144",
+   "text": "Robinhood: Your Passkey has been added to a Samsung S22 Device. If this was not made by you call support now <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0144",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 145,
+  "data": {
+   "pool_id": "m0145",
+   "text": "Yeah =D a cheap bus runs between la and Oakland or sf =D"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0145",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 146,
+  "data": {
+   "pool_id": "m0146",
+   "text": "Are u still @ home? i wnted to come ovr."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0146",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 147,
+  "data": {
+   "pool_id": "m0147",
+   "text": "If you can pass before going to work"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0147",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 148,
+  "data": {
+   "pool_id": "m0148",
+   "text": "Robinhood: Your withdrawal of stocks has been scheduled today at 09:14 in the area of Russia, Moscow. If this activity was not yours, call us on <PHONE>."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0148",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 149,
+  "data": {
+   "pool_id": "m0149",
+   "text": "I LOVE YOU TOO"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0149",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 150,
+  "data": {
+   "pool_id": "m0150",
+   "text": "Whole project is celebrating women's day.. Bt am sitting alone in.cafeteria.. ;(;(:(:(:("
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0150",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 151,
+  "data": {
+   "pool_id": "m0151",
+   "text": "Post! Perfect! They're both dysfunctional!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0151",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 152,
+  "data": {
+   "pool_id": "m0152",
+   "text": "We tried to contact you re your reply to our offer of a Video Handset? 750 anytime any networks mi? Reply or call <PHONE> NOW"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0152",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 153,
+  "data": {
+   "pool_id": "m0153",
+   "text": "I'm between wheeler and Dwinelle and will remain here until you sayotherwise =P"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0153",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 154,
+  "data": {
+   "pool_id": "m0154",
+   "text": "You have won a Nokia 7250i.  To take part send Nokia to 86021 now. HG/Suite342/2Lands Row/W1JHL 16+"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0154",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 155,
+  "data": {
+   "pool_id": "m0155",
+   "text": "And I conceded to whatever you say about Noah's Ark kind of people =P"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0155",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 156,
+  "data": {
+   "pool_id": "m0156",
+   "text": "the life is a chain,it will come orderly"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0156",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 157,
+  "data": {
+   "pool_id": "m0157",
+   "text": "Dont visit this time!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0157",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 158,
+  "data": {
+   "pool_id": "m0158",
+   "text": "Last Chance! Claim ur £150 worth of discount vouchers today! Text SHOP to 85023 now!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0158",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 159,
+  "data": {
+   "pool_id": "m0159",
+   "text": "$9 Only!Sales on Official Oakley Sunglasses Online Store. 2016 New Styles All Up To 75% OFF. Final Day Flash Sale And Free Returns. Official Oakley Sunglasses Outlets At: http:// <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0159",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 160,
+  "data": {
+   "pool_id": "m0160",
+   "text": "Robinhood: Your request to change your email is being reviewed. If you did not attempt this please call <PHONE>."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0160",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 161,
+  "data": {
+   "pool_id": "m0161",
+   "text": "Reduce Upto 6 Kgs in 30 Days with *ORIGINAL SAUNA SLIM BELT* MRP 1499 Com Direct Price 750 Book today & Get Acupressure Mat Free! For Booking Sms: SLIM to 57333"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0161",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 162,
+  "data": {
+   "pool_id": "m0162",
+   "text": "The ones here xP"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0162",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 163,
+  "data": {
+   "pool_id": "m0163",
+   "text": "I'm aight.. getting through everything a step at a time :D"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0163",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 164,
+  "data": {
+   "pool_id": "m0164",
+   "text": "Hello! Amazon is inviting qualified individuals to learn about a flexible remote opportunity. Opportunity Overview • Approximately 1-2 hours of participation each day Expected earnings ranging from $200-$1,000 per day Participate remotely from a location that best fits your schedule • • • Applicants must be 25 years of age or older Only 20 opportunities are currently available. For additional information, send \"Details\" to <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0164",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 165,
+  "data": {
+   "pool_id": "m0165",
+   "text": "$2,000 Trump Stimulus Check APPROVED for [REDACTED_PERSON]  Just need to confirm your details by 7PM today: <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0165",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 166,
+  "data": {
+   "pool_id": "m0166",
+   "text": "I think most people probably are =P"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0166",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 167,
+  "data": {
+   "pool_id": "m0167",
+   "text": "Yeah <3 <3 I just wanted you to know how important you are you me <3"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0167",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 168,
+  "data": {
+   "pool_id": "m0168",
+   "text": "Home will make u feel good and happy and try to improve ur skills"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0168",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 169,
+  "data": {
+   "pool_id": "m0169",
+   "text": "Congrats! 1 year special cinema pass for 2 is yours. call <PHONE> now! C Suprman V, Matrix3, StarWars3, etc all 4 FREE!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0169",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 170,
+  "data": {
+   "pool_id": "m0170",
+   "text": "Yeah =( I always think of you when I see Uzura because you alwaysvoiced her xP also, I'm coming home on the  <#> th ^^"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0170",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 171,
+  "data": {
+   "pool_id": "m0171",
+   "text": "Im at the screening, gonna call you back"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0171",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 172,
+  "data": {
+   "pool_id": "m0172",
+   "text": "i knew that arsenel will win this match . I am happy"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0172",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 173,
+  "data": {
+   "pool_id": "m0173",
+   "text": "【Urgent: T-Mobile Points Expiry Alert】 Attention: Your 10,640 bonus points will expire soon. Redeem through official T-Mobile channels to secure your rewards. Redeem Now: <URL> mobile.zxserfv.autos/pay? HKP=StzpD?UKW=RiCCv T-Mobile App: \"Account\" \"Bonus Points\" tab. T-Mobile Website: Log in, navigate to \"Bonus Center,\" and click \"Points Usage.\" Support available via \"Customer Support\" in the app. T-Mobile reminds you to redeem promptly-don't let your points go to waste."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0173",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 174,
+  "data": {
+   "pool_id": "m0174",
+   "text": "For ur chance to win a £250 wkly shopping spree TXT: SHOP to 80878. T's&C's <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0174",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 175,
+  "data": {
+   "pool_id": "m0175",
+   "text": "hey do you know where you put the charger for barak's computer i was going to fix it so it works better"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0175",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 176,
+  "data": {
+   "pool_id": "m0176",
+   "text": "everyone do this very well when all is well"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0176",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 177,
+  "data": {
+   "pool_id": "m0177",
+   "text": "Your account has been credited with 500 FREE Text Messages. To activate call <PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0177",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 178,
+  "data": {
+   "pool_id": "m0178",
+   "text": "No worries, we're here.  Should we wait for you to go in?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0178",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 179,
+  "data": {
+   "pool_id": "m0179",
+   "text": "It is the time to pause, bye."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0179",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 180,
+  "data": {
+   "pool_id": "m0180",
+   "text": "Caaaaauuuse I'm supposed to do homework and I pretended to pack for alittle before resorting back to the internet? =P"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0180",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 181,
+  "data": {
+   "pool_id": "m0181",
+   "text": "Would you like to see my XXX pics ...they were nearly banned in the uk!"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0181",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 182,
+  "data": {
+   "pool_id": "m0182",
+   "text": "I love you more than you love me no returns! I miss you more than youmiss me no returns! Love you momma, let me know how the surgery goes=)"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0182",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 183,
+  "data": {
+   "pool_id": "m0183",
+   "text": "New Offer! Save upto 40\\% electricity bill with Power Saver(GOVT. LAB TESTED), Rs. 1050/-(free home delivery) 3 Yr. Guarantee Call <PHONE>,<PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0183",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 184,
+  "data": {
+   "pool_id": "m0184",
+   "text": "Gudd mrng best of luck for ur exam.hav a nyc day ."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0184",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 185,
+  "data": {
+   "pool_id": "m0185",
+   "text": "Otherwise I totes would"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0185",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 186,
+  "data": {
+   "pool_id": "m0186",
+   "text": "Hey I am really want to chat  text hot to 69698 text charged at 150pm to unsubscribe text stop 69698"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0186",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 187,
+  "data": {
+   "pool_id": "m0187",
+   "text": "Property Bhi Aapki Rent Bhi Aapka, Invest Rs 17k Lacs in Fully Furnished Office Spaces & Earn Rs 17k per Month Wid Bank Guarantee, Noida Cont.<PHONE>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0187",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 188,
+  "data": {
+   "pool_id": "m0188",
+   "text": "Yeah, it's just getting fucking ridiculous.. yesterday they keptbanging for a few seconds after I stopped"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0188",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 189,
+  "data": {
+   "pool_id": "m0189",
+   "text": "How ya doin' sweetie. ;)"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0189",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 190,
+  "data": {
+   "pool_id": "m0190",
+   "text": "URGENT! Dear FL1PKART Customer, We are trying to contact you. Last weekends draw shows that you w0n a Rs.2,00,000 prize GUARANTEED. Call <PHONE>. Claim Code FLIP02. Valid 12hrs only."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0190",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 191,
+  "data": {
+   "pool_id": "m0191",
+   "text": "IRS Tax Notice A federal tax matter associated with your name has been referred to the Internal Revenue Service (IRS) for review. Previous correspondence may require a response. Please address this matter promptly to resolve outstanding issues and avoid potential administrative proceedings. For assistance, contact the IRS Taxpayer Services Department at <PHONE>. This is a notification-only message. Replies are not monitored. +"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0191",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 192,
+  "data": {
+   "pool_id": "m0192",
+   "text": "IRS Notice: You've received 2 Tax- adjusted documents which require your urgent attention in your+<PHONE> IRS inbox portal. Click here shm.to/ IRSDocs1040-doc to review the documents for your records. If you did not expect this message from an unknown sender, it may be + ASDFGHJKL"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0192",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 193,
+  "data": {
+   "pool_id": "m0193",
+   "text": "NON-STOP INTERNET and DOWNLOADING with Pocket Internet. Dial *234*2900# and get Games at a special price of Rs.3 everyday. Click and play: <URL>"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0193",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 194,
+  "data": {
+   "pool_id": "m0194",
+   "text": "Hello, let me know when you get this."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0194",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 195,
+  "data": {
+   "pool_id": "m0195",
+   "text": "Goodevening folk ...wuts popping at ur side ?"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0195",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 196,
+  "data": {
+   "pool_id": "m0196",
+   "text": "Hahah I can't even tell... is this a hint about my obnoxious clicking? =P"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0196",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 197,
+  "data": {
+   "pool_id": "m0197",
+   "text": "BEFORE TRUMP'S CONVENTION SPEECH TONIGHT: Dems get 800% MATCHED donation (highest ever!) $10 = $90 $25 = $225 <URL> t=XbFJTP -HMP stop2end"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0197",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 198,
+  "data": {
+   "pool_id": "m0198",
+   "text": "Maryland Office of Administrative Adjudication Dear Motorist, your vehicle has pending traffic violations. Please review the details and settle them as soon as possible. Payment Deadline: March 25, 2026 Please visit the portal to view your case details and complete payment through the official adjudication portal: <URL> dmv If the tickets remain unpaid by the deadline, we will take further administrative action starting March 26, 2026, including:"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0198",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 199,
+  "data": {
+   "pool_id": "m0199",
+   "text": "Buy Space Invaders 4 a chance 2 win orig Arcade Game console. Press 0 for Games Arcade See <URL> 4 Terms + settings."
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0199",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "spam"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 200,
+  "data": {
+   "pool_id": "m0200",
+   "text": "so please enjoy rest of life"
+  },
+  "annotations": [
+   {
+    "was_cancelled": false,
+    "ground_truth": false,
+    "result": [
+     {
+      "id": "r_m0200",
+      "from_name": "label",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "ham"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

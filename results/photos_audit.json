@@ -1,0 +1,18 @@
+{
+  "files": 31,
+  "unique": 29,
+  "boxes": 436,
+  "frames_by_class": {
+    "traffic sign": 23,
+    "person": 23,
+    "traffic light": 13,
+    "car": 23
+  },
+  "boxes_by_class": {
+    "traffic sign": 223,
+    "person": 92,
+    "traffic light": 57,
+    "car": 64
+  },
+  "accepted": 25
+}

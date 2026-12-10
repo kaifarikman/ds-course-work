@@ -1,0 +1,30 @@
+seed: 42
+partitions: [fold1, fold2, fold3, fold4, fold5, final]
+modes: [base, real, synthetic, combined]
+model_status: proposed_pending_instructor
+annotation: one_ai_annotator_as_reported_by_user
+photo_quota_unit: distinct_accepted_frames_per_class
+sms:
+  model: TF-IDF word (1,2) and char_wb (3,5) + SGDClassifier
+  alpha: 0.0001
+  threshold: 0.5
+  batch: 128
+  passes_over_largest_mode: 3
+  primary: F1_spam
+  synthetic_minimum: 5572
+  synthesis: opus-mt-en-de then opus-mt-de-en
+  en_de_revision: 7980339e0bd2e2228748e9bfce28ba20d2e684e2
+  de_en_revision: db24c5cd5f8d82c3b7b5910bddc67117d0a928a7
+  robustness:
+    adjacent_letter_swap: [0.05, 0.10]
+    case_inversion: [0.20, 0.50]
+road:
+  model: YOLO11n
+  initial_weights_sha256: 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1
+  primary: mAP50-95
+  synthetic_minimum: 3500
+  classes: [car, person, traffic light, traffic sign]
+  pilot: {train_frames: 256, validation_frames: 64, image_size: 640, batch: 4, epochs: 3}
+  robustness:
+    brightness: [0.75, 0.50]
+    gaussian_sigma_px: [1, 2]

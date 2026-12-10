@@ -1,0 +1,9 @@
+<View>
+  <Image name="image" value="$image" zoom="true" zoomControl="true"/>
+  <RectangleLabels name="label" toName="image">
+    <Label value="car"/>
+    <Label value="person"/>
+    <Label value="traffic light"/>
+    <Label value="traffic sign"/>
+  </RectangleLabels>
+</View>

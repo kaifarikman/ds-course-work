@@ -1,0 +1,63 @@
+{
+  "sms": {
+    "raw_records": 5572,
+    "exact_texts": 5169,
+    "masked_texts": 5157,
+    "raw_classes": {
+      "ham": 4825,
+      "spam": 747
+    },
+    "source_hashes": {
+      "data/sms/raw/mendeley/20261023T020002Z/dataset.zip": "9bbf3188fdad81495d8e82825648b9b63b53fc86841a3d26c02629990b233cc3",
+      "data/sms/raw/nus/20261023T020000Z/corpus.zip": "bf73d77fce35c703dab21826cd2c1698205358c2c25b2d43da1f08671b825bdc",
+      "data/sms/raw/smishtank/20261023T015956Z/getsmish.json": "58c4dccc1810871dde884b7209ce158fef9fa96c8b923609d01c2e3b944220ea",
+      "data/sms/raw/uci_codesignal/20261023T015952Z/sms-spam-collection.csv": "02036afebc8c1b3e034f9dded2dbb15974048aa5e733f564b7b9991e70fa8b97"
+    },
+    "ai_annotations": 200,
+    "final_by_source": {
+      "nus": {
+        "ham": 100
+      },
+      "smishtank": {
+        "ham": 3,
+        "spam": 27
+      },
+      "mendeley": {
+        "spam": 67,
+        "ham": 3
+      }
+    },
+    "disagreements": 6,
+    "accepted_real": {
+      "ham": 100,
+      "spam": 67
+    },
+    "partitions": {
+      "test": 1032,
+      "fold1": 825,
+      "fold2": 825,
+      "fold3": 825,
+      "fold4": 825,
+      "fold5": 825
+    },
+    "base_groups": 4944
+  },
+  "photos": {
+    "files": 31,
+    "unique": 29,
+    "boxes": 436,
+    "frames_by_class": {
+      "traffic sign": 23,
+      "person": 23,
+      "traffic light": 13,
+      "car": 23
+    },
+    "boxes_by_class": {
+      "traffic sign": 223,
+      "person": 92,
+      "traffic light": 57,
+      "car": 64
+    },
+    "accepted": 25
+  }
+}

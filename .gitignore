@@ -3,3 +3,7 @@ __pycache__/
 *.egg-info/
 .venv/
 .pytest_cache/
+.cache/
+runs/
+data/bdd/
+data/derived/

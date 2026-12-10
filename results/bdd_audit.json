@@ -1,0 +1,32 @@
+{
+  "source": "Berkeley per-image 100k labels",
+  "labels_sha256": "7f1f9043c70a6ff0788a323cfb914aeced109a37b7150740d670a347c881394a",
+  "official_val_boxes": {
+    "traffic sign": 34915,
+    "traffic light": 26891,
+    "car": 102540,
+    "person": 13265
+  },
+  "legacy_val_boxes": {
+    "car": 102506,
+    "person": 13262,
+    "traffic light": 26885,
+    "traffic sign": 34908
+  },
+  "development": 3000,
+  "test": 500,
+  "splits": {
+    "test": 500,
+    "fold1": 600,
+    "fold2": 600,
+    "fold3": 600,
+    "fold4": 601,
+    "fold5": 599
+  },
+  "accepted_classes": {
+    "car": 3468,
+    "traffic sign": 2888,
+    "person": 1120,
+    "traffic light": 1959
+  }
+}

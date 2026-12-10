@@ -1,0 +1,29 @@
+{
+  "task": "sms",
+  "split": "fold1",
+  "mode": "base",
+  "pilot": true,
+  "train_count": 512,
+  "eval_count": 128,
+  "train_seconds": 0.06046175002120435,
+  "process_peak_rss_bytes": 172818432,
+  "steps": 12,
+  "batch": 128,
+  "protocol_sha256": "f60232db9c1b80efa1e5fdfb757a675800e9eeeb658d01fbf854fd1854744ee4",
+  "train_digest": "8a681c9360d30296897efbddb2ebe57ba0ce5ebb3ad3a721764b064f4a88765f",
+  "f1_spam": 0.9333333333333333,
+  "macro_f1": 0.9622418879056047,
+  "precision": 1.0,
+  "recall": 0.875,
+  "loss": 0.05499554155397893,
+  "confusion": [
+    [
+      112,
+      0
+    ],
+    [
+      2,
+      14
+    ]
+  ]
+}

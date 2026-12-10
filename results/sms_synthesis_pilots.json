@@ -1,0 +1,43 @@
+{
+  "reviewer": "Codex, AI review",
+  "evaluated_split": "fold1",
+  "criteria": "Meaning, class evidence, negation, numbers, commands, fluency. Ambiguous source labels are held out.",
+  "backtranslation": {
+    "batch": 40,
+    "unique_parents": 11,
+    "accepted": 10,
+    "rejected": 30,
+    "by_class": {
+      "ham": {
+        "reject": 25,
+        "accept": 10
+      },
+      "spam": {
+        "reject": 5
+      }
+    }
+  },
+  "controlled_edits": {
+    "batch": 40,
+    "unique_parents": 40,
+    "meaning_preserved": 40,
+    "by_class": {
+      "ham": {
+        "accept": 20
+      },
+      "spam": {
+        "hold_source_label": 2,
+        "accept": 18
+      }
+    },
+    "unique_candidate_upper_bound_before_near_duplicate_checks": {
+      "fold1": 1388,
+      "fold2": 1439,
+      "fold3": 1429,
+      "fold4": 1434,
+      "fold5": 1414,
+      "final": 1776
+    }
+  },
+  "limitations": "Separate pilot samples with different parent selection and class mixes. No estimate of relative model performance. Controlled edits cover limited lexical and grammatical variation."
+}
