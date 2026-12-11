@@ -59,6 +59,13 @@ def lists(split, mode, cfg):
         items += real
     if mode in ("synthetic", "combined"):
         items += synthetic
+    if mode == "codex":
+        # side experiment: the synthetic set with some frames swapped for Codex-edited ones, same size and steps
+        partition_of_parent = {r["id"]: partitions[r["id"]] for r in base}
+        edited = [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / "road/codex.csv")
+                  if partition_of_parent[r["parent"]] not in ("test", split)]
+        keep = random.Random(f"{cfg['seed']}|{split}|swap").sample(synthetic, len(synthetic) - len(edited))
+        items += keep + edited
     rng = random.Random(f"{cfg['seed']}|{split}|{mode}")
     epoch = []
     while len(epoch) < epoch_length:
@@ -103,7 +110,7 @@ def run(split, mode, device):
     cfg = yaml.safe_load(CONFIG.read_text())
     s = cfg["road"]["series"]
     epoch, evaluation, unique = lists(split, mode, cfg)
-    directory = ROOT / "runs/road" / split / mode
+    directory = ROOT / ("runs/road_codex" if mode == "codex" else "runs/road") / split / mode
     if (directory / "metrics.json").exists():
         print("done", directory)
         return
@@ -157,7 +164,7 @@ def run(split, mode, device):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=[f"fold{i}" for i in range(1, 6)] + ["final"], required=True)
-    parser.add_argument("--mode", choices=["base", "real", "synthetic", "combined"], required=True)
+    parser.add_argument("--mode", choices=["base", "real", "synthetic", "combined", "codex"], required=True)
     parser.add_argument("--device", choices=["mps", "cpu"], default="mps")
     args = parser.parse_args()
     run(args.split, args.mode, args.device)

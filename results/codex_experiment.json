@@ -1,0 +1,31 @@
+{
+ "note": "side experiment run after the main series and after the test results were known; not part of the main comparison",
+ "model": "gpt-6.1-terra medium via Codex SDK, prompt restyle-hq-v2",
+ "generated": 897,
+ "accepted": 870,
+ "boxes_kept_share": 0.9525857654889913,
+ "design": "synthetic set with ~720 frames per fold swapped for Codex edits; same size and steps",
+ "cv_codex": [
+  0.16766581476154507,
+  0.16711070709353767,
+  0.16714491699942566,
+  0.16234561272301598,
+  0.16497430187672946
+ ],
+ "cv_synthetic": [
+  0.1693214494431469,
+  0.16523488185305077,
+  0.1643683895307629,
+  0.16575446804216232,
+  0.15722106626564
+ ],
+ "cv_diff_mean": 0.0014682196638981903,
+ "cv_diff_ci95": [
+  -0.0039056026914942588,
+  0.00684204201929064
+ ],
+ "paired_t_p": 0.4903488696405798,
+ "folds_better": 3,
+ "test_codex": 0.1729186300205841,
+ "test_synthetic": 0.1735422383125377
+}
