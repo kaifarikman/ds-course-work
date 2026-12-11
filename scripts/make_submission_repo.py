@@ -1,0 +1,77 @@
+"""Copy the code, configuration, summary results and report into a clean repository without data.
+
+Usage: python scripts/make_submission_repo.py [target]   (default: ../ds-course-work-submission)
+Data travel separately in delivery/sms.zip and delivery/road.zip.
+"""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "ds-course-work-submission"
+
+FILES = {
+    "delivery/README-submission.md": "README.md",
+    "delivery/report.pdf": "report.pdf",
+    "delivery/SHA256SUMS": "data/SHA256SUMS",
+    "requirements.lock": "requirements.lock",
+    "LICENSE": "LICENSE",
+    "configs/protocol.yaml": "configs/protocol.yaml",
+    "docs/annotation-codebook.md": "docs/annotation-codebook.md",
+    "docs/datasets.md": "docs/datasets.md",
+    "docs/annotation-agent-prompt.md": "docs/prompts/annotation-agent-prompt.md",
+    "docs/coursework-planning-prompt.md": "docs/prompts/coursework-planning-prompt.md",
+    "delivery/build_report.py": "delivery/build_report.py",
+    "delivery/ai-protocol.md": "delivery/ai-protocol.md",
+    "delivery/reference.docx": "delivery/reference.docx",
+}
+TREES = {"scripts": "*.py", "delivery/report": "*.md", "delivery/report/text": "*.md", "results/figures": "*.png"}
+RESULT_FILES = ["*.csv", "*.json"]
+COLLECTOR = ["pyproject.toml", "README.md", "sources.yaml", "src", "tests"]
+GITIGNORE = "__pycache__/\n.venv/\n.cache/\ndata/\n!data/SHA256SUMS\nruns/\nmanifests/\n.DS_Store\n"
+
+
+def main():
+    if TARGET.exists():
+        if not (TARGET / ".git").exists():
+            raise SystemExit(f"{TARGET} exists and is not a submission repo; refusing to overwrite")
+        for p in TARGET.iterdir():
+            if p.name != ".git":
+                shutil.rmtree(p) if p.is_dir() else p.unlink()
+    TARGET.mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for src, dst in FILES.items():
+        if (ROOT / src).exists():
+            (TARGET / dst).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / src, TARGET / dst)
+            copied += 1
+        else:
+            print("missing", src)
+    for tree, pattern in TREES.items():
+        for p in (ROOT / tree).glob(pattern):
+            (TARGET / tree).mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, TARGET / tree / p.name)
+            copied += 1
+    shutil.copy2(ROOT / "scripts/run_road_series.sh", TARGET / "scripts/run_road_series.sh")
+    (TARGET / "results").mkdir(exist_ok=True)
+    for pattern in RESULT_FILES:
+        for p in (ROOT / "results").glob(pattern):
+            shutil.copy2(p, TARGET / "results" / p.name)
+            copied += 1
+    for name in COLLECTOR:
+        src = ROOT / "sms_collector" / name
+        dst = TARGET / "sms_collector" / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.egg-info", ".DS_Store"))
+        else:
+            shutil.copy2(src, dst)
+    (TARGET / ".gitignore").write_text(GITIGNORE)
+    if not (TARGET / ".git").exists():
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=TARGET, check=True)
+    print(TARGET, copied, "files copied")
+
+
+if __name__ == "__main__":
+    main()

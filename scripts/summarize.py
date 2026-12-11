@@ -58,7 +58,8 @@ def cv_summary(rows):
             d = v - base
             rec = dict(task=task, mode=mode, folds=len(v), mean=v.mean(), std=v.std(ddof=1),
                        ci95_low=v.mean() - t * v.std(ddof=1) / np.sqrt(5), ci95_high=v.mean() + t * v.std(ddof=1) / np.sqrt(5),
-                       diff_vs_base_mean=d.mean(), diff_std=d.std(ddof=1) if mode != "base" else 0.0)
+                       diff_vs_base_mean=d.mean(), diff_std=d.std(ddof=1) if mode != "base" else 0.0,
+                       diff_ci95_low="", diff_ci95_high="", paired_t_p="", folds_better="")
             if mode != "base":
                 rec.update(diff_ci95_low=d.mean() - t * d.std(ddof=1) / np.sqrt(5),
                            diff_ci95_high=d.mean() + t * d.std(ddof=1) / np.sqrt(5),

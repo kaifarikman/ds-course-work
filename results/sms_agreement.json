@@ -1,0 +1,15 @@
+{
+  "items": 200,
+  "annotator_1": "Claude (first pass, codebook, self-review)",
+  "annotator_2": "qwen3:8b via Ollama, temperature 0, blind to annotator 1",
+  "percent_agreement": 0.97,
+  "cohen_kappa": 0.9398556535685646,
+  "krippendorff_alpha": 0.94,
+  "confusion": {
+    "spam->spam": 92,
+    "spam->ham": 2,
+    "ham->spam": 4,
+    "ham->ham": 102
+  },
+  "mean_seconds_annotator_2": 0.44682499999999997
+}

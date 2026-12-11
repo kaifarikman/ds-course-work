@@ -7,3 +7,5 @@ __pycache__/
 runs/
 data/bdd/
 data/derived/
+delivery/*.zip
+delivery/report.docx

@@ -1,0 +1,108 @@
+{
+  "llm_parents": 4125,
+  "candidates": {
+    "llm-paraphrase": 8242,
+    "dictionary-edit": 1362
+  },
+  "accepted_pool": {
+    "llm-paraphrase": 7392,
+    "dictionary-edit": 1313
+  },
+  "rejected": {
+    "dictionary-edit: duplicate": 38,
+    "dictionary-edit: model commentary": 11,
+    "llm-paraphrase: control token leaked": 55,
+    "llm-paraphrase: duplicate": 92,
+    "llm-paraphrase: identical to parent": 340,
+    "llm-paraphrase: length out of range": 17,
+    "llm-paraphrase: model commentary": 44,
+    "llm-paraphrase: number changed": 261,
+    "llm-paraphrase: placeholder changed": 41
+  },
+  "splits": {
+    "fold1": {
+      "eligible": 6926,
+      "near_duplicates_of_heldout": 574,
+      "selected": 5572,
+      "by_class": {
+        "spam": 694,
+        "ham": 4878
+      },
+      "by_method": {
+        "dictionary-edit": 837,
+        "llm-paraphrase": 4735
+      },
+      "parents": 3001
+    },
+    "fold2": {
+      "eligible": 6990,
+      "near_duplicates_of_heldout": 551,
+      "selected": 5572,
+      "by_class": {
+        "spam": 694,
+        "ham": 4878
+      },
+      "by_method": {
+        "llm-paraphrase": 4723,
+        "dictionary-edit": 849
+      },
+      "parents": 3009
+    },
+    "fold3": {
+      "eligible": 6981,
+      "near_duplicates_of_heldout": 532,
+      "selected": 5572,
+      "by_class": {
+        "spam": 692,
+        "ham": 4880
+      },
+      "by_method": {
+        "llm-paraphrase": 4731,
+        "dictionary-edit": 841
+      },
+      "parents": 2990
+    },
+    "fold4": {
+      "eligible": 6967,
+      "near_duplicates_of_heldout": 539,
+      "selected": 5572,
+      "by_class": {
+        "spam": 692,
+        "ham": 4880
+      },
+      "by_method": {
+        "dictionary-edit": 829,
+        "llm-paraphrase": 4743
+      },
+      "parents": 2993
+    },
+    "fold5": {
+      "eligible": 6942,
+      "near_duplicates_of_heldout": 566,
+      "selected": 5572,
+      "by_class": {
+        "spam": 692,
+        "ham": 4880
+      },
+      "by_method": {
+        "dictionary-edit": 834,
+        "llm-paraphrase": 4738
+      },
+      "parents": 2995
+    },
+    "final": {
+      "eligible": 8702,
+      "near_duplicates_of_heldout": 3,
+      "selected": 5572,
+      "by_class": {
+        "spam": 693,
+        "ham": 4879
+      },
+      "by_method": {
+        "llm-paraphrase": 4734,
+        "dictionary-edit": 838
+      },
+      "parents": 3428
+    }
+  }
+}

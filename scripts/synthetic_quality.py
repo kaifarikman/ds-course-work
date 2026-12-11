@@ -109,6 +109,18 @@ def plot_tsne(Y, tags, labels, name, title):
 
 
 def inception_features(paths):
+    import hashlib
+    key = hashlib.sha256("\n".join(map(str, paths)).encode()).hexdigest()[:16]
+    cache = ROOT / f".cache/coursework/inception_{key}.npy"
+    if cache.exists():
+        return np.load(cache)
+    out = _inception_features(paths)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    np.save(cache, out)
+    return out
+
+
+def _inception_features(paths):
     from pytorch_fid.inception import InceptionV3
     model = InceptionV3([InceptionV3.BLOCK_INDEX_BY_DIM[2048]]).eval()
     feats = []
@@ -126,7 +138,7 @@ def inception_features(paths):
 def fid(a, b):
     mu1, mu2 = a.mean(0), b.mean(0)
     s1, s2 = np.cov(a, rowvar=False), np.cov(b, rowvar=False)
-    covmean, _ = linalg.sqrtm(s1 @ s2, disp=False)
+    covmean = linalg.sqrtm(s1 @ s2)  # SciPy >= 1.16 dropped the disp argument
     return float(((mu1 - mu2) ** 2).sum() + np.trace(s1 + s2 - 2 * covmean.real))
 
 

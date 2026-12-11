@@ -18,19 +18,24 @@ from PIL import Image
 from sklearn.metrics import cohen_kappa_score
 
 from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_csv, save_json
+from second_annotator_sms import krippendorff_nominal
 
 MODEL = "qwen2.5vl:7b"
-PROMPT = (
-    "You annotate a street photo for object detection. Find every visible object of these classes:\n"
-    "- car: passenger cars, SUVs, minivans (parked too). Not buses, trucks, vans for cargo, motorcycles, bicycles.\n"
-    "- person: a pedestrian on foot. Not drivers, not cyclists or motorcyclists riding, not people inside vehicles, "
-    "not pictures of people.\n"
-    "- traffic light: one road or pedestrian signal housing, any side. Not the pole, not countdown timers.\n"
-    "- traffic sign: the face of a road sign (regulatory, warning, direction, parking). Not the back side, not "
-    "street-name plates, shop signs or advertising.\n"
-    "Skip objects whose shorter side is below 8 pixels or that you can only guess.\n"
-    'Answer with JSON only: [{"label": "car", "bbox_2d": [x1, y1, x2, y2]}, ...] in pixel coordinates of this image.'
-)
+RULES = {
+    "car": "passenger cars, SUVs, minivans (parked too). Not buses, trucks, vans for cargo, motorcycles, bicycles.",
+    "person": "a pedestrian on foot. Not drivers, not cyclists or motorcyclists riding, not people inside vehicles, "
+              "not pictures of people.",
+    "traffic light": "one road or pedestrian signal housing, any side. Not the pole, not countdown timers.",
+    "traffic sign": "the face of a road sign (regulatory, warning, direction, parking). Not the back side, not "
+                    "street-name plates, shop signs or advertising.",
+}
+
+
+def class_prompt(name):
+    return ("Detect every instance of one object class in this street photo, including small and distant ones.\n"
+            f"Class definition - {name}: {RULES[name]}\n"
+            f'Answer with JSON only: [{{"label": "{name}", "bbox_2d": [x1, y1, x2, y2]}}, ...] '
+            "in pixel coordinates; [] if none.")
 
 
 def resize(image, limit=1008):
@@ -40,33 +45,51 @@ def resize(image, limit=1008):
     return image.resize((nw, nh), Image.BICUBIC)
 
 
+def ask(prompt, img):
+    body = requests.post("http://localhost:11434/api/chat", timeout=900, json=dict(
+        model=MODEL, stream=False, options=dict(temperature=0, seed=42, num_predict=1500),
+        messages=[dict(role="user", content=prompt, images=[img])])).json()
+    text = body["message"]["content"]
+    # parse object by object, so an answer cut off by num_predict keeps its complete boxes
+    items = []
+    for m in re.findall(r"\{[^{}]*\}", text):
+        try:
+            items.append(json.loads(m))
+        except ValueError:
+            pass
+    return items, body.get("done_reason") == "length"
+
+
+def iou(a, b):
+    x1, y1 = max(a[1], b[1]), max(a[2], b[2])
+    x2, y2 = min(a[3], b[3]), min(a[4], b[4])
+    inter = max(0, x2 - x1) * max(0, y2 - y1)
+    union = (a[3] - a[1]) * (a[4] - a[2]) + (b[3] - b[1]) * (b[4] - b[2]) - inter
+    return inter / union if union else 0.0
+
+
 def annotate(path):
+    """One request per class: a single request for all classes returned only a few objects per frame."""
     with Image.open(path) as im:
         image = im.convert("RGB")
     sent = resize(image)
     buffer = io.BytesIO()
     sent.save(buffer, format="JPEG", quality=92)
-    start = time.perf_counter()
-    body = requests.post("http://localhost:11434/api/chat", timeout=900, json=dict(
-        model=MODEL, stream=False, options=dict(temperature=0, seed=42, num_predict=3000),
-        messages=[dict(role="user", content=PROMPT, images=[base64.b64encode(buffer.getvalue()).decode()])])).json()
-    seconds = time.perf_counter() - start
-    text = body["message"]["content"]
-    match = re.search(r"\[.*\]", text, re.S)
-    try:
-        items = json.loads(match.group()) if match else []
-    except ValueError:
-        items = [json.loads(m) for m in re.findall(r"\{[^{}]*\}", text) if '"bbox_2d"' in m]
+    img = base64.b64encode(buffer.getvalue()).decode()
     sx, sy = image.size[0] / sent.size[0], image.size[1] / sent.size[1]
-    boxes = []
-    for it in items:
-        label = str(it.get("label", "")).strip().lower()
-        box = it.get("bbox_2d")
-        if label in CLASSES and isinstance(box, list) and len(box) == 4:
-            x1, y1, x2, y2 = box[0] * sx, box[1] * sy, box[2] * sx, box[3] * sy
-            if x2 > x1 and y2 > y1:
-                boxes.append((CLASSES.index(label), x1, y1, x2, y2))
-    return boxes, image.size, seconds
+    boxes, truncated = [], 0
+    start = time.perf_counter()
+    for k, name in enumerate(CLASSES):
+        items, cut = ask(class_prompt(name), img)
+        truncated += cut
+        for it in items:
+            box = it.get("bbox_2d")
+            if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
+                continue
+            new = (k, box[0] * sx, box[1] * sy, box[2] * sx, box[3] * sy)
+            if new[3] - new[1] >= 8 and new[4] - new[2] >= 8 and all(b[0] != k or iou(b, new) < 0.9 for b in boxes):
+                boxes.append(new)
+    return boxes, image.size, time.perf_counter() - start, truncated
 
 
 def first_annotator(label_path, size):
@@ -77,12 +100,6 @@ def first_annotator(label_path, size):
         x, y, bw, bh = float(x) * w, float(y) * h, float(bw) * w, float(bh) * h
         out.append((int(k), x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2))
     return out
-
-
-def iou(a, b):
-    x1, y1, x2, y2 = max(a[1], b[1]), max(a[2], b[2]), min(a[3], b[3]), min(a[4], b[4])
-    inter = max(0, x2 - x1) * max(0, y2 - y1)
-    return inter / ((a[3] - a[1]) * (a[4] - a[2]) + (b[3] - b[1]) * (b[4] - b[2]) - inter)
 
 
 def match(a, b):
@@ -99,7 +116,7 @@ def main():
     rows, presence_1, presence_2 = [], [], []
     totals = {k: dict(a1=0, a2=0, matched=0, ious=[]) for k in CLASSES}
     for r in frames:
-        boxes2, size, seconds = annotate(ROOT / r["image"])
+        boxes2, size, seconds, truncated = annotate(ROOT / r["image"])
         boxes1 = first_annotator(r["label"], size)
         matched = match(boxes1, boxes2)
         for k, name in enumerate(CLASSES):
@@ -110,7 +127,7 @@ def main():
             presence_1.append(int(any(b[0] == k for b in boxes1)))
             presence_2.append(int(any(b[0] == k for b in boxes2)))
         rows.append(dict(id=r["id"], source=r["source"], boxes_annotator_1=len(boxes1), boxes_annotator_2=len(boxes2),
-                         matched_iou50=len(matched), seconds_annotator_2=round(seconds, 2),
+                         matched_iou50=len(matched), seconds_annotator_2=round(seconds, 2), truncated_answers=truncated,
                          boxes_2=json.dumps([[CLASSES[b[0]], *map(lambda v: round(v, 1), b[1:])] for b in boxes2])))
         print(r["file"], len(boxes1), len(boxes2), len(matched), round(seconds, 1), flush=True)
     save_csv(RESULTS / "photo_second_annotation.csv", rows)
@@ -125,11 +142,13 @@ def main():
     a1 = sum(t["a1"] for t in totals.values()); a2 = sum(t["a2"] for t in totals.values())
     m = sum(t["matched"] for t in totals.values())
     summary = dict(frames=len(frames), annotator_1="Claude (YOLO11x/Open Images draft + review by codebook)",
-                   annotator_2=f"{MODEL} via Ollama, temperature 0, blind",
+                   annotator_2=f"{MODEL} via Ollama, temperature 0, blind, one request per class",
+                   truncated_answers=sum(r["truncated_answers"] for r in rows),
                    box_f1_agreement_iou50=2 * m / (a1 + a2), per_class=per_class,
                    presence_items=len(presence_1),
                    presence_percent_agreement=float(np.mean(np.array(presence_1) == np.array(presence_2))),
                    presence_cohen_kappa=float(cohen_kappa_score(presence_1, presence_2)),
+                   presence_krippendorff_alpha=float(krippendorff_nominal(zip(presence_1, presence_2))),
                    mean_seconds_annotator_2=float(np.mean([r["seconds_annotator_2"] for r in rows])))
     save_json(RESULTS / "photo_agreement.json", summary)
     print(json.dumps(summary, indent=1))

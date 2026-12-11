@@ -1,0 +1,92 @@
+{
+  "fid_base_vs_base": 25.97134460983807,
+  "fid_base_vs_synthetic": 27.33899019753708,
+  "fid_base_vs_real": 176.44848592743435,
+  "fid_base_vs_base_at_real_size": 107.07458737822435,
+  "samples": {
+    "base": 1000,
+    "synthetic": 1000,
+    "real": 79
+  },
+  "note": "pytorch-fid InceptionV3 pool3, 299x299 bilinear, CPU. FID at n=79 is strongly biased upward; compare it with the base-vs-base value at the same size.",
+  "brightness": {
+    "synthetic": {
+      "mean_a": 72.75683131944443,
+      "mean_b": 75.51235569444444,
+      "median_a": 82.59184027777778,
+      "median_b": 82.56798611111111,
+      "ks_stat": 0.081,
+      "ks_p": 0.0028179208242694134,
+      "mannwhitney_p": 0.10960845357610853
+    },
+    "real": {
+      "mean_a": 72.75683131944443,
+      "mean_b": 113.65516262306613,
+      "median_a": 82.59184027777778,
+      "median_b": 117.35444444444444,
+      "ks_stat": 0.4414683544303798,
+      "ks_p": 1.7922534057246608e-13,
+      "mannwhitney_p": 2.2726099849468486e-18
+    }
+  },
+  "objects_per_frame": {
+    "synthetic": {
+      "mean_a": 17.541,
+      "mean_b": 17.357,
+      "median_a": 17.0,
+      "median_b": 16.0,
+      "ks_stat": 0.03200000000000003,
+      "ks_p": 0.6854967337920594,
+      "mannwhitney_p": 0.6031664402021946
+    },
+    "real": {
+      "mean_a": 17.541,
+      "mean_b": 15.49367088607595,
+      "median_a": 17.0,
+      "median_b": 15.0,
+      "ks_stat": 0.12650632911392407,
+      "ks_p": 0.17509822651550752,
+      "mannwhitney_p": 0.08135209743128889
+    }
+  },
+  "box_area_share_median": {
+    "base": {
+      "car": 0.0014971113092250002,
+      "person": 0.0010634355914694998,
+      "traffic light": 0.0002755545806624,
+      "traffic sign": 0.00049625108366095
+    },
+    "synthetic": {
+      "car": 0.0015256320109453,
+      "person": 0.000989987035622,
+      "traffic light": 0.00028787322015629994,
+      "traffic sign": 0.00047180966269800005
+    },
+    "real": {
+      "car": 0.0022897995295084,
+      "person": 0.0022921909280088,
+      "traffic light": 0.00160645715779305,
+      "traffic sign": 0.0011640761501736001
+    }
+  },
+  "boxes_per_class": {
+    "base": {
+      "car": 10299,
+      "person": 1504,
+      "traffic light": 2528,
+      "traffic sign": 3210
+    },
+    "synthetic": {
+      "car": 9984,
+      "person": 1527,
+      "traffic light": 2571,
+      "traffic sign": 3275
+    },
+    "real": {
+      "car": 449,
+      "person": 231,
+      "traffic light": 200,
+      "traffic sign": 344
+    }
+  }
+}

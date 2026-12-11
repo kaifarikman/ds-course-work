@@ -1,0 +1,11 @@
+{
+  "parents": 4125,
+  "model": "qwen3:8b",
+  "request_seconds_total": 35706.200313445515,
+  "seconds_per_parent": 8.656048560835277,
+  "completion_tokens_total": 248563,
+  "note": "request_seconds are per-request latencies with 4 concurrent requests to one Ollama server, so their sum exceeds wall-clock time; wall-clock throughput is from the resumed session log",
+  "resumed_session_parents": 3270,
+  "resumed_session_rate_msg_per_s": 0.48,
+  "resumed_session_wall_seconds_estimate": 6812.5
+}

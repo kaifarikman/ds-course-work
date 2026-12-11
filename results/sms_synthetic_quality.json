@@ -1,0 +1,137 @@
+{
+  "samples": {
+    "base": {
+      "n": 1000,
+      "spam_share": 0.119,
+      "perplexity_gpt2": 247.26670790457663,
+      "median_text_perplexity": 274.4359326802242,
+      "mean_chars": 79.806,
+      "mean_words": 15.792,
+      "type_token_ratio": 0.27653242147923,
+      "share_words_unseen_in_base": 0.0
+    },
+    "real": {
+      "n": 167,
+      "spam_share": 0.40119760479041916,
+      "perplexity_gpt2": 259.9719122263313,
+      "median_text_perplexity": 285.4968716155173,
+      "mean_chars": 89.80239520958084,
+      "mean_words": 16.437125748502993,
+      "type_token_ratio": 0.47759562841530057,
+      "share_words_unseen_in_base": 0.2
+    },
+    "synthetic": {
+      "n": 1000,
+      "spam_share": 0.096,
+      "perplexity_gpt2": 107.21745685081184,
+      "median_text_perplexity": 104.11773982729156,
+      "mean_chars": 78.936,
+      "mean_words": 15.295,
+      "type_token_ratio": 0.25773128473357304,
+      "share_words_unseen_in_base": 0.05112781954887218
+    },
+    "synthetic:dictionary-edit": {
+      "n": 838,
+      "spam_share": 0.14081145584725538,
+      "perplexity_gpt2": 194.39569555362786,
+      "median_text_perplexity": 216.24568311852664,
+      "mean_chars": 90.48806682577566,
+      "mean_words": 17.997613365155132,
+      "type_token_ratio": 0.24711576713963665,
+      "share_words_unseen_in_base": 0.0045749900543694474
+    },
+    "synthetic:llm-paraphrase": {
+      "n": 1000,
+      "spam_share": 0.133,
+      "perplexity_gpt2": 110.71033737704497,
+      "median_text_perplexity": 104.83575136835032,
+      "mean_chars": 80.88,
+      "mean_words": 15.584,
+      "type_token_ratio": 0.26244866529774125,
+      "share_words_unseen_in_base": 0.05839322381930185
+    }
+  },
+  "tests": {
+    "base_vs_real": {
+      "chars": {
+        "mean_a": 79.806,
+        "mean_b": 89.80239520958084,
+        "median_a": 61.0,
+        "median_b": 84.0,
+        "ks_stat": 0.13079041916167666,
+        "ks_p": 0.013439455239727099,
+        "mannwhitney_p": 0.047785471817534335
+      },
+      "text_perplexity": {
+        "mean_a": 680.5343588985334,
+        "mean_b": 539.341213671587,
+        "median_a": 274.4359326802242,
+        "median_b": 285.4968716155173,
+        "ks_stat": 0.12129940119760485,
+        "ks_p": 0.026888114806466138,
+        "mannwhitney_p": 0.2857290896370275
+      }
+    },
+    "base_vs_synthetic": {
+      "chars": {
+        "mean_a": 79.806,
+        "mean_b": 78.936,
+        "median_a": 61.0,
+        "median_b": 62.0,
+        "ks_stat": 0.052000000000000005,
+        "ks_p": 0.13385273551786803,
+        "mannwhitney_p": 0.5262364210876824
+      },
+      "text_perplexity": {
+        "mean_a": 680.5343588985334,
+        "mean_b": 346.45955590414496,
+        "median_a": 274.4359326802242,
+        "median_b": 104.11773982729156,
+        "ks_stat": 0.32500000000000007,
+        "ks_p": 4.0660830919911046e-47,
+        "mannwhitney_p": 6.843224742239872e-60
+      }
+    },
+    "base_vs_synthetic:dictionary-edit": {
+      "chars": {
+        "mean_a": 79.806,
+        "mean_b": 90.48806682577566,
+        "median_a": 61.0,
+        "median_b": 75.5,
+        "ks_stat": 0.12094510739856801,
+        "ks_p": 2.8251684927176496e-06,
+        "mannwhitney_p": 4.257538700699539e-06
+      },
+      "text_perplexity": {
+        "mean_a": 680.5343588985334,
+        "mean_b": 457.0435127051902,
+        "median_a": 274.4359326802242,
+        "median_b": 216.24568311852664,
+        "ks_stat": 0.11852983293556085,
+        "ks_p": 4.806554022801883e-06,
+        "mannwhitney_p": 2.1494273736360326e-06
+      }
+    },
+    "base_vs_synthetic:llm-paraphrase": {
+      "chars": {
+        "mean_a": 79.806,
+        "mean_b": 80.88,
+        "median_a": 61.0,
+        "median_b": 64.0,
+        "ks_stat": 0.043000000000000003,
+        "ks_p": 0.3136800387320582,
+        "mannwhitney_p": 0.2689222662627807
+      },
+      "text_perplexity": {
+        "mean_a": 680.5343588985334,
+        "mean_b": 245.45824565004668,
+        "median_a": 274.4359326802242,
+        "median_b": 104.83575136835032,
+        "ks_stat": 0.31900000000000006,
+        "ks_p": 2.2297558063315152e-45,
+        "mannwhitney_p": 2.173729516824505e-60
+      }
+    }
+  },
+  "note": "equal samples of 1000 (real: all 167); GPT-2 small, corpus perplexity = exp(mean token NLL)"
+}

@@ -24,6 +24,9 @@ from pilot_sms_edits import candidates as edit_candidates
 SPLITS = [f"fold{i}" for i in range(1, 6)] + ["final"]
 PLACEHOLDER = re.compile(r"<[^>]+>")
 DIGITS = re.compile(r"\d+")
+# SMS speak writes "2"/"4" for "to"/"for": a standalone 2 or 4 between words is a word, not a number to protect
+SMS_SPEAK = re.compile(r"(?<![\w£$€.,/:#+-])[24](?![\w%.,/:£$€-])")
+LEAK = re.compile(r"/?no_think|/think|</?think>", re.I)  # qwen3 control tokens echoed into the answer
 META = re.compile(r"^(sure|here (is|are)|i can(no|')t|i'm sorry|as an ai|paraphrase|rewrite)", re.I)
 
 
@@ -38,11 +41,13 @@ def check(parent, text):
     parent, text = html.unescape(parent), html.unescape(text)
     if not text or dedup_key(text) == dedup_key(parent):
         return "identical to parent"
+    if LEAK.search(text):
+        return "control token leaked"
     if META.match(text.strip()):
         return "model commentary"
     if Counter(PLACEHOLDER.findall(parent)) != Counter(PLACEHOLDER.findall(text)):
         return "placeholder changed"
-    if Counter(DIGITS.findall(parent)) != Counter(DIGITS.findall(text)):
+    if Counter(DIGITS.findall(SMS_SPEAK.sub(" ", parent))) != Counter(DIGITS.findall(SMS_SPEAK.sub(" ", text))):
         return "number changed"
     ratio = len(text) / max(1, len(parent))
     if not 0.5 <= ratio <= 2.0:
