@@ -6,12 +6,12 @@
 
 | Инструмент | Роль | Где зафиксировано |
 |---|---|---|
-| Claude (Anthropic), агентный режим Claude Code | планирование, код, аннотатор 1, проверка синтетики, анализ, текст отчёта | промпты в `docs/*-prompt.md`, история коммитов, этот протокол |
+| Claude (Anthropic), агентный режим Claude Code | планирование, код, аннотатор 1, проверка синтетики, анализ, текст отчёта | промпты в `docs/prompts/`, история коммитов, этот протокол |
 | Codex (OpenAI) | рецензирование пилотных пар синтеза SMS (поле `reviewer` в `results/sms_synthesis_pilots.json`) | `results/sms_*_pilot_review.csv` |
 | qwen3:8b (Ollama, локально) | генерация синтетических SMS; аннотатор 2 для SMS | `scripts/generate_sms_llm.py`, кеш `.cache/coursework/sms_llm.sqlite`, `scripts/second_annotator_sms.py` |
 | qwen2.5vl:7b (Ollama, локально) | аннотатор 2 для рамок на фото | `scripts/second_annotator_photos.py`, `results/photo_second_annotation.csv` |
 | llama3.2:3b (Ollama, локально) | кандидат в генераторы SMS, отклонён в пилоте | раздел 3.2 отчёта |
-| Codex (OpenAI), gpt-6.1-terra, через Codex SDK | побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) и 6 тестовых картинок по текстовым запросам | `scripts/edit_frames_codex.py`, `scripts/generate_images_codex.py`, `results/codex_experiment.json` |
+| Codex (OpenAI), gpt-6.1-terra, через Codex SDK | побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) | `scripts/edit_frames_codex.py`, `results/codex_experiment.json` |
 | YOLO11x (Ultralytics, COCO) | черновые рамки до проверки аннотатором 1 | `results/openimages_selection.json` |
 
 Все локальные модели бесплатные и работают на ноутбуке пары: условия у всех участников одинаковые, как просила преподаватель.
@@ -21,9 +21,9 @@
 | Дата | Этап | Что делали участники | Что делал ИИ | Как проверяли |
 |---|---|---|---|---|
 | 13–23.10.2026 | Выбор данных и задач, сбор SMS | выбрали SMS Spam Collection и BDD100K, сняли 31 фото улиц, поставили задачу сборщику | изучение лицензий и схем (`docs/datasets.md`), код `sms_collector` с тестами | хеши снимков, тесты сборщика |
-| конец 10.2026 (реконструкция по `docs/annotation-summary.md`) | Разметка 200 SMS и 29 фото | составили промпт `docs/annotation-agent-prompt.md`, согласовали одного ИИ-аннотатора | Claude разметил SMS вслепую и фото по черновикам YOLO11x, записал codebook, перепроверил | программная проверка экспорта, отрисовка рамок |
-| 02–03.12.2026 | План, аудит, пилоты | промпт `docs/coursework-planning-prompt.md`, выбор подсчёта фото по кадрам | аудит SMS/BDD, разбиения, пилот YOLO11n, пилоты синтеза SMS | `results/*audit*.json`, `results/pilot.json` |
-| 08.12.2026 | План выполнения | запрос на план | `docs/plans/04-execution.md` | просмотр пользователем |
+| конец 10.2026 (реконструкция по `docs/annotation-summary.md`) | Разметка 200 SMS и 29 фото | составили промпт `docs/prompts/annotation-agent-prompt.md`, согласовали одного ИИ-аннотатора | Claude разметил SMS вслепую и фото по черновикам YOLO11x, записал codebook, перепроверил | программная проверка экспорта, отрисовка рамок |
+| 02–03.12.2026 | План, аудит, пилоты | промпт `docs/prompts/coursework-planning-prompt.md`, выбор подсчёта фото по кадрам | аудит SMS/BDD, разбиения, пилот YOLO11n, пилоты синтеза SMS | `results/*audit*.json`, `results/pilot.json` |
+| 08.12.2026 | План выполнения | запрос на план | план выполнения в диалоге с агентом (в репозиторий не вошёл) | просмотр пользователем |
 | 10.12.2026 | Полный цикл до сдачи | решили: кадры Open Images, второй аннотатор — модель, локальная LLM, коммиты по этапам | Claude: отбор и проверка кадров Open Images, синтез, вторые аннотаторы, серия обучения, анализ, отчёт, архивы | см. ниже |
 | 10–11.12.2026 | Серии, проверка, отчёт | поручили довести работу по зафиксированному плану | 48 запусков, вторые аннотаторы, метрики качества, сводка, отчёт, архивы, репозиторий сдачи | повтор запусков, контрольные суммы, постраничный просмотр PDF, поиск нераспространяемых текстов в архиве |
 
@@ -61,7 +61,7 @@
 
 ## Сохранённые запросы и ответы
 
-- Промпты агентам: `docs/coursework-planning-prompt.md`, `docs/annotation-agent-prompt.md`.
+- Промпты агентам: `docs/prompts/coursework-planning-prompt.md`, `docs/prompts/annotation-agent-prompt.md`.
 - Системные промпты локальных моделей лежат в коде: `SYSTEM` в `scripts/generate_sms_llm.py` и `scripts/second_annotator_sms.py`, `PROMPT` в `scripts/second_annotator_photos.py`.
 - Все ответы генератора SMS с секундами и числом токенов: `.cache/coursework/sms_llm.sqlite` (включён в архив `sms.zip` как `llm_responses.sqlite`).
 - Ответы аннотаторов 2: `results/sms_second_annotation.csv`, `results/photo_second_annotation.csv`.

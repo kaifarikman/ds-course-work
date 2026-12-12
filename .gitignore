@@ -9,3 +9,9 @@ data/bdd/
 data/derived/
 delivery/*.zip
 delivery/report.docx
+# промежуточные файлы проверки, воссоздаются скриптами
+results/candidates-*.jpg
+results/own-contact-sheet.jpg
+results/openimages_review/
+results/photo_overlays/
+results/codex_images/

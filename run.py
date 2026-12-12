@@ -1,0 +1,123 @@
+#!/usr/bin/env python
+"""Единая точка входа: запускает этапы работы по порядку.
+
+    python run.py                    список этапов
+    python run.py train-road         один этап
+    python run.py data synth         несколько этапов подряд
+    python run.py all                весь основной конвейер (без пилотов и побочных экспериментов)
+    python run.py all --dry-run      только показать команды
+
+Каждый этап — это набор команд `python scripts/<имя>.py ...`. Обучение пропускает уже
+завершённые запуски (есть metrics.json), поэтому любой этап можно безопасно запускать повторно.
+Запускайте интерпретатором из виртуального окружения: `.venv/bin/python run.py ...`
+"""
+import argparse
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SPLITS = [f"fold{i}" for i in range(1, 6)] + ["final"]
+MODES = ["base", "real", "synthetic", "combined"]
+# Интерпретатор для шага Codex: нужен пакет openai-codex (отдельное окружение, см. README)
+CODEX_PYTHON = os.environ.get("CODEX_PYTHON", str(ROOT / ".cache/coursework/codex-venv/bin/python"))
+
+
+def script(name, *args, python=None):
+    return [python or sys.executable, f"scripts/{name}.py", *args]
+
+
+def train(task, out, extra=(), splits=SPLITS, modes=MODES):
+    """Команды обучения для всех разбиений и режимов; готовые запуски (есть metrics.json) пропускаются."""
+    return [(script(f"train_{task}", "--split", split, "--mode", mode, *extra), ROOT / out / split / mode / "metrics.json")
+            for split in splits for mode in modes]
+
+
+# Этап: (описание, список команд или (команда, файл-признак готовности))
+STAGES = {
+    # --- 1. данные ---
+    "data-sms": ("Аудит SMS, разбиения на фолды", [script("prepare_sms")]),
+    "data-bdd": ("Выборка BDD100K 3000+500, YOLO-метки (нужны кадры BDD100K и сеть)", [script("prepare_bdd")]),
+    "data-photos": ("Собственные фото: проверка разметки, метки, манифест", [script("prepare_photos")]),
+    "data-openimages": ("Open Images: кандидаты, черновая разметка, итоговые метки (нужна сеть)",
+                        [script("openimages_candidates"), script("prelabel_openimages"), script("prepare_openimages")]),
+    "data-robust": ("Тестовый набор с искажениями (яркость, размытие)", [script("prepare_robustness")]),
+    # --- 2. синтез ---
+    "synth-road": ("Синтетические кадры: геометрия + пересчёт рамок, галерея пар",
+                   [script("synthesize_road"), script("road_gallery")]),
+    "synth-sms": ("Синтетические SMS: генерация qwen3:8b (нужен Ollama), отбор, добавки",
+                  [script("generate_sms_llm"), script("build_sms_synthetic"), script("sms_synthesis_extras")]),
+    # --- 3. разметка и качество ---
+    "annotate": ("Вторые аннотаторы SMS и фото, согласие (нужен Ollama)",
+                 [script("second_annotator_sms"), script("second_annotator_photos")]),
+    "quality": ("Качество синтетики: перплексия, FID, распределения, t-SNE",
+                [script("synthetic_quality", "sms"), script("synthetic_quality", "road")]),
+    # --- 4. обучение ---
+    "train-sms": ("Обучение SMS: 6 разбиений × 4 режима = 24 запуска, минуты", train("sms", "runs/sms")),
+    "train-road": ("Обучение детектора: 6 разбиений × 4 режима = 24 запуска, около 3 часов", train("road", "runs/road")),
+    "summarize": ("Сводные таблицы и рисунки из runs/ без переобучения", [script("summarize")]),
+    # --- 5. отчёт и сдача ---
+    "report": ("Сборка отчёта report.pdf и report.docx", [[sys.executable, "delivery/build_report.py"]]),
+    "package": ("Архивы данных sms.zip и road.zip, чистый репозиторий сдачи",
+                [script("build_delivery"), script("make_submission_repo")]),
+    # --- пилоты (технические проверки до основной серии) ---
+    "pilots": ("Пилоты: детектор с перезапуском, правки и обратный перевод SMS, SMS-модель",
+               [script("pilot_road", "--stage", "first"), script("pilot_road", "--stage", "resume"),
+                script("synthesize_sms", "--split", "fold1", "--pilot"), script("pilot_sms_edits"),
+                script("train_sms", "--split", "fold1", "--mode", "base", "--pilot")]),
+    # --- побочные эксперименты ---
+    "extra-long": ("Расширенный бюджет: 15 эпох, 960 px, финальное разбиение, 4 режима, около 5 часов",
+                   train("road", "runs/road_long", extra=("--epochs", "15", "--imgsz", "960"), splits=["final"])),
+    "extra-codex": ("Кадры, переделанные Codex: генерация (нужен Codex, см. README), проверка, 6 запусков",
+                    [script("edit_frames_codex", "--count", "900", python=CODEX_PYTHON), script("check_codex_frames"),
+                     script("prepare_codex_frames")] + train("road", "runs/road_codex", modes=["codex"])),
+}
+MAIN = ["data-sms", "data-bdd", "data-photos", "data-openimages", "data-robust", "synth-road", "synth-sms",
+        "annotate", "quality", "train-sms", "train-road", "summarize", "report", "package"]
+
+
+def commands(stage):
+    for item in STAGES[stage][1]:
+        yield item if isinstance(item[0], list) else (item, None)
+
+
+def run_stage(name, dry):
+    print(f"\n=== {name}: {STAGES[name][0]}", flush=True)
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT / "scripts"), str(ROOT / "sms_collector/src")]))
+    for cmd, done in commands(name):
+        line = " ".join(Path(c).name if i == 0 else c for i, c in enumerate(cmd))
+        if done and done.exists():
+            print(f"  пропуск (готово): {line}")
+            continue
+        print(f"  $ {line}", flush=True)
+        if dry:
+            continue
+        start = time.time()
+        if subprocess.run(cmd, cwd=ROOT, env=env).returncode:
+            sys.exit(f"\nЭтап {name} остановился на команде: {line}\nИсправьте причину и запустите этап снова: готовое пропускается.")
+        print(f"  готово за {time.time() - start:.0f} с")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("stages", nargs="*", help="имена этапов или all")
+    parser.add_argument("--dry-run", action="store_true", help="показать команды, не запуская")
+    args = parser.parse_args()
+    if not args.stages:
+        print("Этапы (по порядку; * входит в `all`):\n")
+        for name, (text, _) in STAGES.items():
+            print(f"  {'*' if name in MAIN else ' '} {name:16} {text}")
+        print("\nПример: python run.py train-sms summarize     |     python run.py all --dry-run")
+        return
+    names = [n for s in args.stages for n in (MAIN if s == "all" else [s])]
+    unknown = [n for n in names if n not in STAGES]
+    if unknown:
+        sys.exit(f"Нет такого этапа: {', '.join(unknown)}. Список: python run.py")
+    for name in names:
+        run_stage(name, args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "ds-course-work-submission"
 
 FILES = {
-    "delivery/README-submission.md": "README.md",
+    "README.md": "README.md",
+    "run.py": "run.py",
     "delivery/report.pdf": "report.pdf",
     "delivery/SHA256SUMS": "data/SHA256SUMS",
     "requirements.lock": "requirements.lock",
@@ -20,8 +21,9 @@ FILES = {
     "configs/protocol.yaml": "configs/protocol.yaml",
     "docs/annotation-codebook.md": "docs/annotation-codebook.md",
     "docs/datasets.md": "docs/datasets.md",
-    "docs/annotation-agent-prompt.md": "docs/prompts/annotation-agent-prompt.md",
-    "docs/coursework-planning-prompt.md": "docs/prompts/coursework-planning-prompt.md",
+    "docs/annotation-summary.md": "docs/annotation-summary.md",
+    "docs/prompts/annotation-agent-prompt.md": "docs/prompts/annotation-agent-prompt.md",
+    "docs/prompts/coursework-planning-prompt.md": "docs/prompts/coursework-planning-prompt.md",
     "delivery/build_report.py": "delivery/build_report.py",
     "delivery/ai-protocol.md": "delivery/ai-protocol.md",
     "delivery/reference.docx": "delivery/reference.docx",
@@ -53,8 +55,6 @@ def main():
             (TARGET / tree).mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, TARGET / tree / p.name)
             copied += 1
-    for sh in ("run_road_series.sh", "run_road_long.sh"):
-        shutil.copy2(ROOT / "scripts" / sh, TARGET / "scripts" / sh)
     (TARGET / "results").mkdir(exist_ok=True)
     for pattern in RESULT_FILES:
         for p in (ROOT / "results").glob(pattern):

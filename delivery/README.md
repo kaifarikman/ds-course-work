@@ -2,10 +2,10 @@
 
 | Файл | Что это |
 |---|---|
-| `report.pdf`, `report.docx` | отчёт; пересобирается `python delivery/build_report.py` |
-| `sms.zip`, `road.zip`, `SHA256SUMS` | архивы датасетов; `python scripts/build_delivery.py` |
+| `report.pdf`, `report.docx` | отчёт; пересобирается `python run.py report` |
+| `sms.zip`, `road.zip`, `SHA256SUMS` | архивы датасетов; `python run.py package` |
 | `ai-protocol.md` | протокол использования ИИ (также приложение В отчёта) |
-| `../../ds-course-work-submission/` | чистый репозиторий без данных; `python scripts/make_submission_repo.py` |
+| `../../ds-course-work-submission/` | чистый репозиторий без данных; `python run.py package` |
 
 ## Заполнить участникам перед сдачей
 
@@ -13,7 +13,7 @@
 2. Раздел 8.4 — `report/text/ROLES_TEXT.md`: распределение работы в паре.
 3. `ai-protocol.md`, раздел «Участники».
 
-После правок: `PYTHONPATH=scripts python delivery/build_report.py && python scripts/make_submission_repo.py`.
+После правок: `python run.py report package`.
 
 ## Проверить у преподавателя
 
