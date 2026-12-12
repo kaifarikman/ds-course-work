@@ -39,6 +39,8 @@ export PYTHONPATH=scripts:sms_collector/src
 | Обучение SMS (один запуск) | `python scripts/train_sms.py --split fold1 --mode base` | манифесты → `runs/sms/fold1/base/` |
 | Обучение детектора (один запуск) | `python scripts/train_road.py --split fold1 --mode base` | манифесты, кадры → `runs/road/fold1/base/` |
 | Вся серия детектора | `scripts/run_road_series.sh` | 24 запуска |
+| Расширенный бюджет (побочный) | `scripts/run_road_long.sh` | финальное разбиение, 15 эпох, 960 px → `runs/road_long/` |
+| Кадры Codex (побочный) | `edit_frames_codex.py`, `check_codex_frames.py`, `prepare_codex_frames.py`, `train_road.py --mode codex` | нужен Codex SDK и учётная запись; результат `results/codex_experiment.json` |
 | Сводка | `python scripts/summarize.py` | `runs/` → `results/{metrics,cv_summary,final_test,robustness,costs,run_index}.csv`, `results/figures/` |
 | Архивы | `python scripts/build_delivery.py` | → `delivery/{sms,road}.zip`, `SHA256SUMS` |
 

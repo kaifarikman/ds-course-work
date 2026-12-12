@@ -53,7 +53,8 @@ def main():
             (TARGET / tree).mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, TARGET / tree / p.name)
             copied += 1
-    shutil.copy2(ROOT / "scripts/run_road_series.sh", TARGET / "scripts/run_road_series.sh")
+    for sh in ("run_road_series.sh", "run_road_long.sh"):
+        shutil.copy2(ROOT / "scripts" / sh, TARGET / "scripts" / sh)
     (TARGET / "results").mkdir(exist_ok=True)
     for pattern in RESULT_FILES:
         for p in (ROOT / "results").glob(pattern):

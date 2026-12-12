@@ -329,6 +329,49 @@ def data_costs(T, N):
                  ["---", "---", "---:", "---:"])
 
 
+def long_table(T, N):
+    d = load("road_long.json")
+    if not d:
+        return None
+    rows = []
+    for m in MODES:
+        r = d[m]
+        N[f"long_{m}"] = f(r["test"]); N[f"long_{m}_ci"] = f"[{f(r['ci'][0])}; {f(r['ci'][1])}]"
+        N[f"long_{m}_map50"] = f(r["map50"])
+        if m != "base":
+            N[f"long_{m}_diff"] = f(r["diff"]); N[f"long_{m}_diff_ci"] = f"[{f(r['diff_ci'][0])}; {f(r['diff_ci'][1])}]"
+        for k, v in r["ap_by_class"].items():
+            N[f"long_ap_{m}_{k.replace(' ', '_')}"] = f(v)
+        rows.append([RU_MODE[m], f(r["test"]), f"[{f(r['ci'][0])}; {f(r['ci'][1])}]", f(r["map50"]),
+                     "—" if m == "base" else f(r["diff"]),
+                     "—" if m == "base" else f"[{f(r['diff_ci'][0])}; {f(r['diff_ci'][1])}]"] +
+                    [f(r["ap_by_class"][k]) for k in CLASSES] + [f(r["train_minutes"], 0)])
+        for c, v in r["robust"].items():
+            N[f"long_rob_{m}_{c}"] = pct(1 - v / r["test"])
+    N["long_x_synth"] = f(d["synthetic"]["test"] / d["base"]["test"], 2)
+    short = {r["mode"]: float(r["test"]) for r in load("final_test.csv") if r["task"] == "road"}
+    N["short_x_synth"] = f(short["synthetic"] / short["base"], 2)
+    N["long_base_minutes"] = f(sum(d[m]["train_minutes"] for m in MODES) / 4, 0)
+    return table(T("Расширенный бюджет (15 эпох, вход 960 px), финальное разбиение: mAP50–95, 95 % bootstrap-интервал, "
+                   "разность с base, AP50–95 по классам, время обучения"),
+                 ["Режим", "mAP50–95", "95 % ДИ", "mAP50", "Δ с base", "95 % ДИ Δ"] + CLASSES + ["Мин"], rows)
+
+
+def codex_table(T, N):
+    d = load("codex_experiment.json")
+    if not d:
+        return None
+    N.update(codex_generated=str(d["generated"]), codex_accepted=str(d["accepted"]), codex_kept=pct(d["boxes_kept_share"]),
+             codex_cv=f(sum(d["cv_codex"]) / 5, 4), synth_cv=f(sum(d["cv_synthetic"]) / 5, 4),
+             codex_diff=f(d["cv_diff_mean"], 4), codex_diff_ci=f"[{f(d['cv_diff_ci95'][0], 4)}; {f(d['cv_diff_ci95'][1], 4)}]",
+             codex_p=pval(d["paired_t_p"]), codex_better=str(d["folds_better"]),
+             codex_test=f(d["test_codex"], 4), synth_test=f(d["test_synthetic"], 4))
+    rows = [[f"fold{i + 1}", f(a, 4), f(b, 4), f(a - b, 4)] for i, (a, b) in enumerate(zip(d["cv_codex"], d["cv_synthetic"]))]
+    rows.append(["Отложенный тест", f(d["test_codex"], 4), f(d["test_synthetic"], 4), f(d["test_codex"] - d["test_synthetic"], 4)])
+    return table(T("Побочный эксперимент: синтетика, часть которой заменена кадрами Codex, против обычной синтетики (mAP50–95)"),
+                 ["Разбиение", "С кадрами Codex", "Обычная синтетика", "Разность"], rows)
+
+
 def per_step(N):
     rows = load("metrics.csv")
     if not rows:
@@ -442,6 +485,9 @@ def fill_tokens(draft=False):
     rb = robust_tables(T, N)
     if rb[0]:
         tok["ROBUST_TABLE_SMS"], tok["ROBUST_TABLE_ROAD"] = rb
+    lt, ct = long_table(T, N), codex_table(T, N)
+    if lt:
+        tok["LONG_TABLE"], tok["CODEX_TABLE"] = lt, ct
     c = costs(T, N)
     if c:
         tok["COSTS_TABLE"] = c

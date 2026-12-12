@@ -1,0 +1,56 @@
+[
+ {
+  "name": "day",
+  "model": "gpt-6.1-terra",
+  "effort": "medium",
+  "prompt": "Photorealistic frame from a car dashcam, landscape 16:9, ordinary city street, eye level of a driver. Clearly visible: several passenger cars, a few pedestrians, traffic lights and road signs. No captions, no watermarks, no brand names. Clear sunny day, a signalised crossroads with a zebra crossing.",
+  "seconds": 43.3,
+  "saved": true,
+  "answer": "Saved the image as [day.png](/Users/kaifarikman/projects/ds-course-work/results/codex_images/day.png)."
+ },
+ {
+  "name": "night",
+  "model": "gpt-6.1-terra",
+  "effort": "medium",
+  "prompt": "Photorealistic frame from a car dashcam, landscape 16:9, ordinary city street, eye level of a driver. Clearly visible: several passenger cars, a few pedestrians, traffic lights and road signs. No captions, no watermarks, no brand names. Late night, street lamps and headlights, wet asphalt reflections.",
+  "seconds": 46.5,
+  "saved": true,
+  "answer": "Saved the image as [night.png](/Users/kaifarikman/projects/ds-course-work/results/codex_images/night.png)."
+ },
+ {
+  "name": "rain",
+  "model": "gpt-6.1-terra",
+  "effort": "medium",
+  "prompt": "Photorealistic frame from a car dashcam, landscape 16:9, ordinary city street, eye level of a driver. Clearly visible: several passenger cars, a few pedestrians, traffic lights and road signs. No captions, no watermarks, no brand names. Heavy rain, grey sky, drops on the windshield.",
+  "seconds": 46.0,
+  "saved": true,
+  "answer": "Saved the image as [rain.png](/Users/kaifarikman/projects/ds-course-work/results/codex_images/rain.png)."
+ },
+ {
+  "name": "snow",
+  "model": "gpt-6.1-terra",
+  "effort": "medium",
+  "prompt": "Photorealistic frame from a car dashcam, landscape 16:9, ordinary city street, eye level of a driver. Clearly visible: several passenger cars, a few pedestrians, traffic lights and road signs. No captions, no watermarks, no brand names. Winter, falling snow, slush on the road.",
+  "seconds": 50.8,
+  "saved": true,
+  "answer": "Saved as [snow.png](/Users/kaifarikman/projects/ds-course-work/results/codex_images/snow.png)."
+ },
+ {
+  "name": "fog",
+  "model": "gpt-6.1-terra",
+  "effort": "medium",
+  "prompt": "Photorealistic frame from a car dashcam, landscape 16:9, ordinary city street, eye level of a driver. Clearly visible: several passenger cars, a few pedestrians, traffic lights and road signs. No captions, no watermarks, no brand names. Dense morning fog, distant objects barely visible.",
+  "seconds": 34.1,
+  "saved": true,
+  "answer": "Saved the image as [fog.png](/Users/kaifarikman/projects/ds-course-work/results/codex_images/fog.png)."
+ },
+ {
+  "name": "dusk",
+  "model": "gpt-6.1-terra",
+  "effort": "medium",
+  "prompt": "Photorealistic frame from a car dashcam, landscape 16:9, ordinary city street, eye level of a driver. Clearly visible: several passenger cars, a few pedestrians, traffic lights and road signs. No captions, no watermarks, no brand names. Low sun at dusk shining into the camera, long shadows.",
+  "seconds": 42.7,
+  "saved": true,
+  "answer": "Saved the image as [dusk.png](/Users/kaifarikman/projects/ds-course-work/results/codex_images/dusk.png)."
+ }
+]

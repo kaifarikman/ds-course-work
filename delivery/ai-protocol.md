@@ -11,6 +11,7 @@
 | qwen3:8b (Ollama, локально) | генерация синтетических SMS; аннотатор 2 для SMS | `scripts/generate_sms_llm.py`, кеш `.cache/coursework/sms_llm.sqlite`, `scripts/second_annotator_sms.py` |
 | qwen2.5vl:7b (Ollama, локально) | аннотатор 2 для рамок на фото | `scripts/second_annotator_photos.py`, `results/photo_second_annotation.csv` |
 | llama3.2:3b (Ollama, локально) | кандидат в генераторы SMS, отклонён в пилоте | раздел 3.2 отчёта |
+| Codex (OpenAI), gpt-6.1-terra, через Codex SDK | побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) и 6 тестовых картинок по текстовым запросам | `scripts/edit_frames_codex.py`, `scripts/generate_images_codex.py`, `results/codex_experiment.json` |
 | YOLO11x (Ultralytics, COCO) | черновые рамки до проверки аннотатором 1 | `results/openimages_selection.json` |
 
 Все локальные модели бесплатные и работают на ноутбуке пары: условия у всех участников одинаковые, как просила преподаватель.
@@ -65,6 +66,10 @@
 - Все ответы генератора SMS с секундами и числом токенов: `.cache/coursework/sms_llm.sqlite` (включён в архив `sms.zip` как `llm_responses.sqlite`).
 - Ответы аннотаторов 2: `results/sms_second_annotation.csv`, `results/photo_second_annotation.csv`.
 - Логи обучения: `runs/road/*.log`, `runs/*/*/*/curve.csv`, `metrics.json`.
+
+## Передача данных внешнему сервису
+
+В побочном эксперименте 900 кадров части разработки BDD100K отправлены в OpenAI через Codex SDK (учётная запись участника). Остальные данные, включая SMS, фотографии пары и тестовые кадры, наружу не отправлялись. Переделанные кадры в архив сдачи не входят.
 
 ## Известные пробелы
 

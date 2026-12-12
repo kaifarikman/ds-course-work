@@ -106,11 +106,15 @@ def evaluate(weights, val_list, directory, name, imgsz, device):
                 frames=len(val_list), eval_seconds=seconds)
 
 
-def run(split, mode, device):
+def run(split, mode, device, epochs=None, imgsz=None):
     cfg = yaml.safe_load(CONFIG.read_text())
-    s = cfg["road"]["series"]
+    s = dict(cfg["road"]["series"])
+    extended = epochs is not None or imgsz is not None  # side experiment with a larger budget, own run folder
+    s["epochs"] = epochs or s["epochs"]
+    s["image_size"] = imgsz or s["image_size"]
     epoch, evaluation, unique = lists(split, mode, cfg)
-    directory = ROOT / ("runs/road_codex" if mode == "codex" else "runs/road") / split / mode
+    root = "runs/road_long" if extended else ("runs/road_codex" if mode == "codex" else "runs/road")
+    directory = ROOT / root / split / mode
     if (directory / "metrics.json").exists():
         print("done", directory)
         return
@@ -165,6 +169,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=[f"fold{i}" for i in range(1, 6)] + ["final"], required=True)
     parser.add_argument("--mode", choices=["base", "real", "synthetic", "combined", "codex"], required=True)
+    parser.add_argument("--epochs", type=int)
+    parser.add_argument("--imgsz", type=int)
     parser.add_argument("--device", choices=["mps", "cpu"], default="mps")
     args = parser.parse_args()
-    run(args.split, args.mode, args.device)
+    run(args.split, args.mode, args.device, args.epochs, args.imgsz)
