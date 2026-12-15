@@ -20,3 +20,4 @@ delivery/latex/*.aux
 delivery/latex/*.log
 delivery/latex/*.toc
 delivery/latex/*.out
+delivery/scibox-import/
