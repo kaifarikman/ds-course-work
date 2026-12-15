@@ -15,3 +15,8 @@ results/own-contact-sheet.jpg
 results/openimages_review/
 results/photo_overlays/
 results/codex_images/
+
+delivery/latex/*.aux
+delivery/latex/*.log
+delivery/latex/*.toc
+delivery/latex/*.out

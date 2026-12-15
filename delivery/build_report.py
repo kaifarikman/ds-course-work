@@ -22,7 +22,7 @@ def toc_block(entries):
     for level, title, page in entries:
         indent = 0 if level == 1 else 400
         title = title.replace("&", "&amp;").replace("<", "&lt;")
-        rows.append(f'<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9630"/></w:tabs>'
+        rows.append(f'<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9355"/></w:tabs>'
                     f'<w:spacing w:line="360" w:lineRule="auto"/><w:ind w:left="{indent}" w:firstLine="0"/></w:pPr>'
                     f'<w:r><w:t xml:space="preserve">{title}</w:t></w:r><w:r><w:tab/><w:t>{page}</w:t></w:r></w:p>')
     return "```{=openxml}\n" + "\n".join(rows) + "\n```\n"
@@ -61,9 +61,11 @@ def polish(path):
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml.ns import qn
-    from docx.shared import Pt, Twips
+    from docx.shared import Mm, Pt, Twips
     doc = Document(path)
-    total = 9630  # text width in twips
+    for section in doc.sections:  # A4, as GOST 7.32 requires
+        section.page_width, section.page_height = Mm(210), Mm(297)
+    total = 9355  # text width in twips: A4 minus 30 mm and 15 mm margins
     for t in doc.tables:
         rows = [[c.text for c in r.cells] for r in t.rows]
         n = len(rows[0])
