@@ -9,14 +9,13 @@ import time
 
 import numpy as np
 import pandas as pd
+from common import FOLDS, MANIFESTS, RESULTS, protocol, read_csv
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression, SGDClassifier
 from sklearn.metrics import f1_score
 from sklearn.naive_bayes import ComplementNB, MultinomialNB
 from sklearn.pipeline import FeatureUnion
 from sklearn.svm import LinearSVC
-
-from common import FOLDS, MANIFESTS, RESULTS, protocol, read_csv
 
 cfg = protocol()
 SEED = cfg["seed"]

@@ -5,10 +5,9 @@ import random
 import re
 from collections import Counter
 
-from rapidfuzz import fuzz, process
-
 from collector.normalize import dedup_key
 from common import MANIFESTS, read_csv, save_csv
+from rapidfuzz import fuzz, process
 
 # эти формы в SMS значат одно и то же; в примере правится только один фрагмент
 # отдельные числа, маркеры контактов, команды заглавными и коды в кавычках не правятся

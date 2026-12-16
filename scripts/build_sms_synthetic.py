@@ -14,12 +14,11 @@ import sqlite3
 from collections import Counter
 
 import numpy as np
-from rapidfuzz import fuzz, process
-
 from collector.normalize import dedup_key
 from common import CACHE, MANIFESTS, RESULTS, SPLITS, protocol, read_csv, save_csv, save_json
 from generate_sms_llm import MODEL, PROMPT_VERSION
 from pilot_sms_edits import candidates as edit_candidates
+from rapidfuzz import fuzz, process
 
 PLACEHOLDER = re.compile(r"<[^>]+>")
 DIGITS = re.compile(r"\d+")

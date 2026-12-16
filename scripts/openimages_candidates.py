@@ -1,12 +1,13 @@
 """Сбор кандидатов уличных сцен с подходящей лицензией. Рамки источника используются только для поиска."""
 
 import csv
+import random
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-import random
+
 import requests
-from PIL import Image, ImageDraw
 from common import CACHE, MANIFESTS, RESULTS, save_csv
+from PIL import Image, ImageDraw
 
 DIRECTORY = CACHE / "openimages"
 BUCKET = "https://storage.googleapis.com/openimages/"

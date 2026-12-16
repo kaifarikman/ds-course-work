@@ -14,10 +14,9 @@ os.environ.setdefault("YOLO_AUTOINSTALL", "false")
 import pandas as pd
 import torch
 import yaml
-from ultralytics import YOLO
-
 from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, protocol, read_csv
 from train_road import evaluate
+from ultralytics import YOLO
 
 
 def main(device="mps"):

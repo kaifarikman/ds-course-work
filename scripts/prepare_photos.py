@@ -3,9 +3,8 @@
 from collections import Counter
 
 import imagehash
-from PIL import Image, ImageDraw, ImageOps
-
 from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, read_json, read_yolo, save_csv, save_json, sha256, write_yolo
+from PIL import Image, ImageDraw, ImageOps
 
 PHOTOS = ROOT / "data/photos"
 DERIVED = ROOT / "data/derived/own"

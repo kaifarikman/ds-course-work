@@ -2,16 +2,17 @@
 
 import argparse
 import hashlib
-import random
 import json
+import random
 import re
 import sqlite3
 from collections import Counter
+
 import ctranslate2
 import sentencepiece as spm
-from rapidfuzz import fuzz, process
 from collector.normalize import dedup_key
 from common import CACHE, MANIFESTS, RESULTS, SPLITS, protocol, read_csv, save_csv
+from rapidfuzz import fuzz, process
 
 MODELS = CACHE / "translation"
 PROTECTED = re.compile(r"(<(?:PHONE|EMAIL|URL)>|\d+(?:[.,:/-]\d+)*)")

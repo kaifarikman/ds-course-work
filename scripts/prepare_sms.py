@@ -6,10 +6,9 @@ import re
 from collections import Counter, defaultdict
 
 from collector.normalize import dedup_key, mask_pii
+from common import MANIFESTS, RESULTS, ROOT, protocol, read_csv, read_json, save_csv, save_json, sha256
 from rapidfuzz import fuzz, process
 from sklearn.model_selection import StratifiedGroupKFold
-
-from common import MANIFESTS, RESULTS, ROOT, protocol, read_csv, read_json, save_csv, save_json, sha256
 
 OUT = MANIFESTS / "sms"
 

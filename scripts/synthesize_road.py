@@ -12,9 +12,8 @@ import random
 from collections import Counter
 
 import numpy as np
-from PIL import Image, ImageEnhance
-
 from common import MANIFESTS, RESULTS, ROOT, SPLITS, protocol, read_csv, save_csv, save_json
+from PIL import Image, ImageEnhance
 
 OUT = ROOT / "data/derived/road_synth"
 PER_PARENT = 2

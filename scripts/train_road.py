@@ -21,9 +21,6 @@ import numpy as np
 import torch
 import ultralytics
 import yaml
-from ultralytics import YOLO
-from ultralytics.models.yolo.detect import DetectionValidator
-
 from common import (
     CACHE,
     CLASSES,
@@ -40,6 +37,8 @@ from common import (
     save_json,
     sha256,
 )
+from ultralytics import YOLO
+from ultralytics.models.yolo.detect import DetectionValidator
 
 WEIGHTS = CACHE / "weights/yolo11n.pt"
 ROBUST = ROOT / "data/derived/robust"

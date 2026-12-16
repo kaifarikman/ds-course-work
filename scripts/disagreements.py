@@ -15,10 +15,9 @@ results/review/sms_disagreements.csv.
 import json
 
 import pandas as pd
-from PIL import Image, ImageDraw
-
 from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_csv
-from qwen_check_photos import manual_boxes, iou
+from PIL import Image, ImageDraw
+from qwen_check_photos import iou, manual_boxes
 
 OUT = RESULTS / "review"
 SMALL = 20

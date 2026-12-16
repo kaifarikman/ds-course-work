@@ -10,12 +10,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy import stats
-from sklearn.metrics import f1_score
-from ultralytics.utils.metrics import ap_per_class
-
 from common import FOLDS, MODES, RESULTS, ROOT, read_json, save_csv
 from modes import COLOR, LABEL, MARKER, SHORT
+from scipy import stats
+from ultralytics.utils.metrics import ap_per_class
 
 PRIMARY = {"sms": "f1_spam", "road": "map50_95"}
 FIG = RESULTS / "figures"
@@ -95,12 +93,15 @@ def sms_bootstrap():
     groups = preds["base"]["group"].unique()
     index = {g: np.where(preds["base"]["group"].values == g)[0] for g in groups}
     rng = np.random.default_rng(42)
+    truth = {m: (preds[m]["label"] == "spam").to_numpy() for m in MODES}
+    predicted = {m: (preds[m]["p_spam"] >= 0.5).to_numpy() for m in MODES}
     draws = {m: [] for m in MODES}
     for _ in range(B):
         pick = np.concatenate([index[g] for g in rng.choice(groups, len(groups))])
         for m in MODES:
-            p = preds[m].iloc[pick]
-            draws[m].append(f1_score(p["label"] == "spam", p["p_spam"] >= 0.5, zero_division=0))
+            y, hat = truth[m][pick], predicted[m][pick]
+            tp, fp, fn = (y & hat).sum(), (~y & hat).sum(), (y & ~hat).sum()
+            draws[m].append(2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 0.0)  # F1 класса spam
     return draws
 
 

@@ -1,6 +1,7 @@
 """Рисунки разведочного анализа базовых наборов (баланс классов, длины, сцены, освещение) → results/figures/eda_*.png."""
 
 from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")

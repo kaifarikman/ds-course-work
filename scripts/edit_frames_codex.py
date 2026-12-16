@@ -16,10 +16,9 @@ import threading
 import time
 from pathlib import Path
 
-from PIL import Image, ImageStat
-
 from openai_codex import Codex, LocalImageInput, Sandbox, TextInput
 from openai_codex.generated.v2_all import ReasoningEffort
+from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/derived/codex_synth"

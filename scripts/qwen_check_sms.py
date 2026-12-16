@@ -8,10 +8,9 @@ import json
 import re
 import time
 
-import requests
-from sklearn.metrics import cohen_kappa_score
-
 from common import RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_json, save_csv, save_json
+from ollama import chat
+from sklearn.metrics import cohen_kappa_score
 
 MODEL = annotation_protocol()["independent_check"]["sms"]
 # модели нужны только правила классификации; имена и служебные данные проверки в промпт не попадают
@@ -24,15 +23,15 @@ SYSTEM = (
 
 
 def parse_label(answer, pool_id):
-    """Достаёт spam или ham из JSON-ответа Qwen, а при сломанном JSON — первое такое слово в тексте."""
+    """Достаёт spam или ham из ответа Qwen: из поля label JSON, а при сломанном JSON — из всего текста."""
     try:
-        label = json.loads(answer)["label"].strip().lower()
-    except (ValueError, KeyError, AttributeError):
-        found = re.findall(r"spam|ham", answer.lower())
-        label = found[0] if found else None
-    if label not in ("spam", "ham"):
+        text = str(json.loads(answer)["label"])
+    except (ValueError, KeyError, TypeError):
+        text = answer
+    found = re.findall(r"spam|ham", text.lower())
+    if not found:
         raise ValueError(f"SMS {pool_id}: Qwen не вернула spam или ham: {answer!r}")
-    return label
+    return found[0]
 
 
 def main():
@@ -41,21 +40,15 @@ def main():
     for task in tasks:
         text = task["data"]["text"]
         start = time.perf_counter()
-        response = requests.post(
-            "http://localhost:11434/api/chat",
-            timeout=300,
-            json=dict(
-                model=MODEL,
-                stream=False,
-                format="json",
-                think=False,
-                options=dict(temperature=0, seed=42),
-                messages=[dict(role="system", content=SYSTEM), dict(role="user", content=text)],
-            ),
+        body = chat(
+            MODEL,
+            [dict(role="system", content=SYSTEM), dict(role="user", content=text)],
+            format="json",
+            think=False,
+            options=dict(temperature=0, seed=42),
         )
-        response.raise_for_status()
         seconds = time.perf_counter() - start
-        label = parse_label(response.json()["message"]["content"], task["data"]["pool_id"])
+        label = parse_label(body["message"]["content"], task["data"]["pool_id"])
         manual = task["annotations"][0]["result"][0]["value"]["choices"][0]
         rows.append(
             dict(

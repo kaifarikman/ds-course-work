@@ -6,9 +6,8 @@
 import json
 import shutil
 
-from PIL import Image
-
 from common import MANIFESTS, ROOT, save_csv
+from PIL import Image
 
 OUT = ROOT / "data/derived/codex_synth"
 

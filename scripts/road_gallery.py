@@ -3,9 +3,8 @@
 import random
 import sys
 
-from PIL import Image, ImageDraw
-
 from common import MANIFESTS, RESULTS, ROOT, read_csv
+from PIL import Image, ImageDraw
 from synthesize_road import read_boxes
 
 COLORS = ("deepskyblue", "orange", "lime", "red")

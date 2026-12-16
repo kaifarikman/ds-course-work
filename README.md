@@ -39,6 +39,7 @@ uv pip install --python .venv/bin/python -e sms_collector
 | `quality` * | перплексия, FID, распределения, t-SNE | — |
 | `train-sms` * | 36 запусков SMS-модели (6 разбиений × 6 вариантов), минуты | — |
 | `train-road` * | 36 запусков детектора, около 4,5 часа на Apple Silicon (MPS) | — |
+| `model-choice` * | обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s (читает отчёт) | `data-sms`, `data-bdd` |
 | `summarize` * | сводные таблицы и рисунки из `runs/` → `results/` | — |
 | `report` * | сборка `delivery/latex/main.pdf` | pandoc, XeLaTeX |
 | `package` * | архивы `sms.zip`, `road.zip`, чистый репозиторий сдачи | — |

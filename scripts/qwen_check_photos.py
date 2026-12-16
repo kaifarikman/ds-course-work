@@ -14,12 +14,11 @@ import re
 import time
 
 import numpy as np
-import requests
+from common import CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_csv, save_csv, save_json
+from common import iou as xyxy_iou
+from ollama import chat
 from PIL import Image
 from sklearn.metrics import cohen_kappa_score
-
-from common import iou as xyxy_iou
-from common import CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_csv, save_csv, save_json
 
 MODEL = annotation_protocol()["independent_check"]["photos"]
 RULES = {
@@ -49,18 +48,12 @@ def resize(image, limit=1008):
 
 
 def ask(prompt, img):
-    response = requests.post(
-        "http://localhost:11434/api/chat",
+    body = chat(
+        MODEL,
+        [dict(role="user", content=prompt, images=[img])],
         timeout=900,
-        json=dict(
-            model=MODEL,
-            stream=False,
-            options=dict(temperature=0, seed=42, num_predict=1500),
-            messages=[dict(role="user", content=prompt, images=[img])],
-        ),
+        options=dict(temperature=0, seed=42, num_predict=1500),
     )
-    response.raise_for_status()
-    body = response.json()
     text = body["message"]["content"]
     # разбираем объект за объектом: ответ, обрезанный по num_predict, сохраняет целые рамки
     items = []

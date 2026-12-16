@@ -76,6 +76,10 @@ STAGES = {
     # --- 4. обучение ---
     "train-sms": ("Обучение SMS: 6 разбиений × 6 вариантов = 36 запусков, минуты", train("sms", "runs/sms")),
     "train-road": ("Обучение детектора: 6 разбиений × 6 вариантов = 36 запусков, около 4,5 часа", train("road", "runs/road")),
+    "model-choice": (
+        "Обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s",
+        [script("model_choice_sms"), script("model_choice_road")],
+    ),
     "summarize": (
         "Сводные таблицы и рисунки из runs/ без переобучения",
         [
@@ -85,10 +89,6 @@ STAGES = {
             script("report_figures"),
             script("disagreements"),
         ],
-    ),
-    "model-choice": (
-        "Обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s",
-        [script("model_choice_sms"), script("model_choice_road")],
     ),
     # --- 5. отчёт и сдача ---
     "report": ("Сборка отчёта delivery/latex/main.pdf из delivery/report.md", [[sys.executable, "delivery/build_latex.py"]]),
@@ -135,10 +135,33 @@ MAIN = [
     "quality",
     "train-sms",
     "train-road",
+    "model-choice",
     "summarize",
     "report",
     "package",
 ]
+
+
+# Входные файлы этапов: что должно существовать до запуска и какой этап это создаёт.
+# Нужны, чтобы этап не стартовал на пустом месте и не собрал отчёт из устаревших таблиц.
+NEEDS = {
+    "annotate": (["manifests/sms/base.csv", "manifests/road/real.csv"], "data-sms, data-photos, data-openimages"),
+    "synth-small": (["manifests/sms/synthetic_final.csv", "manifests/road/synthetic_final.csv"], "synth-sms, synth-road"),
+    "quality": (["manifests/sms/synthetic_final.csv", "manifests/road/synthetic_final.csv"], "synth-sms, synth-road"),
+    "train-sms": (["manifests/sms/splits.csv", "manifests/sms/synthetic_small_final.csv"], "data-sms, synth-sms, synth-small"),
+    "train-road": (
+        ["manifests/road/splits.csv", "manifests/road/synthetic_small_final.csv"],
+        "data-bdd, synth-road, synth-small",
+    ),
+    "model-choice": (["manifests/road/base.csv", "manifests/sms/base.csv"], "data-bdd, data-sms"),
+    "summarize": (["runs/sms/final/base/metrics.json", "runs/road/final/base/metrics.json"], "train-sms, train-road"),
+    "report": (["results/cv_summary.csv", "results/model_choice_road.csv"], "summarize, model-choice"),
+    "package": (["delivery/latex/main.pdf"], "report"),
+}
+
+
+def missing_inputs(stage):
+    return [path for path in NEEDS.get(stage, ([], ""))[0] if not (ROOT / path).exists()]
 
 
 def commands(stage):
@@ -148,7 +171,11 @@ def commands(stage):
 
 def run_stage(name, dry):
     print(f"\n=== {name}: {STAGES[name][0]}", flush=True)
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT / "scripts"), str(ROOT / "sms_collector/src")]))
+    missing = missing_inputs(name)
+    if missing and not dry:
+        sys.exit(f"Для этапа {name} нет файлов: {', '.join(missing)}\nСначала запустите: {NEEDS[name][1]}")
+    if missing:
+        print(f"  (нет входных файлов: {', '.join(missing)}; создаёт {NEEDS[name][1]})")
     for cmd, done in commands(name):
         line = " ".join(Path(c).name if i == 0 else c for i, c in enumerate(cmd))
         if done and done.exists():
@@ -158,7 +185,7 @@ def run_stage(name, dry):
         if dry:
             continue
         start = time.time()
-        if subprocess.run(cmd, cwd=ROOT, env=env).returncode:
+        if subprocess.run(cmd, cwd=ROOT).returncode:
             sys.exit(
                 f"\nЭтап {name} остановился на команде: {line}\nИсправьте причину и запустите этап снова: готовое пропускается."
             )

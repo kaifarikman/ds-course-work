@@ -16,11 +16,6 @@ import time
 
 import joblib
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import SGDClassifier
-from sklearn.metrics import confusion_matrix, f1_score, log_loss, precision_score, recall_score
-from sklearn.pipeline import FeatureUnion
-
 from common import (
     MANIFESTS,
     MODES,
@@ -37,6 +32,10 @@ from common import (
     save_json,
     sha256,
 )
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import SGDClassifier
+from sklearn.metrics import confusion_matrix, f1_score, log_loss, precision_score, recall_score
+from sklearn.pipeline import FeatureUnion
 
 # слова из латинских букв длиной от 4: заглушки <URL>, HTML-сущности и числа не затрагиваются
 WORD = re.compile(r"(?<![<&\w])[A-Za-z]{4,}(?![\w>;])")

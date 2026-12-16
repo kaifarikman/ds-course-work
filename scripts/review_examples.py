@@ -1,9 +1,10 @@
 """Воспроизведение выборки для проверки и выделение готовых парных панелей для отчёта."""
 
-from collections import Counter
 import random
-from PIL import Image
+from collections import Counter
+
 from common import MANIFESTS, RESULTS, annotation_protocol, read_csv, save_csv
+from PIL import Image
 
 
 def index(path):

@@ -5,12 +5,12 @@ import json
 import random
 import zipfile
 from collections import Counter
-import imagehash
-from PIL import Image
-from sklearn.model_selection import StratifiedGroupKFold
 
+import imagehash
 from bdd_store import ImageStore, labels_archive
 from common import CLASSES, MANIFESTS, RESULTS, ROOT, protocol, save_csv, save_json, sha256, write_yolo
+from PIL import Image
+from sklearn.model_selection import StratifiedGroupKFold
 
 BDD = ROOT / "data/bdd"
 TEST_FRAMES, DEV_FRAMES = 500, 3000

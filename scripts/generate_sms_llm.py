@@ -12,9 +12,8 @@ import sqlite3
 import threading
 import time
 
-import requests
-
 from common import CACHE, MANIFESTS, read_csv
+from ollama import chat
 
 MODEL = "qwen3:8b"
 PROMPT_VERSION = "sms-paraphrase-v1"
@@ -39,20 +38,13 @@ def seed_for(parent_id):
 
 def ask(text, seed):
     start = time.perf_counter()
-    response = requests.post(
-        "http://localhost:11434/api/chat",
-        timeout=300,
-        json=dict(
-            model=MODEL,
-            stream=False,
-            format="json",
-            think=False,
-            options=dict(temperature=TEMPERATURE, seed=seed, num_predict=400),
-            messages=[dict(role="system", content=SYSTEM), dict(role="user", content=text)],
-        ),
+    body = chat(
+        MODEL,
+        [dict(role="system", content=SYSTEM), dict(role="user", content=text)],
+        format="json",
+        think=False,
+        options=dict(temperature=TEMPERATURE, seed=seed, num_predict=400),
     )
-    response.raise_for_status()
-    body = response.json()
     try:
         variants = json.loads(body["message"]["content"])["variants"]
         variants = [v.strip() for v in variants if isinstance(v, str) and v.strip()]

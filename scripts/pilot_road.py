@@ -18,10 +18,9 @@ import numpy as np
 import torch
 import ultralytics
 import yaml
+from common import CACHE, CLASSES, MANIFESTS, PROTOCOL_PATH, RESULTS, ROOT, protocol, read_csv, read_json, save_json, sha256
 from ultralytics import YOLO
 from ultralytics.models.yolo.detect import DetectionTrainer
-
-from common import CACHE, CLASSES, MANIFESTS, PROTOCOL_PATH, RESULTS, ROOT, protocol, read_csv, read_json, save_json, sha256
 
 MANIFEST = MANIFESTS / "road/pilot.csv"
 WEIGHTS = CACHE / "weights/yolo11n.pt"

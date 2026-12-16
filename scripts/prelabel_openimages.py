@@ -10,10 +10,9 @@ import json
 import os
 
 os.environ.setdefault("YOLO_OFFLINE", "true")
+from common import CACHE, CLASSES, MANIFESTS, RESULTS, iou, read_csv, save_json, sha256
 from PIL import Image, ImageDraw, ImageOps
 from ultralytics import YOLO
-
-from common import CACHE, CLASSES, MANIFESTS, RESULTS, iou, read_csv, save_json, sha256
 
 OI = CACHE / "openimages"
 COCO = {2: 0, 0: 1, 9: 2, 11: 3}

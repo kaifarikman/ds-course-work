@@ -8,8 +8,6 @@ import shutil
 from collections import Counter
 
 import imagehash
-from PIL import Image, ImageOps
-
 from common import (
     CACHE,
     CLASSES,
@@ -24,6 +22,7 @@ from common import (
     sha256,
     write_yolo,
 )
+from PIL import Image, ImageOps
 
 OI = CACHE / "openimages"
 DATA = ROOT / "data/photos/openimages"

@@ -8,10 +8,9 @@ YOLO11x (COCO) запускается на оригинале и на правк
 import json
 from pathlib import Path
 
+from common import ROOT, iou
 from PIL import Image, ImageDraw
 from ultralytics import YOLO
-
-from common import ROOT, iou
 
 OUT = ROOT / "data/derived/codex_synth"
 COCO = {2: 0, 0: 1, 9: 2, 11: 3}

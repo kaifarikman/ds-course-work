@@ -2,9 +2,8 @@
 
 import shutil
 
-from PIL import Image, ImageEnhance, ImageFilter
-
 from common import MANIFESTS, ROOT, protocol, read_csv
+from PIL import Image, ImageEnhance, ImageFilter
 
 OUT = ROOT / "data/derived/robust"
 TEST_FRAMES = 500

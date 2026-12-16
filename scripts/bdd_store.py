@@ -10,7 +10,6 @@ import zlib
 from functools import cached_property
 
 import requests
-
 from common import CACHE
 
 SERVER = "http://128.32.162.150/bdd100k"
