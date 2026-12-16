@@ -17,12 +17,12 @@ from sklearn.metrics import f1_score
 from ultralytics.utils.metrics import ap_per_class
 
 from common import RESULTS, ROOT, read_json, save_csv, sha256
-
-MODES = ["base", "real", "synthetic", "combined"]
+from modes import COLOR, LABEL, MARKER, MODES, SHORT
 FOLDS = [f"fold{i}" for i in range(1, 6)]
 PRIMARY = {"sms": "f1_spam", "road": "map50_95"}
 FIG = RESULTS / "figures"
-COLORS = {"base": "#4C72B0", "real": "#DD8452", "synthetic": "#55A868", "combined": "#C44E52"}
+TITLE = {"sms": "Классификация SMS, F1 класса spam", "road": "Детекция, mAP50–95"}
+plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
 B = 1000
 
 
@@ -146,68 +146,101 @@ def robustness(rows):
     return out
 
 
+def fold_curves(task, mode):
+    frames = []
+    for f in FOLDS:
+        path = ROOT / f"runs/{task}/{f}/{mode}/curve.csv"
+        if path.exists():
+            frames.append(pd.read_csv(path).rename(columns=lambda c: c.strip()).assign(fold=f))
+    return pd.concat(frames) if len(frames) == 5 else None
+
+
 def curves(task):
-    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-    for mode in MODES:
-        frames = []
-        for f in FOLDS:
-            path = ROOT / f"runs/{task}/{f}/{mode}/curve.csv"
-            if path.exists():
-                frames.append(pd.read_csv(path).rename(columns=lambda c: c.strip()))
-        if not frames:
+    """Small multiples: one panel per variant, fold range as a band, so variants never overlap."""
+    if task == "sms":
+        x, cols, xlabel = "step", [("train_loss", "обучение"), ("val_loss", "проверка")], "Шаг оптимизатора"
+        ylabel, metric, mlabel = "Log loss", "val_f1", "F1 spam на проверке"
+    else:
+        x, cols, xlabel = "epoch", [("train/box_loss", "обучение"), ("val/box_loss", "проверка")], "Эпоха"
+        ylabel, metric, mlabel = "Box loss", "metrics/mAP50-95(B)", "mAP50–95 на проверке"
+    data = {m: fold_curves(task, m) for m in MODES}
+    data = {m: d for m, d in data.items() if d is not None}
+    fig, axes = plt.subplots(2, 3, figsize=(11, 6), sharex=True, sharey=True, layout="constrained")
+    for ax, mode in zip(axes.flat, MODES):
+        ax.set_title(f"{NUMBER_TITLE(mode)}", fontsize=9)
+        if mode not in data:
+            ax.text(0.5, 0.5, "нет запусков", ha="center", transform=ax.transAxes)
             continue
-        df = pd.concat(frames)
-        if task == "sms":
-            g = df.groupby("step").mean(numeric_only=True)
-            ax[0].plot(g.index, g["train_loss"], label=f"{mode} train", color=COLORS[mode])
-            ax[0].plot(g.index, g["val_loss"], "--", label=f"{mode} val", color=COLORS[mode])
-            ax[1].plot(g.index, g["val_f1"], label=mode, color=COLORS[mode])
-            ax[0].set_xlabel("optimizer step"); ax[1].set_xlabel("optimizer step")
-            ax[0].set_ylabel("log loss"); ax[1].set_ylabel("validation F1 (spam)")
-        else:
-            g = df.groupby("epoch").mean(numeric_only=True)
-            ax[0].plot(g.index, g["train/box_loss"], label=f"{mode} train", color=COLORS[mode])
-            ax[0].plot(g.index, g["val/box_loss"], "--", label=f"{mode} val", color=COLORS[mode])
-            ax[1].plot(g.index, g["metrics/mAP50-95(B)"], marker="o", label=mode, color=COLORS[mode])
-            ax[0].set_xlabel("epoch (equal optimizer steps)"); ax[1].set_xlabel("epoch (equal optimizer steps)")
-            ax[0].set_ylabel("box loss"); ax[1].set_ylabel("validation mAP50-95")
-    for a in ax:
-        a.legend(fontsize=7)
-    fig.suptitle(f"{task}: learning curves, mean over 5 folds")
-    fig.tight_layout(); fig.savefig(FIG / f"{task}_curves.png", dpi=150); plt.close(fig)
+        g = data[mode].groupby(x)
+        for (col, name), style in zip(cols, ("-", "--")):
+            mean, lo, hi = g[col].mean(), g[col].min(), g[col].max()
+            ax.plot(mean.index, mean, style, color=COLOR[mode], marker=MARKER[mode] if task == "road" else None,
+                    ms=4, label=name)
+            ax.fill_between(mean.index, lo, hi, color=COLOR[mode], alpha=0.15, lw=0)
+        ax.grid(alpha=0.2)
+        if task == "road":
+            ax.set_xticks([1, 2, 3])
+    axes[0, 0].legend(fontsize=8, title="среднее по 5 разбиениям,\nполоса — размах", title_fontsize=7)
+    fig.supxlabel(xlabel); fig.supylabel(ylabel)
+    fig.savefig(FIG / f"{task}_curves.png", dpi=170); plt.close(fig)
+    # one metric, all variants on one axis with distinct markers
+    fig, ax = plt.subplots(figsize=(7, 3.6), layout="constrained")
+    for mode, d in data.items():
+        g = d.groupby(x)[metric].mean()
+        ax.plot(g.index, g, color=COLOR[mode], marker=MARKER[mode], ms=5 if task == "road" else 0,
+                markevery=None if task == "road" else 20, label=SHORT[mode])
+    ax.set_xlabel(xlabel); ax.set_ylabel(mlabel); ax.grid(alpha=0.2); ax.legend(fontsize=8, ncol=2)
+    if task == "road":
+        ax.set_xticks([1, 2, 3])
+    fig.savefig(FIG / f"{task}_metric_curves.png", dpi=170); plt.close(fig)
+
+
+def NUMBER_TITLE(mode):
+    return f"{SHORT[mode].split()[0]}. {LABEL[mode]}"
 
 
 def bars(cv, final):
-    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-    for i, task in enumerate(("sms", "road")):
-        c = [r for r in cv if r["task"] == task]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), layout="constrained")
+    for ax, task in zip(axes, ("sms", "road")):
+        c = {r["mode"]: r for r in cv if r["task"] == task}
         f = {r["mode"]: r for r in final if r["task"] == task}
-        x = np.arange(len(c))
-        ax[i].bar(x - 0.2, [r["mean"] for r in c], 0.4, yerr=[[r["mean"] - r["ci95_low"] for r in c],
-                  [r["ci95_high"] - r["mean"] for r in c]], color=[COLORS[r["mode"]] for r in c], alpha=0.6,
-                  capsize=3, label="5-fold CV mean, t 95% CI")
-        if f:
-            ax[i].bar(x + 0.2, [f[r["mode"]]["test"] for r in c], 0.4,
-                      yerr=[[f[r["mode"]]["test"] - f[r["mode"]]["boot_ci95_low"] for r in c],
-                            [f[r["mode"]]["boot_ci95_high"] - f[r["mode"]]["test"] for r in c]],
-                      color=[COLORS[r["mode"]] for r in c], hatch="//", capsize=3, label="held-out test, bootstrap 95% CI")
-        ax[i].set_xticks(x, [r["mode"] for r in c]); ax[i].set_ylabel(PRIMARY[task]); ax[i].set_title(task)
-        lo = min(r["ci95_low"] for r in c)
-        ax[i].set_ylim(max(0, lo - 0.1 * abs(lo)), None); ax[i].legend(fontsize=7)
-    fig.tight_layout(); fig.savefig(FIG / "modes_comparison.png", dpi=150); plt.close(fig)
+        modes = [m for m in MODES if m in c]
+        x = np.arange(len(modes))
+        for i, m in enumerate(modes):
+            r = c[m]
+            ax.errorbar(i - 0.15, r["mean"], yerr=[[r["mean"] - r["ci95_low"]], [r["ci95_high"] - r["mean"]]],
+                        fmt=MARKER[m], color=COLOR[m], capsize=3, ms=6, mfc="white",
+                        label="кросс-валидация, 95 % t-интервал" if i == 0 else None)
+            if m in f:
+                t = f[m]
+                ax.errorbar(i + 0.15, t["test"], yerr=[[t["test"] - t["boot_ci95_low"]], [t["boot_ci95_high"] - t["test"]]],
+                            fmt=MARKER[m], color=COLOR[m], capsize=3, ms=6,
+                            label="отложенный тест, 95 % bootstrap" if i == 0 else None)
+        ax.set_xticks(x, [SHORT[m] for m in modes], rotation=20)
+        ax.set_title(TITLE[task]); ax.grid(axis="y", alpha=0.2)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=2, fontsize=8)
+    fig.savefig(FIG / "modes_comparison.png", dpi=170); plt.close(fig)
 
 
 def robustness_plot(rob):
-    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-    for i, task in enumerate(("sms", "road")):
-        conds = sorted({r["condition"] for r in rob if r["task"] == task})
-        x = np.arange(len(conds))
-        for j, mode in enumerate(MODES):
+    names = {"adjacent_letter_swap_0.05": "перест. 5 %", "adjacent_letter_swap_0.1": "перест. 10 %",
+             "case_inversion_0.2": "регистр 20 %", "case_inversion_0.5": "регистр 50 %",
+             "brightness_0.75": "яркость ×0,75", "brightness_0.50": "яркость ×0,5",
+             "blur_sigma1": "размытие σ=1", "blur_sigma2": "размытие σ=2"}
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
+    for ax, task in zip(axes, ("sms", "road")):
+        conds = [c for c in names if any(r["condition"] == c and r["task"] == task for r in rob)]
+        modes = [m for m in MODES if any(r["mode"] == m and r["task"] == task for r in rob)]
+        x = np.arange(len(conds)); w = 0.8 / max(1, len(modes))
+        for j, mode in enumerate(modes):
             v = {r["condition"]: r["relative_drop"] for r in rob if r["task"] == task and r["mode"] == mode}
-            ax[i].bar(x + (j - 1.5) * 0.2, [100 * v.get(c, np.nan) for c in conds], 0.2, label=mode, color=COLORS[mode])
-        ax[i].set_xticks(x, conds, rotation=15, fontsize=7); ax[i].set_ylabel("relative drop of primary metric, %")
-        ax[i].set_title(task); ax[i].legend(fontsize=7)
-    fig.tight_layout(); fig.savefig(FIG / "robustness.png", dpi=150); plt.close(fig)
+            ax.bar(x + (j - (len(modes) - 1) / 2) * w, [100 * v.get(c, np.nan) for c in conds], w,
+                   label=SHORT[mode], color=COLOR[mode])
+        ax.set_xticks(x, [names[c] for c in conds], fontsize=8)
+        ax.set_ylabel("Относительное падение метрики, %"); ax.set_title(TITLE[task])
+        ax.grid(axis="y", alpha=0.2); ax.legend(fontsize=7, ncol=2)
+    fig.savefig(FIG / "robustness.png", dpi=170); plt.close(fig)
 
 
 def main():

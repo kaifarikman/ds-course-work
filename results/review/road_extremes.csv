@@ -1,0 +1,3 @@
+kind,id,parent,parent_boxes,boxes,lost,flip,scale,dx,dy,brightness,contrast,frames_with_loss,frames,max_lost
+best,3354a5ed-c4e8d5f5-s0,3354a5ed-c4e8d5f5,15,15,0,0,0.902,-0.045,0.046,1.171,0.993,285,3500,5
+worst,211f49a8-0e608d62-s1,211f49a8-0e608d62,29,24,5,1,1.016,-0.046,0.042,0.801,0.922,285,3500,5
