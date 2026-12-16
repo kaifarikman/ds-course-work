@@ -71,12 +71,12 @@ manifests/              списки данных по вариантам и ф�
 results/                сводные таблицы, JSON, рисунки; из них собирается отчёт
 docs/                   правила разметки, описание датасетов, промпты агентам
 delivery/               отчёт и комплект сдачи
-  report.md             текст отчёта (числа подставляются метками {{...}})
-  build_latex.py        сборка отчёта в PDF; build_delivery.py и make_submission_repo.py — архивы и чистый репозиторий
+  latex/main.tex        текст отчёта (правится напрямую)
+  build_pdf.py          сборка отчёта в PDF; build_delivery.py и make_submission_repo.py — архивы и чистый репозиторий
 notebooks/              разведочный анализ данных (EDA)
 ```
 
-Этапы читают и пишут так: `prepare` → `manifests/` → `synthesis` → `manifests/` → `training` → `runs/` → `analysis` → `results/` → `delivery/build_latex.py` → отчёт.
+Этапы читают и пишут так: `prepare` → `manifests/` → `synthesis` → `manifests/` → `training` → `runs/` → `analysis` → `results/` → `delivery/latex/main.tex` → `delivery/build_pdf.py` → отчёт.
 
 Не хранится в репозитории и создаётся при запуске (в `.gitignore`):
 
@@ -124,7 +124,7 @@ CODEX_PYTHON=.cache/coursework/codex-venv/bin/python <ваш способ зап
 
 ## Что заполнить перед сдачей
 
-Пропуски в отчёте помечены `[[TODO: ...]]` в `delivery/report.md`; список оставшихся после сборки — `delivery/latex/todo.txt`. Раздел «Участники» — в конце `delivery/ai-protocol.md`.
+Пропуски в отчёте заполнены; если появятся новые, искать `TODO` в `delivery/latex/main.tex`. Раздел «Участники» — в конце `delivery/ai-protocol.md`.
 
 Потом `.venv/bin/python run.py report package`.
 

@@ -34,7 +34,7 @@
 \newcommand{\placeholder}[1]{\textit{[#1]}}
 
 
-% ---------- added by delivery/build_latex.py ----------
+% ---------- преамбула отчёта; сборка: delivery/build_pdf.py ----------
 \usepackage{longtable,array,calc,etoolbox,caption,newunicodechar,amsmath,xcolor}
 \usepackage{xurl}
 \graphicspath{{../../}}
@@ -2073,7 +2073,7 @@ cb607ba8 & другой класс & узкая плоская табличка 
 \texttt{runs/\allowbreak{}} & журналы и метрики всех запусков \\
 \texttt{results/\allowbreak{}} & сводные таблицы, рисунки, разбор разметки \\
 \texttt{docs/\allowbreak{}annotation-\allowbreak{}codebook.\allowbreak{}md} & инструкция разметки \\
-\texttt{delivery/\allowbreak{}report.\allowbreak{}md}, \texttt{delivery/\allowbreak{}build\_\allowbreak{}latex.\allowbreak{}py} & текст отчёта и его сборка в PDF \\
+\texttt{delivery/\allowbreak{}latex/\allowbreak{}main.\allowbreak{}tex}, \texttt{delivery/\allowbreak{}build\_\allowbreak{}pdf.\allowbreak{}py} & текст отчёта и его сборка в PDF \\
 \end{longtable}
 
 Порядок воспроизведения: \texttt{python\ run.\allowbreak{}py} выполняет этапы по порядку. Сводные таблицы пересчитываются командой \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}summarize}, рисунки --- \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}report\_\allowbreak{}figures} и \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}sms\_\allowbreak{}diagnostics\ -\allowbreak{}\/\allowbreak{}-\allowbreak{}plot-\allowbreak{}only}, отчёт --- \texttt{python\ -\allowbreak{}m\ delivery.\allowbreak{}build\_\allowbreak{}latex}. Все числа отчёта подставляются из \texttt{results/\allowbreak{}} при сборке. Версии библиотек зафиксированы в \texttt{requirements.\allowbreak{}lock}: Python 3.12, PyTorch, Ultralytics, scikit-learn, pandas, NumPy, SciPy, matplotlib, RapidFuzz, ImageHash, pytorch-fid.

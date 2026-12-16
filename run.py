@@ -93,7 +93,7 @@ STAGES = {
         ],
     ),
     # --- 5. отчёт и сдача ---
-    "report": ("Сборка отчёта delivery/latex/main.pdf из delivery/report.md", [script("delivery.build_latex")]),
+    "report": ("Сборка отчёта delivery/latex/main.pdf из delivery/latex/main.tex", [script("delivery.build_pdf")]),
     "package": (
         "Архивы данных sms.zip и road.zip, чистый репозиторий сдачи",
         [script("delivery.build_delivery"), script("delivery.make_submission_repo")],

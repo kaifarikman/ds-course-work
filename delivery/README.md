@@ -4,13 +4,14 @@
 
 | Файл | Что это |
 |---|---|
-| `report.md` | единственный источник текста отчёта; числа и таблицы записаны токенами `{{...}}` |
-| `build_latex.py` | сборка: подставляет числа из `results/`, собирает `latex/main.tex` и `latex/main.pdf` (pandoc, XeLaTeX) |
-| `latex/todo.txt` | список незаполненных полей после сборки |
+| `latex/main.tex` | текст отчёта, единственный источник; правится напрямую |
+| `build_pdf.py` | сборка `latex/main.tex` → `latex/main.pdf` (XeLaTeX, три прохода, число страниц в реферате) |
+| `report/screenshots/` | снимки Label Studio для приложения В |
+| `defense.html` | материалы к защите; собирается `build_defense.py` из `defense_template.html` |
 | `ai-protocol.md` | протокол использования ИИ (приложение Д) |
 | `sms.zip`, `road.zip`, `SHA256SUMS` | архивы датасетов; `python run.py package` |
 
-Сборка из корня проекта: `.venv/bin/python run.py summarize report` (или `.venv/bin/python -m delivery.build_latex`, если результаты уже пересчитаны).
+Сборка PDF из корня проекта: `.venv/bin/python run.py report` (или `.venv/bin/python -m delivery.build_pdf`). Числа в `main.tex` записаны вручную: после пересчёта результатов их нужно сверить с `results/`.
 
 ## Журнал работ
 
