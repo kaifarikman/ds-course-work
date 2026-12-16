@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SPLITS = [f"fold{i}" for i in range(1, 6)] + ["final"]
-MODES = ["base", "real", "synthetic", "combined"]
+MODES = ["base", "real", "synthetic_small", "combined_small", "synthetic", "combined"]  # варианты 1–6 задания
 # Интерпретатор для шага Codex: нужен пакет openai-codex (отдельное окружение, см. README)
 CODEX_PYTHON = os.environ.get("CODEX_PYTHON", str(ROOT / ".cache/coursework/codex-venv/bin/python"))
 
@@ -49,17 +49,23 @@ STAGES = {
                    [script("synthesize_road"), script("road_gallery")]),
     "synth-sms": ("Синтетические SMS: генерация qwen3:8b (нужен Ollama), отбор, добавки",
                   [script("generate_sms_llm"), script("build_sms_synthetic"), script("sms_synthesis_extras")]),
+    "synth-small": ("Варианты 3 и 4: подвыборки сгенерированных данных в объёме ручного дополнения",
+                    [script("make_small_synthetic")]),
     # --- 3. разметка и качество ---
     "annotate": ("Вторые аннотаторы SMS и фото, согласие (нужен Ollama)",
                  [script("second_annotator_sms"), script("second_annotator_photos")]),
     "quality": ("Качество синтетики: перплексия, FID, распределения, t-SNE",
                 [script("synthetic_quality", "sms"), script("synthetic_quality", "road")]),
     # --- 4. обучение ---
-    "train-sms": ("Обучение SMS: 6 разбиений × 4 режима = 24 запуска, минуты", train("sms", "runs/sms")),
-    "train-road": ("Обучение детектора: 6 разбиений × 4 режима = 24 запуска, около 3 часов", train("road", "runs/road")),
-    "summarize": ("Сводные таблицы и рисунки из runs/ без переобучения", [script("summarize")]),
+    "train-sms": ("Обучение SMS: 6 разбиений × 6 вариантов = 36 запусков, минуты", train("sms", "runs/sms")),
+    "train-road": ("Обучение детектора: 6 разбиений × 6 вариантов = 36 запусков, около 4,5 часа", train("road", "runs/road")),
+    "summarize": ("Сводные таблицы и рисунки из runs/ без переобучения",
+                  [script("summarize"), script("sms_diagnostics", "--plot-only"), script("report_figures"),
+                   script("disagreements")]),
+    "model-choice": ("Обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s",
+                     [script("model_choice_sms"), script("model_choice_road")]),
     # --- 5. отчёт и сдача ---
-    "report": ("Сборка отчёта report.pdf и report.docx", [[sys.executable, "delivery/build_report.py"]]),
+    "report": ("Сборка отчёта delivery/latex/main.pdf из delivery/report.md", [[sys.executable, "delivery/build_latex.py"]]),
     "package": ("Архивы данных sms.zip и road.zip, чистый репозиторий сдачи",
                 [script("build_delivery"), script("make_submission_repo")]),
     # --- пилоты (технические проверки до основной серии) ---
@@ -75,7 +81,7 @@ STAGES = {
                      script("prepare_codex_frames")] + train("road", "runs/road_codex", modes=["codex"])),
 }
 MAIN = ["data-sms", "data-bdd", "data-photos", "data-openimages", "data-robust", "synth-road", "synth-sms",
-        "annotate", "quality", "train-sms", "train-road", "summarize", "report", "package"]
+        "synth-small", "annotate", "quality", "train-sms", "train-road", "summarize", "report", "package"]
 
 
 def commands(stage):

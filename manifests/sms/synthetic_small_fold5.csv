@@ -1,0 +1,168 @@
+id,text,label,source,group,parent,method,edit
+syn-915ae98e3e5127e100a7,"No problem. Just remember, a friend in need is a friend indeed.",ham,synthetic,sms-310441100052a791536d,sms-310441100052a791536d,llm-paraphrase,
+syn-d4c68fbcabdeca2031e6,"Are you serious? Like, properly tongued her?",ham,synthetic,sms-7c11a3aa066e19fb2ac8,sms-7c11a3aa066e19fb2ac8,llm-paraphrase,
+syn-e64562f15958d5ca6bc8,Waitin' for my show to start Lor... Still busy doin' ur report?,ham,synthetic,sms-d154c1556990d8a09fcc,sms-d154c1556990d8a09fcc,llm-paraphrase,
+syn-7967c554b06dbe53841b,"fyi I am at usf now, swing by the room whenever",ham,synthetic,sms-9be2a4b4070495d19e1f,sms-9be2a4b4070495d19e1f,dictionary-edit,I'm->I am
+syn-490bbc0c125b8bd31e38,"If you text on your way to the cup stop, that should work. And that should be BUS",ham,synthetic,sms-016d4f4da5a829702078,sms-016d4f4da5a829702078,llm-paraphrase,
+syn-b46015fce934928a08c5,"Okay, I'll grab a bite too. Let me know when you're back at mu",ham,synthetic,sms-d76e114f5de831052e41,sms-d76e114f5de831052e41,llm-paraphrase,
+syn-66dfc957b19d29df51b0,"By the way, about that, we should really check if anyone else can be our 4th person before we settle on some random guy",ham,synthetic,sms-2e64717833f193c7ad07,sms-2e64717833f193c7ad07,llm-paraphrase,
+syn-40f257555b67eb03ee68,Okay... But bag again..,ham,synthetic,sms-78334db8d8634bf756b7,sms-78334db8d8634bf756b7,dictionary-edit,Ok->Okay
+syn-21137ce8e1a3959517f5,"Hey, they aren't watching the movie tonight so I'm likely to be home early...",ham,synthetic,sms-33d0d471488ef5c92213,sms-33d0d471488ef5c92213,llm-paraphrase,
+syn-5036ebe4019984bb3bc3,MMM... Shit... Merry Christmas to me,ham,synthetic,sms-283a3d3434feffc140d4,sms-283a3d3434feffc140d4,llm-paraphrase,
+syn-9895eedb5d342caeb173,She'll be able to eat after taking the drug.,ham,synthetic,sms-21ebabf5076d76cc7c15,sms-21ebabf5076d76cc7c15,llm-paraphrase,
+syn-9d898ca796b27bc0c21b,What's a 'hex' place you're talking about? Tell me!,ham,synthetic,sms-abf372b1fc85ccfd76af,sms-abf372b1fc85ccfd76af,llm-paraphrase,
+syn-ee2db6112be15bd1f12f,"Ok, good, no problem, and thanx!",ham,synthetic,sms-a9925618ff1f4d972b91,sms-a9925618ff1f4d972b91,dictionary-edit,Okay->Ok
+syn-af32e3deb508ed39ce7a,Yes I posted a couple of pics on fb. There's still snow outside too. I am just waking up :),ham,synthetic,sms-a412e86e24451b759a48,sms-a412e86e24451b759a48,dictionary-edit,I'm->I am
+syn-d48851a9c428469f0eb3,"Sppok up ur mob with a Halloween collection of nokia logo&pic msg plus a FREE eerie tone, txt CARD SPOOK to 8007",spam,synthetic,sms-1587e00a958757a510cd,sms-1587e00a958757a510cd,dictionary-edit,message->msg
+syn-8649a519fe3ec1297621,I reckon I'll skip eating today. I'm feeling like I'm gonna pop. How was your weekend? Did you miss me?,ham,synthetic,sms-91e76d987426fcfbab45,sms-91e76d987426fcfbab45,llm-paraphrase,
+syn-7d51b5f40e644e66e4c1,"Let me know when I can drop by and grab it, I'm free basically anytime after 1 all this semester",ham,synthetic,sms-b295d03810b06c5a565d,sms-b295d03810b06c5a565d,llm-paraphrase,
+syn-75150ee231f9338f4d1f,"You have talent, but you're not using it properly.",ham,synthetic,sms-192994664df970bd670d,sms-192994664df970bd670d,llm-paraphrase,
+syn-4c52de3f82cfe974a599,You brightened my day! Hope you have a fantastic day too.,ham,synthetic,sms-b9a246359dbf7bf1725a,sms-b9a246359dbf7bf1725a,llm-paraphrase,
+syn-e24f25fb4dc8c53c2543,I'm ready but have to wait till 2 for the bus to take me.,ham,synthetic,sms-6ab75d09be12445af4cf,sms-6ab75d09be12445af4cf,llm-paraphrase,
+syn-9e8b6edf812f24198ec0,Not really but I'm going to school on Friday quite early cos my sis has a paper in the morning :-),ham,synthetic,sms-bb276c96ffcc9b0ba1bd,sms-bb276c96ffcc9b0ba1bd,llm-paraphrase,
+syn-82bd903a22704952d616,"Mine here like all from China, so noisy.",ham,synthetic,sms-cf70919ae823344e3679,sms-cf70919ae823344e3679,llm-paraphrase,
+syn-a7c3a16e971c87a8cfde,"He's really into skateboarding now, even though he gets thrown off a lot and ends up with bandages and all sorts of mess on his arms every five minutes.",ham,synthetic,sms-43055df29a3c2842f2c2,sms-43055df29a3c2842f2c2,llm-paraphrase,
+syn-68898cdc4c844a4b7af9,Go ahead with the watts. Just wanted to make sure. Have a great weekend. Abiola,ham,synthetic,sms-b0e2664bbfeaf297314a,sms-b0e2664bbfeaf297314a,llm-paraphrase,
+syn-82e6eb837027a57bc333,"Got some gas cash, anyone want to go on a major nature adventure with the gang?",ham,synthetic,sms-30b76a94e16c58595316,sms-30b76a94e16c58595316,llm-paraphrase,
+syn-2df38d7a436e67f585b6,"Lol wtf, random stuff. Oh and is that your lunch break?",ham,synthetic,sms-dc5f503135ef19f679c8,sms-dc5f503135ef19f679c8,llm-paraphrase,
+syn-f16c60c1553ce2e0d558,Hot singles are ready to meet! Text your AGE and GENDER (M or F) like 23F. Gay men should reply with AGE and G like 23G.,spam,synthetic,sms-e8971dce8def25981e85,sms-e8971dce8def25981e85,llm-paraphrase,
+syn-1f48ab0e67f7d3f28779,Same as Kallis getting dismissed in the 2nd test:-),ham,synthetic,sms-d8f305f0e4cd74d7ef25,sms-d8f305f0e4cd74d7ef25,llm-paraphrase,
+syn-0f2026a5701925a6ffd5,"No sir. That's why I had an 8-hour bus ride last week. Got another audition next Wednesday, but I think I might drive this time.",ham,synthetic,sms-fead63ab48bf48f55c2c,sms-fead63ab48bf48f55c2c,llm-paraphrase,
+syn-7b561997bd14aff34e94,"Yeah, we can head over once my roommate's done with his girl",ham,synthetic,sms-57ac92962a3923c7205a,sms-57ac92962a3923c7205a,llm-paraphrase,
+syn-b3b84028fff80ee7906d,"Sorry bro, my stash is all out and I can't grab more until Sunday",ham,synthetic,sms-91f9bde41a8fa09f6bfc,sms-91f9bde41a8fa09f6bfc,llm-paraphrase,
+syn-064c2412c0de3a142947,"Ah you see, you need to be in the lingo. I'll let you know wot on earth it is when it's done making it!",ham,synthetic,sms-fa4c3649b9ab6e067ea9,sms-fa4c3649b9ab6e067ea9,llm-paraphrase,
+syn-ce5d2dda0821a9141a89,"Got it, see you soon, not on the dot.",ham,synthetic,sms-7dcd3d31375c290444e2,sms-7dcd3d31375c290444e2,llm-paraphrase,
+syn-0517d24dfebc7f97efd0,Hiya! How did today's class go?,ham,synthetic,sms-68ebb94f899058e6a55f,sms-68ebb94f899058e6a55f,llm-paraphrase,
+syn-091944c1dc0ff6e88105,I've been trying to contact him but haven't been able to reach him,ham,synthetic,sms-753bf064a2c5f40ac48b,sms-753bf064a2c5f40ac48b,llm-paraphrase,
+syn-9e027578530ed74a6bfe,"Sweet heart, wanna know how I'm doing?",ham,synthetic,sms-3870dad2ca40d2a3e55d,sms-3870dad2ca40d2a3e55d,llm-paraphrase,
+syn-6925b99dad613b5b97c6,We tried to call you regarding your reply to our SMS about the video mobile 750 mins UNLIMITED TEXT + free camcorder. Reply via call <PHONE> Now,spam,synthetic,sms-0e2994bcff4d281e08d6,sms-ce03833bd7243a677e93,llm-paraphrase,
+syn-b302c7ef04a7958e3d1c,I'd like to see your pretty pussy,ham,synthetic,sms-498124d3467e3907a5dd,sms-498124d3467e3907a5dd,llm-paraphrase,
+syn-919d13e81250e0f7e908,Call FREEPHONE <PHONE> right away!,spam,synthetic,sms-9d370dc757f8546579d9,sms-9d370dc757f8546579d9,llm-paraphrase,
+syn-afc8647da1b74a6fc4c5,I'm coming tomorrow di,ham,synthetic,sms-1b4a64705c144ce60834,sms-1b4a64705c144ce60834,llm-paraphrase,
+syn-32d5082fe888673bb241,"The 2 oz guy is being a bit iffy, but one friend is interested in taking $&lt;#&gt; worth tonight if they can",ham,synthetic,sms-fa5e1edb13a6099a914f,sms-fa5e1edb13a6099a914f,llm-paraphrase,
+syn-ff537fb07521de6d5eb4,"Machan, are you going to the gym tomorrow? I'll come late, goodnight.",ham,synthetic,sms-ff429c222edc9e420d3a,sms-ff429c222edc9e420d3a,llm-paraphrase,
+syn-f0c4176b6bb8573689af,I'm doing well. Hope you're okay too.,ham,synthetic,sms-a5402305087f74e13f6c,sms-a5402305087f74e13f6c,llm-paraphrase,
+syn-4905c582f5114de7bb88,Okay lor but not too early. Me still having project meeting now.,ham,synthetic,sms-057be646e94654b20885,sms-057be646e94654b20885,dictionary-edit,Ok->Okay
+syn-9da7b33376052aea5ac8,What's up with her? Just tell the truth.,ham,synthetic,sms-7f8749ec816fd94b5406,sms-7f8749ec816fd94b5406,llm-paraphrase,
+syn-a1ba72caf6e5f815b426,"I didnt get ur full message..sometext is missing, send it again",ham,synthetic,sms-7697f59f9b642c471b50,sms-7697f59f9b642c471b50,dictionary-edit,msg->message
+syn-0a48249fb4df8729de29,Me too babe! I swear I'll take you out and treat you right! I know you'll look after me too.,ham,synthetic,sms-75b837c1e3d4dbee4795,sms-75b837c1e3d4dbee4795,llm-paraphrase,
+syn-d7ea437e503986505279,"Not much else, just checking everyone's in the loop",ham,synthetic,sms-590dc6ba217752542519,sms-590dc6ba217752542519,llm-paraphrase,
+syn-4742e74d2c4740019a0c,"Aiyar hard to type. You later free then tell me, then I call and scold and tell you.",ham,synthetic,sms-a85d4850a3c3a714cc89,sms-a85d4850a3c3a714cc89,llm-paraphrase,
+syn-bbee6ef6d1389b1f15fe,"Hey. Still no word on the job, they're making me wait for a fifth week! Yeah, I'm up for some woozles and weasels... Still in Exeter, but should be home around 3.",ham,synthetic,sms-1165808984eb7d7b787a,sms-1165808984eb7d7b787a,llm-paraphrase,
+syn-5fd76648497a5cf9074c,Okay i've sent u da latest version of da project.,ham,synthetic,sms-0b1e1e6321ef2be832d3,sms-0b1e1e6321ef2be832d3,dictionary-edit,Ok->Okay
+syn-60fb65dc388628a8fcfe,How do you pluralize the noun 'research'?,ham,synthetic,sms-b3c9ea50f0781b4ca6d2,sms-b3c9ea50f0781b4ca6d2,llm-paraphrase,
+syn-cdeb9d988e56f3bd783f,Here's your discount code RP176781. Let us know if you want to stop receiving more messages by replying with 'stop'. <URL> Customer Services <PHONE>,spam,synthetic,sms-12595349cf42dc4df323,sms-12595349cf42dc4df323,llm-paraphrase,
+syn-4bd30c92d0eea2cc7acb,No. I meant the calculation is the same. That  &lt;#&gt; units at  &lt;#&gt; . This school is really expensive. Have you started practicing your accent. Because its important. And have you decided if you're doing 4years of dental school or if you'll just do the nmde exam.,ham,synthetic,sms-91c1b08110b00a844015,sms-91c1b08110b00a844015,dictionary-edit,you are->you're
+syn-27cda0da88b17f0d5dec,No thanks. You've been great.,ham,synthetic,sms-14139a5afe518d0510d3,sms-14139a5afe518d0510d3,llm-paraphrase,
+syn-b0b9abdf69f2acd9e125,YOUR MOBILE NUMBER HAS BEEN AWARDED A £2000 PRIZE - GUARANTEED. CALL <PHONE> FROM A LANDLINE. CLAIM USING CODE 3030. ONLY VALID FOR 12 HOURS. 150PPM,spam,synthetic,sms-ccdd1cb7ebc8e2da8811,sms-ccdd1cb7ebc8e2da8811,llm-paraphrase,
+syn-86755b82c35b54e4ca81,"Uh, heads up we do not have THAT much left",ham,synthetic,sms-59fe1057bafc12dd52bc,sms-59fe1057bafc12dd52bc,dictionary-edit,don't->do not
+syn-b6cd2ab1a6f3e2b2269b,Good evening! Ttyl,ham,synthetic,sms-9d8d642a35f9ce2aab30,sms-9d8d642a35f9ce2aab30,llm-paraphrase,
+syn-3b2055b6a5f5d32e8d80,"Forgot it takes me 3 years to shower, sorry. Where you at? Phone dead yet?",ham,synthetic,sms-890eaeb9b1581deda0a3,sms-890eaeb9b1581deda0a3,llm-paraphrase,
+syn-b591cf10075e366574f2,"No, it's in the car, dat's bored. Wat. Cos wait outside, got nothin 2 do. At home can do my stuff or watch tv wat.",ham,synthetic,sms-d51ce1cd080e8960bce7,sms-d51ce1cd080e8960bce7,llm-paraphrase,
+syn-1d22ab0819de8b981be3,Where's my boytoy? I miss you so much... What's going on?,ham,synthetic,sms-44ea2e2031080882f9f9,sms-44ea2e2031080882f9f9,llm-paraphrase,
+syn-18bae399406a99a212ad,"In fact, happy new year! How are you? Where are you? When are we seeing",ham,synthetic,sms-1550c395acbb4a46a4aa,sms-1550c395acbb4a46a4aa,llm-paraphrase,
+syn-647f422ebdebbd747362,"Dad, Shu Shu is looking for you... Do you want me to tell him you're not in Singapore or something?",ham,synthetic,sms-2750a5d25cd92c326c5f,sms-2750a5d25cd92c326c5f,llm-paraphrase,
+syn-7d0144fb9e19fd61ad0e,U headin to IKEA street after that?,ham,synthetic,sms-4337cc177450fd85ad89,sms-4337cc177450fd85ad89,llm-paraphrase,
+syn-59002270006a4db92687,Oh yeah! And my diet's totally gone out the window!,ham,synthetic,sms-94a77de575d8b176f716,sms-94a77de575d8b176f716,llm-paraphrase,
+syn-c71ba54a7664cdc09ee0,I don't think you'd be able to handle 5 times a night anyway...,ham,synthetic,sms-037f009ac2546d9b424a,sms-037f009ac2546d9b424a,llm-paraphrase,
+syn-ca3f654dd4550d8cdd7d,"Wow, finally got your message after 3 days, I'm so glad to see it!",ham,synthetic,sms-98daf872b416166417e4,sms-98daf872b416166417e4,llm-paraphrase,
+syn-a3aa48250f40c2c4e5b1,Can u come n pick me up at 530 ar?,ham,synthetic,sms-2d3218dca8ed5e264d22,sms-2d3218dca8ed5e264d22,llm-paraphrase,
+syn-33847577f57a3ce02a4d,Not to worry. I am sure you'll get it.,ham,synthetic,sms-e0169ae785d4f6088b18,sms-e0169ae785d4f6088b18,dictionary-edit,I'm->I am
+syn-4ec46b2585c19d94d517,"Cool, no issues, thanks a bunch!",ham,synthetic,sms-a9925618ff1f4d972b91,sms-a9925618ff1f4d972b91,llm-paraphrase,
+syn-0122c4f0b9178f491061,"Okay, now I'm on the bus. If I get there soon, I'll come, otherwise I'll be here tomorrow.",ham,synthetic,sms-3cfa7818a1c1eccda108,sms-3cfa7818a1c1eccda108,llm-paraphrase,
+syn-948582bf68199272a7ad,UNBELIEVABLE WHORE YOU ARE,ham,synthetic,sms-d920c87b610826af7f75,sms-d920c87b610826af7f75,llm-paraphrase,
+syn-4b5cd0fd98e6a7a082bd,500 free text msgs. Just text okay to 80488 and we'll credit your account,spam,synthetic,sms-5ab23e3b4a5e83f78afd,sms-5ab23e3b4a5e83f78afd,dictionary-edit,ok->okay
+syn-1d746c951019361ab606,Don't forget that you belong to someone and are their private property... Stay my good boy always... *passionate kiss*,ham,synthetic,sms-0ccdabb0fa04fbe4486c,sms-0ccdabb0fa04fbe4486c,llm-paraphrase,
+syn-43ca9cc37abf0837a186,Usually the body takes care of it buy making sure it doesnt progress. Can we please continue this talk on saturday.,ham,synthetic,sms-22aa4bed087e17b5c2d6,sms-22aa4bed087e17b5c2d6,dictionary-edit,pls->please
+syn-cfae0fb901592962ba9c,"Hey, have you guys worked out how much we need for alcohol? Jay and I are trying to figure out how much we can safely spend on weed",ham,synthetic,sms-89049aac576f7ab962d3,sms-89049aac576f7ab962d3,llm-paraphrase,
+syn-acc171ec27bc008c5423,Not workin at the moment. Once I get a job...,ham,synthetic,sms-6725e674c091bb4a17dc,sms-6725e674c091bb4a17dc,llm-paraphrase,
+syn-671e9c0cee2d1b813ca9,Whatever bro lol,ham,synthetic,sms-266661b32d98786c3b07,sms-266661b32d98786c3b07,llm-paraphrase,
+syn-d6e5e2ef5f25a907e310,"Mmmmm ... It was soo soo good to wake up to your words this morning, my Love!! Mmmmm fuck ... I love you too, my Lion ... *devouring kiss from across the sea*",ham,synthetic,sms-45bdcb3af8a05855a4cd,sms-45bdcb3af8a05855a4cd,llm-paraphrase,
+syn-8d1201b2864aca60df18,"Got it, will you be at blake's all night? I could possibly get out a little early.",ham,synthetic,sms-df8c02c27edfea8b6623,sms-df8c02c27edfea8b6623,llm-paraphrase,
+syn-cde9d37e0a6d682e4ac2,what's your height princess?,ham,synthetic,sms-e6c6f4bedd54e1b13862,sms-e6c6f4bedd54e1b13862,llm-paraphrase,
+syn-b79ec8d46d1a0962d3f0,Chilling on the couch watching TV. Got a new job :),ham,synthetic,sms-e643d8109e8753579d43,sms-e643d8109e8753579d43,llm-paraphrase,
+syn-9d242d370b3fcafb72b9,"Currently in class, will holla when I'm done",ham,synthetic,sms-46307616c813a5d9f28c,sms-46307616c813a5d9f28c,llm-paraphrase,
+syn-da469f749c4ef7898fb3,JADE ITS PAUL. WHY DIDN'T U TEXT ME? DO U REMEMBER ME FROM BARMED? I WANT 2 TALK 2 U! TEXT ME,ham,synthetic,sms-31988414983449a875fc,sms-31988414983449a875fc,llm-paraphrase,
+syn-b4d76c3dd4a288ffca49,"I'm not home right now, Lei...",ham,synthetic,sms-24d1668e7c1a291fd50e,sms-24d1668e7c1a291fd50e,llm-paraphrase,
+syn-30c84ac94a213b796644,"No, it's straight, just bring some bud or drinks or something that's actually a bit more useful than just cash.",ham,synthetic,sms-4df81800419d0a5b3b52,sms-4df81800419d0a5b3b52,llm-paraphrase,
+syn-6d56a9d8c042c4cc3498,Apologies. || email? ||,ham,synthetic,sms-19ac589a6552a9a7560d,sms-19ac589a6552a9a7560d,llm-paraphrase,
+syn-a7d5f4f347f6503e800f,Yup but it's not giving me problems now so mayb I will jus leave it...,ham,synthetic,sms-3f094ad893c84c56fd17,sms-3f094ad893c84c56fd17,dictionary-edit,i'll->I will
+syn-5e0ee2d775c0875646e6,"Free message. Sorry, a service you ordered from 81303 couldn't be delivered because you don't have enough credit. Please top up to get the service.",spam,synthetic,sms-6d838c6082d6eb71f443,sms-6d838c6082d6eb71f443,llm-paraphrase,
+syn-7a5da1d4c7e9c1b9860d,When did you arrive at the hostel?,ham,synthetic,sms-55e308d2bdde9628c936,sms-55e308d2bdde9628c936,llm-paraphrase,
+syn-c11e1cea0dae01a525b3,Eh sorry leh... I din c ur message. Not sad already lar. Me watching tv now. U still in office?,ham,synthetic,sms-ed872affebfa7537cc7a,sms-ed872affebfa7537cc7a,dictionary-edit,msg->message
+syn-558f388972db2453aa10,Loan rejected? Secured or unsecured? Struggling to get credit? Call free now <PHONE> or text 'help' and we'll be right with you!,spam,synthetic,sms-f38a3ba92f1602b05352,sms-f38a3ba92f1602b05352,llm-paraphrase,
+syn-28cd7a09b0be74ac942d,No issues. My boyfriend isn't showing up.,ham,synthetic,sms-b4b15744255b4079a7a1,sms-b4b15744255b4079a7a1,llm-paraphrase,
+syn-9f90a37a1b3c0b2f1617,"Take your time, enjoy your dinner.",ham,synthetic,sms-bf89dd010e859c5ab4f3,sms-bf89dd010e859c5ab4f3,llm-paraphrase,
+syn-11302b96184b49ab031b,"You been hiding out, stranger?",ham,synthetic,sms-0f7df2c045b61841c94d,sms-0f7df2c045b61841c94d,llm-paraphrase,
+syn-461cbcf5b17ee8973348,I'm sending the print outs da.,ham,synthetic,sms-2356889d0f954bc20776,sms-2356889d0f954bc20776,llm-paraphrase,
+syn-947dd477148a03993578,"I'm going to be outside the office, grab everything from there",ham,synthetic,sms-41e65f11c7ca0b590068,sms-41e65f11c7ca0b590068,llm-paraphrase,
+syn-7331863a1734b3196f95,I'm really not up to it still tonite babe,ham,synthetic,sms-009e5b656938fba1997b,sms-009e5b656938fba1997b,dictionary-edit,tonight->tonite
+syn-c3fac334510cfa92b5ee,"Nice, I'll make sure to bother him again so we can chat.",ham,synthetic,sms-ec5a095f1314436ac040,sms-ec5a095f1314436ac040,llm-paraphrase,
+syn-b0fafce75d8ed410748c,Sigh... I miss you :( ... I'm really shocked you haven't gone to the net cafe yet to reach me ... Don't you miss me?,ham,synthetic,sms-f6a5b97fbddc5a00de71,sms-f6a5b97fbddc5a00de71,llm-paraphrase,
+syn-c0197fa55638fc79d56b,"Check out these new tones this week: 1) McFly - All Ab.., 2) Sara Jorge - Shock.., 3) Will Smith - Switch.. To order, follow the instructions in the next message.",spam,synthetic,sms-d96ce6dda85d35e5b5b4,sms-d96ce6dda85d35e5b5b4,llm-paraphrase,
+syn-ca55a45cccc5cedd0dea,Do you want me to send that EXE to your email?,ham,synthetic,sms-e6714fd3c14f62a4ec27,sms-e6714fd3c14f62a4ec27,llm-paraphrase,
+syn-85662979e3c079b2170c,"Your TONEXS subscription has been renewed, and you've been charged £4.50. You're now able to use 10 more polys this month. <URL> *BILLING MSG*",spam,synthetic,sms-4d68990f85f271eb6345,sms-4d68990f85f271eb6345,llm-paraphrase,
+syn-2d9923ee237553c555b2,Ok . . now I'm in bus. . If i come soon i will come otherwise tomorrow,ham,synthetic,sms-3cfa7818a1c1eccda108,sms-3cfa7818a1c1eccda108,dictionary-edit,i am->I'm
+syn-ecce1c3738310c8f7b08,"Yeah, I've got a list with just you and Joanna if I'm really feeling anti-social",ham,synthetic,sms-101688dc6ef50d47508d,sms-101688dc6ef50d47508d,llm-paraphrase,
+syn-84a49a81fc03595203f7,Ring <PHONE> from 10am to 7pm. Cost 10p.,spam,synthetic,sms-e1f94d9e393fa0c4b69b,sms-e1f94d9e393fa0c4b69b,llm-paraphrase,
+syn-8013232d2426bd3e4284,Loving the new mobile!,ham,synthetic,sms-5fd8b8a9fb8b923da16a,sms-5fd8b8a9fb8b923da16a,llm-paraphrase,
+syn-6cd36f47164da7725545,Badrith is only for Chennai:) I'll make sure to pick him for us:) no competition for him.,ham,synthetic,sms-c2ebd1debf5fe004af96,sms-c2ebd1debf5fe004af96,llm-paraphrase,
+syn-189ef1749fe5c3277436,Hey ! Don't forget ... You're MINE ... Only for ME ... My property ... MY stuff ... MMM ... *silly smile*,ham,synthetic,sms-26e31654213a1ef37b65,sms-26e31654213a1ef37b65,llm-paraphrase,
+syn-79d0534cf0cad4308956,"Free msg. Sorry, a service you ordered from 81303 could not be delivered as you don't have sufficient credit. Please top up to receive the service.",spam,synthetic,sms-6d838c6082d6eb71f443,sms-6d838c6082d6eb71f443,dictionary-edit,do not->don't
+syn-04cc556207d386336bdf,"Act now! Please call <PHONE> from your landline to collect your complimentary 4* Lux Costa Del Sol holiday or £1000 CASH. ppm 150 SAE T&Cs James 28, EH74RR",spam,synthetic,sms-2e996e9e8953982a5cb6,sms-2e996e9e8953982a5cb6,llm-paraphrase,
+syn-58e150e00db8cf5d69ce,"Hey, did you tell your name to Gautham ah?",ham,synthetic,sms-5c454086ef722e88c4c0,sms-5c454086ef722e88c4c0,llm-paraphrase,
+syn-f7601a28e875bb3cce2c,She's okay. There've been some problems with her phone. It's compatible with mine. Can you send her another friend request please?,ham,synthetic,sms-b0da4bbd3e5a511a156b,sms-b0da4bbd3e5a511a156b,llm-paraphrase,
+syn-4a9524d9fd552c2a74ef,"I've got no clue about anything, so I guess you can just pretend I know and text me whatever as if I had something useful to say. Hypothetical scenario, right?",ham,synthetic,sms-069cd4ff5ef879f364e6,sms-069cd4ff5ef879f364e6,llm-paraphrase,
+syn-3b22faba8c2cbb3e0870,Where's the best place to get it?,ham,synthetic,sms-dbc722facc82866ea228,sms-dbc722facc82866ea228,llm-paraphrase,
+syn-03444150da4a500e38e2,"You've got a message from someone you know through our dating service! Can't figure out who? CALL <PHONE> NOW to find out. POBox 6, LS15HB 150p",spam,synthetic,sms-1d02b18f5ad749b24ba3,sms-7ac18b007d57c6de1824,llm-paraphrase,
+syn-64f38f2c325995025ed0,"Good afternoon loverboy ! How's your day? Any luck come your way? I think of you, sweetie, and send my love across the sea to make you smile and happy",ham,synthetic,sms-5ab741911f24fe3b035a,sms-5ab741911f24fe3b035a,llm-paraphrase,
+syn-d50fd4832a584bccd730,"Hey, this is Yijue, can I catch up with you at 11 tomorrow?",ham,synthetic,sms-08dd5ce78f8cbee2bff7,sms-08dd5ce78f8cbee2bff7,llm-paraphrase,
+syn-411f86361037174faeaa,"Hey lor. I'm in town now, lei.",ham,synthetic,sms-6470f79b1c75ff04ba1a,sms-6470f79b1c75ff04ba1a,llm-paraphrase,
+syn-254b934e70ce0ad7c0c0,Ignore this subject... sorry for bringing it up.,ham,synthetic,sms-02a1cb8c01dde0e33ce0,sms-02a1cb8c01dde0e33ce0,llm-paraphrase,
+syn-5815921d806372f459b5,Please contact Amanda regarding renewing or upgrading your T-Mobile handset at no cost. Offer ends today. Tel <PHONE> subject to T's and C's,spam,synthetic,sms-d5828e86467f276d7438,sms-d5828e86467f276d7438,llm-paraphrase,
+syn-e857be99a175ea9b92c1,O i been smash bros &lt;#&gt; every day.,ham,synthetic,sms-4f78979b0c8405045182,sms-4f78979b0c8405045182,llm-paraphrase,
+syn-d704919bcd61bdf34e57,"It was only yesterday, true true.",ham,synthetic,sms-85403da26fa408d370c4,sms-85403da26fa408d370c4,llm-paraphrase,
+syn-b6d3c270bc5c66b805de,"Hey, hope you're doing well this week. Just dropping by to say hi!",ham,synthetic,sms-b8968723ab40bdf93cce,sms-b8968723ab40bdf93cce,llm-paraphrase,
+syn-eafbbc9dc3da54e65a9a,Future is not what we planned for tmrw.....! it is the result of what we do today...! Do the best in present... enjoy the future.,ham,synthetic,sms-940fec8b91ff44d84a5a,sms-940fec8b91ff44d84a5a,dictionary-edit,tomorrow->tmrw
+syn-ce8f32118554375b9f68,"Aiyah, okay, as long as we can improve, can already wat...",ham,synthetic,sms-a6f51e71426068206ab5,sms-a6f51e71426068206ab5,llm-paraphrase,
+syn-ef8113cb4eaaacb1286a,Apologies da :) I was meant to call you a lot but I've been a bit busy. I'll ring you at noon.,ham,synthetic,sms-07c0e44a0cf3bc6eafa1,sms-07c0e44a0cf3bc6eafa1,llm-paraphrase,
+syn-c51c00a23bc4e4eae36d,"My superior mentioned that Friday is a leave for all other departments except ours :), so it will be leave for you :). Just call Waheed Fathima HR and confirm it :)",ham,synthetic,sms-ba798c1b5d52957e56df,sms-ba798c1b5d52957e56df,llm-paraphrase,
+syn-1b7e44b8fadf0b41def3,Just re read it and I have no shame but tell me how he takes it and if he runs I'll blame u 4 ever!! Not really 4 ever just a long time ,ham,synthetic,sms-1a52d9486e40587fecaf,sms-1a52d9486e40587fecaf,dictionary-edit,I will->I'll
+syn-19c074dc961ac31c9343,What's up 2? Thought u were gonna call me!! Txt back luv K,ham,synthetic,sms-1095956ea950d8b49f79,sms-1095956ea950d8b49f79,llm-paraphrase,
+syn-a911d1602a81a3bb3da9,Not thought bout it... || Drink in tap & spile at seven. || Is that pub on gas st off broad st by canal. || Okay?,ham,synthetic,sms-71025ead9f73d0ceb8ac,sms-71025ead9f73d0ceb8ac,dictionary-edit,Ok->Okay
+syn-0140c6d0a39bf8780ff5,U know that no. &lt;#&gt;?,ham,synthetic,sms-cdc65f31029a5e4fc2e2,sms-cdc65f31029a5e4fc2e2,llm-paraphrase,
+syn-aa131be6130d07002310,She.s fine. I have had difficulties with her phone. It works with mine. Can you please send her another friend request.,ham,synthetic,sms-b0da4bbd3e5a511a156b,sms-b0da4bbd3e5a511a156b,dictionary-edit,pls->please
+syn-c81b22654142f9855733,"I'm free now, call me pa.",ham,synthetic,sms-2901ef82bec621094d88,sms-2901ef82bec621094d88,llm-paraphrase,
+syn-0da03f0fc17de20b0ca8,"Cool, I'll keep bugging him so we can catch up.",ham,synthetic,sms-ec5a095f1314436ac040,sms-ec5a095f1314436ac040,llm-paraphrase,
+syn-b5a0baa5f0d98728c4ef,"Nice to see you've got something productive to do instead of smoking, good work!",ham,synthetic,sms-195223e396fb764a961a,sms-195223e396fb764a961a,llm-paraphrase,
+syn-722ff4c293ac050cdc6b,"Sorry mate, this is my friend's phone and I didn't write it. Love Kate",ham,synthetic,sms-09a9eeb10be5b463067e,sms-09a9eeb10be5b463067e,llm-paraphrase,
+syn-e21e57944fce51992f4d,"Sweetheart, do you have enough cash to grab some bread and milk? I'll give it back to you once you get home.",ham,synthetic,sms-a5cd16b662f439867188,sms-a5cd16b662f439867188,llm-paraphrase,
+syn-7d4e2fb4da983072afe0,"Hey, how's it going? Are you okay?",ham,synthetic,sms-554f69adf160ee0dcd84,sms-554f69adf160ee0dcd84,llm-paraphrase,
+syn-97abc26ff762a5967cb1,Your prize will be given to another customer if you don't act. T&C at <URL> 18+ 150p/min Polo Ltd Suite 373 London W1J 6HL Please call back if busy,spam,synthetic,sms-5761509a907a70baa65c,sms-5761509a907a70baa65c,llm-paraphrase,
+syn-fe7bc8020f55513efa43,Hi there! How was last night? I've been a bit naughty and bought some clothes and not much else... Still keen on more shopping though! What time do you want to meet?,ham,synthetic,sms-577643df9366ec545c32,sms-577643df9366ec545c32,llm-paraphrase,
+syn-d6623892a024c8b155ea,"Hmm okay, i'll stay for like an hour cos my eye is really sore!",ham,synthetic,sms-caa2c01469c08ea48ab9,sms-caa2c01469c08ea48ab9,dictionary-edit,ok->okay
+syn-2e9c8361370dcc14a1d3,"CALL 09066649731 FROM LANDLINE URGENT. YOUR COMPLIMENTARY 4* IBIZA HOLIDAY OR £10,000 CASH IS WAITING TO BE COLLECTED SAE T&Cs PO BOX 434 SK3 8WP 150PPM 18+",spam,synthetic,sms-b00d147432e3efaeb21e,sms-b880ca1619b1184bfbd4,llm-paraphrase,
+syn-187cbbd988aeee728bc3,K:) k.. nice:) when are you going?,ham,synthetic,sms-d4e7a51868fd600b4c51,sms-d4e7a51868fd600b4c51,llm-paraphrase,
+syn-884746d579025c925508,"Welcome to Select, an O2 service with added benefits. You can now get help from our specially trained advisors FREE from your mobile by dialling 402.",spam,synthetic,sms-8009492d9ba6d21dd471,sms-8009492d9ba6d21dd471,llm-paraphrase,
+syn-9b3aee1dba9abfe44e16,"Hope this message makes you smile. If not, maybe it'll give you a reason to laugh. Have a lovely day!",ham,synthetic,sms-adda731ba342c37c5106,sms-adda731ba342c37c5106,llm-paraphrase,
+syn-5fd2421cd8eb6aa262c2,"Hi, my boytoy! I'm home now and my mind is constantly on you, my love. I hope you're enjoying your visit, but I'm dying to have you back home with me ...*kiss*",ham,synthetic,sms-2698d637353cef539721,sms-2698d637353cef539721,llm-paraphrase,
+syn-7fb1a4be5c0f48614eb6,"Bored of speed dating? Try SPEEDCHAT, txt SPEEDCHAT to 80155, if you do not like em txt SWAP and get a new chatter! Chat80155 POBox36504W45WQ 150p/msg rcd 16",spam,synthetic,sms-923b57cb2211e267db7d,sms-923b57cb2211e267db7d,dictionary-edit,don't->do not
+syn-5ee5528681795b45e928,How's it going? Got any exciting karaoke type activities planned? I am debating whether to play football this eve. Feeling lazy though.,ham,synthetic,sms-28d2fa2f24fbe70cb9f7,sms-28d2fa2f24fbe70cb9f7,dictionary-edit,I'm->I am
+syn-b40446de6abd28e69053,I will reach in ard 20 mins ok...,ham,synthetic,sms-d2118853485ccd91090b,sms-d2118853485ccd91090b,dictionary-edit,I'll->I will
+syn-46ad06531c4c88cda67a,I am in a movie... Collect car oredi...,ham,synthetic,sms-8d108e2fc1ee3fc72708,sms-8d108e2fc1ee3fc72708,dictionary-edit,I'm->I am
+syn-cb5d65ff6fef754fbfb3,"Yeah, you're right, I do have that now when I think about it",ham,synthetic,sms-8a8dca6d299993d1e5f0,sms-8a8dca6d299993d1e5f0,llm-paraphrase,
+syn-9b2c337b41d5d6eae8a8,"K, I'll be sec, breaking a &lt;#&gt; at cstore",ham,synthetic,sms-7aa63a8d5f10af1ea0ae,sms-7aa63a8d5f10af1ea0ae,llm-paraphrase,
+syn-202de435ceebbb1adbd1,Please give her prometazine syrup. 5mls then  &lt;#&gt; mins later feed.,ham,synthetic,sms-cb97706e802b3ff74fe6,sms-cb97706e802b3ff74fe6,dictionary-edit,Pls->Please
+syn-fa9ec2dcea421309f817,YES! The only spot in town for meeting fun adult singles is now available in the UK. Txt CHAT to 86688 now! 150p/Msg.,spam,synthetic,sms-8ec2704faa1558f51bb6,sms-8ec2704faa1558f51bb6,llm-paraphrase,
+syn-e01168666aba379c8c4f,"Even if you don't get in trouble while convincing, just let him know once or twice and just tell him to ignore his messages, don't check or read it. Just don't reply.",ham,synthetic,sms-dfa484dabd4ad074c27b,sms-dfa484dabd4ad074c27b,llm-paraphrase,
+syn-8dbf62492c4911451f49,"Good morning, sleeping ga.",ham,synthetic,sms-32028f026794397aabd2,sms-32028f026794397aabd2,llm-paraphrase,
+syn-6a7512b5602d9376c246,Yup. Izzit still raining heavily cos I am in e mrt i can't c outside.,ham,synthetic,sms-c61a942accd0f52958f0,sms-c61a942accd0f52958f0,dictionary-edit,i'm->I am
+syn-a9ed88fa89cb83e681f1,"Just a heads up, make sure you catch the train to Worcester Foregate Street and not Shrub Hill. Have a great night x",ham,synthetic,sms-5e1c4725b0406ed258f6,sms-5e1c4725b0406ed258f6,llm-paraphrase,
+syn-8ff12b486e47d7fbfcd1,I reckon a slide is enough.,ham,synthetic,sms-14bb1c52120a02ba018f,sms-14bb1c52120a02ba018f,llm-paraphrase,
+syn-3fd417ebf4fb2195576d,Cool! Gonna hit the hay now. Sweet dreams! 😊,ham,synthetic,sms-a86ad1917f5879155a7e,sms-a86ad1917f5879155a7e,llm-paraphrase,
+syn-c686c8125c98d1cc88b7,Going for dinner.message you after.,ham,synthetic,sms-8735e2907c5a07c6f728,sms-8735e2907c5a07c6f728,dictionary-edit,msg->message
+syn-148f5ff57cdfb496eed9,This message is from a great Doctor in India:-): 1) Avoid drinking APPY FIZZ. It contains Cancer causing agents.,ham,synthetic,sms-76c9547f259934e33571,sms-76c9547f259934e33571,llm-paraphrase,
+syn-c7f02b6c0fe51fed33bb,"Alright, did you have dinner?",ham,synthetic,sms-0cea6ba6f76790c0a066,sms-0cea6ba6f76790c0a066,llm-paraphrase,
+syn-5fb537753fcbf02e3174,The idea is about to become a reality soon!:),ham,synthetic,sms-c211924c1d2b9580dbb4,sms-c211924c1d2b9580dbb4,llm-paraphrase,
+syn-b618582dd61e43531e4c,"KFC please, it's Tuesday. Only 2 meals allowed, ONLY 2. No gravy. Only 2 Mark. 2!",ham,synthetic,sms-22978bab093e88bf2786,sms-22978bab093e88bf2786,llm-paraphrase,
+syn-f543099cbc7d2ce8aa7d,"Sorry, I'll call you  later. I'm in meeting sir.",ham,synthetic,sms-50bd2eb0050a121a3f3a,sms-50bd2eb0050a121a3f3a,dictionary-edit,I am->I'm

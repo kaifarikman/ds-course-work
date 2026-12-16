@@ -55,10 +55,16 @@ def lists(split, mode, cfg):
         raise ValueError("Unexpected synthetic count")
     epoch_length = len(train) + len(real) + len(synthetic)
     items = list(train)
-    if mode in ("real", "combined"):
+    if mode in ("real", "combined", "combined_small"):
         items += real
     if mode in ("synthetic", "combined"):
         items += synthetic
+    if mode in ("synthetic_small", "combined_small"):
+        # variant 3/4 of the assignment: generated frames in the volume of the real addition
+        small = [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / f"road/synthetic_small_{split}.csv")]
+        if len(small) != len(real):
+            raise ValueError("Unexpected small synthetic count")
+        items += small
     if mode == "codex":
         # side experiment: the synthetic set with some frames swapped for Codex-edited ones, same size and steps
         partition_of_parent = {r["id"]: partitions[r["id"]] for r in base}
@@ -168,7 +174,7 @@ def run(split, mode, device, epochs=None, imgsz=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=[f"fold{i}" for i in range(1, 6)] + ["final"], required=True)
-    parser.add_argument("--mode", choices=["base", "real", "synthetic", "combined", "codex"], required=True)
+    parser.add_argument("--mode", choices=["base", "real", "synthetic_small", "combined_small", "synthetic", "combined", "codex"], required=True)
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--imgsz", type=int)
     parser.add_argument("--device", choices=["mps", "cpu"], default="mps")

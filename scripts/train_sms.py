@@ -66,12 +66,18 @@ def run(split, mode, pilot, diagnostics=False):
             raise ValueError("The technical pilot uses an internal fold and the base mode.")
         train,eval_set=train[:512],eval_set[:128]
     biggest = len(train)+len(real)+settings["synthetic_minimum"]
-    if mode in ("real","combined"):
+    if mode in ("real","combined","combined_small"):
         train.extend(real)
     if mode in ("synthetic","combined"):
         synthetic = read_csv(folder/f"synthetic_{split}.csv")
         if len(synthetic) != settings["synthetic_minimum"]:
             raise ValueError("Unexpected synthetic count")
+        train.extend(synthetic)
+    if mode in ("synthetic_small","combined_small"):
+        # variant 3/4 of the assignment: generated data in the volume of the real addition
+        synthetic = read_csv(folder/f"synthetic_small_{split}.csv")
+        if len(synthetic) != len(real):
+            raise ValueError("Unexpected small synthetic count")
         train.extend(synthetic)
     out = ROOT/"runs"/("sms_diagnostics" if diagnostics else "pilot-sms" if pilot else "sms")/split/mode
     out.mkdir(parents=True,exist_ok=True)
@@ -104,7 +110,7 @@ def run(split, mode, pilot, diagnostics=False):
                 val=assess(truth,model.predict_proba(Q)[:,1])
                 record.update(val_loss=val["loss"],val_f1=val["f1_spam"])
             if diagnostics:
-                record.update(batch_loss=batch_loss, generated_fraction=float(np.mean(ids >= len(y)-len(synthetic))) if mode in ("synthetic","combined") else 0.)
+                record.update(batch_loss=batch_loss, generated_fraction=float(np.mean(ids >= len(y)-len(synthetic))) if mode not in ("base","real") else 0.)
             curve.append(record)
     if diagnostics:
         save_csv(out/"curve.csv",curve)
@@ -137,7 +143,7 @@ def run(split, mode, pilot, diagnostics=False):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--split",choices=[f"fold{i}" for i in range(1,6)]+["final"],default="fold1")
-    p.add_argument("--mode",choices=["base","real","synthetic","combined"],default="base")
+    p.add_argument("--mode",choices=["base","real","synthetic_small","combined_small","synthetic","combined"],default="base")
     p.add_argument("--pilot",action="store_true")
     args=p.parse_args()
     run(args.split,args.mode,args.pilot)
