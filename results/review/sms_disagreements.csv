@@ -1,0 +1,7 @@
+id,source,annotator_1,annotator_2,training_label,text
+m0002,smishtank,ham,spam,исключено,(текст не воспроизводится: условия SmishTank)
+m0073,nus,ham,spam,ham,"It is like a dream cane true,I just met Justin Beiber."
+m0077,mendeley,ham,spam,ham,Only 1 day left for SAWAN KI BAHAR compt. for Agents/DOs/CLIAs. Qualify the competition and win maximum prizes...SDM
+m0100,mendeley,ham,spam,ham,Your SAM registration has been received! Click here to complete the process http:/<URL> Reply STOP 2 opt out of future texts
+m0102,smishtank,spam,ham,исключено,(текст не воспроизводится: условия SmishTank)
+m0130,smishtank,spam,ham,исключено,(текст не воспроизводится: условия SmishTank)

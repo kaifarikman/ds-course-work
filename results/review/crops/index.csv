@@ -1,0 +1,6 @@
+type,cls,frame,source,boxes_of_type,file
+missed_small,traffic light,3288e7f343223f0054a7bb4878fc913e9b612f098ecb556f68b8d2c1de2331d6,own,3,results/review/crops/missed_small-traffic_light-3288e7f3.png
+missed_small,person,d141c9f7383df28085acdd2b2a207362eacc4431e7ee05fd6bd292e20692b3ba,own,7,results/review/crops/missed_small-person-d141c9f7.png
+extra,traffic sign,2f69797f922c3c8224ba41c720b86d8da7ee3413f56ce6f50be0a841ec5e5514,openimages-v7,8,results/review/crops/extra-traffic_sign-2f69797f.png
+boundary,car,7ff230e5903ca3f596d5d8d526d4b9bbc773f3461916f781f81b4d62c71ff917,openimages-v7,7,results/review/crops/boundary-car-7ff230e5.png
+class,traffic sign,cb607ba8e3c6eba25dee4a2f0e5fe96bea93483d4f4c6c492b028c12c65271cf,own,2,results/review/crops/class-traffic_sign-cb607ba8.png

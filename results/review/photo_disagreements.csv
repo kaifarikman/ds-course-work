@@ -1,0 +1,6 @@
+cls,boundary,class,extra,missed_large,missed_small
+car,104,0,74,48,38
+person,24,0,10,38,49
+traffic light,32,1,39,24,16
+traffic sign,34,1,268,63,81
+всего,194,2,391,173,184
