@@ -1,4 +1,5 @@
-"""Draw parent/derivative pairs with their YOLO boxes for visual review (5 pairs per page)."""
+"""Рисует пары родитель/производная с рамками YOLO для визуальной проверки (5 пар на страницу)."""
+
 import random
 import sys
 
@@ -16,8 +17,7 @@ def tile(image, label, size=(480, 270)):
     draw = ImageDraw.Draw(im)
     w, h = im.size
     for k, x, y, bw, bh in read_boxes(label):
-        draw.rectangle([(x - bw / 2) * w, (y - bh / 2) * h, (x + bw / 2) * w, (y + bh / 2) * h],
-                       outline=COLORS[k], width=3)
+        draw.rectangle([(x - bw / 2) * w, (y - bh / 2) * h, (x + bw / 2) * w, (y + bh / 2) * h], outline=COLORS[k], width=3)
     im.thumbnail(size)
     return im
 
@@ -30,7 +30,7 @@ def main(split="fold1", pairs=40):
     out.mkdir(exist_ok=True)
     for page in range(0, pairs, 5):
         sheet = Image.new("RGB", (960, 270 * 5), "white")
-        for i, r in enumerate(rows[page:page + 5]):
+        for i, r in enumerate(rows[page : page + 5]):
             p = base[r["parent"]]
             sheet.paste(tile(p["image"], p["label"]), (0, i * 270))
             sheet.paste(tile(r["image"], r["label"]), (480, i * 270))

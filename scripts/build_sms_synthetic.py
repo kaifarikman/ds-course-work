@@ -1,9 +1,10 @@
-"""Filter LLM paraphrases and dictionary edits into per-split synthetic SMS manifests.
+"""Отбор парафразов LLM и словарных правок в манифесты синтетических SMS по разбиениям.
 
-Every candidate comes from a development parent. A split only receives candidates whose parent is in
-its own training part and that are not near duplicates (RapidFuzz ratio >= 90) of its evaluation or
-test texts. Each split gets exactly the protocol minimum, in the class proportions of its training part.
+Каждый кандидат происходит от обучающего родителя. Разбиение получает только тех кандидатов, чей родитель
+лежит в его обучающей части и кто не является почти дубликатом (RapidFuzz ≥ 90) текстов его оценки или теста.
+Каждое разбиение получает ровно минимум из протокола в пропорциях классов своей обучающей части.
 """
+
 import hashlib
 import html
 import json
@@ -22,7 +23,7 @@ from pilot_sms_edits import candidates as edit_candidates
 
 PLACEHOLDER = re.compile(r"<[^>]+>")
 DIGITS = re.compile(r"\d+")
-# SMS speak writes "2"/"4" for "to"/"for": a standalone 2 or 4 between words is a word, not a number to protect
+# в SMS «2» и «4» пишут вместо to/for: одиночная 2 или 4 между словами — слово, а не число для защиты
 SMS_SPEAK = re.compile(r"(?<![\w£$€.,/:#+-])[24](?![\w%.,/:£$€-])")
 LEAK = re.compile(r"/?no_think|/think|</?think>", re.I)  # qwen3 control tokens echoed into the answer
 META = re.compile(r"^(sure|here (is|are)|i can(no|')t|i'm sorry|as an ai|paraphrase|rewrite)", re.I)
@@ -64,8 +65,10 @@ def main():
     real = read_csv(MANIFESTS / "sms/real.csv")
     parents = {r["id"]: r for r in base if partitions[r["id"]] != "test"}
     db = sqlite3.connect(CACHE / "sms_llm.sqlite")
-    llm = {p: json.loads(v) for p, v in db.execute(
-        "select parent, variants from paraphrase where model=? and prompt=?", (MODEL, PROMPT_VERSION))}
+    llm = {
+        p: json.loads(v)
+        for p, v in db.execute("select parent, variants from paraphrase where model=? and prompt=?", (MODEL, PROMPT_VERSION))
+    }
     raw, rejected = [], Counter()
     for pid, row in sorted(parents.items()):
         for k, text in enumerate(llm.get(pid, [])):
@@ -87,17 +90,32 @@ def main():
             continue
         seen.add(key)
         p = parents[c["parent"]]
-        pool.append(dict(id="syn-" + hashlib.sha256(c["text"].encode()).hexdigest()[:20], text=c["text"],
-                         label=p["label"], source="synthetic", group=p["group"], parent=c["parent"],
-                         method=c["method"], edit=c.get("edit", ""), key=key))
+        pool.append(
+            dict(
+                id="syn-" + hashlib.sha256(c["text"].encode()).hexdigest()[:20],
+                text=c["text"],
+                label=p["label"],
+                source="synthetic",
+                group=p["group"],
+                parent=c["parent"],
+                method=c["method"],
+                edit=c.get("edit", ""),
+                key=key,
+            )
+        )
     keys = [c["key"] for c in pool]
-    summary = dict(llm_parents=len(llm), candidates=Counter(c["method"] for c in raw),
-                   accepted_pool=Counter(c["method"] for c in pool),
-                   rejected={f"{m}: {r}": n for (m, r), n in sorted(rejected.items())}, splits={})
+    summary = dict(
+        llm_parents=len(llm),
+        candidates=Counter(c["method"] for c in raw),
+        accepted_pool=Counter(c["method"] for c in pool),
+        rejected={f"{m}: {r}": n for (m, r), n in sorted(rejected.items())},
+        splits={},
+    )
     for split in SPLITS:
         held = [r for r in base if partitions[r["id"]] in ("test", split if split != "final" else "test")]
-        scores = process.cdist(keys, [dedup_key(r["text"]) for r in held], scorer=fuzz.ratio,
-                               score_cutoff=90, workers=-1, dtype=np.uint8)
+        scores = process.cdist(
+            keys, [dedup_key(r["text"]) for r in held], scorer=fuzz.ratio, score_cutoff=90, workers=-1, dtype=np.uint8
+        )
         near = scores.max(axis=1) >= 90 if len(held) else np.zeros(len(keys), bool)
         eligible = [c for c, n in zip(pool, near) if partitions[c["parent"]] not in ("test", split) and not n]
         train = [r for r in base if partitions[r["id"]] not in ("test", split)]
@@ -111,15 +129,23 @@ def main():
             rng.shuffle(group)
             if len(group) < want[label]:
                 raise ValueError(f"{split}: only {len(group)} eligible {label} for {want[label]}")
-            chosen += group[:want[label]]
+            chosen += group[: want[label]]
         assert len(chosen) == quota and len({c["key"] for c in chosen}) == quota
-        save_csv(MANIFESTS / f"sms/synthetic_{split}.csv",
-                 [{k: c[k] for k in ("id", "text", "label", "source", "group", "parent", "method", "edit")}
-                  for c in sorted(chosen, key=lambda c: c["id"])])
-        summary["splits"][split] = dict(eligible=len(eligible), near_duplicates_of_heldout=int(near.sum()),
-                                        selected=len(chosen), by_class=Counter(c["label"] for c in chosen),
-                                        by_method=Counter(c["method"] for c in chosen),
-                                        parents=len({c["parent"] for c in chosen}))
+        save_csv(
+            MANIFESTS / f"sms/synthetic_{split}.csv",
+            [
+                {k: c[k] for k in ("id", "text", "label", "source", "group", "parent", "method", "edit")}
+                for c in sorted(chosen, key=lambda c: c["id"])
+            ],
+        )
+        summary["splits"][split] = dict(
+            eligible=len(eligible),
+            near_duplicates_of_heldout=int(near.sum()),
+            selected=len(chosen),
+            by_class=Counter(c["label"] for c in chosen),
+            by_method=Counter(c["method"] for c in chosen),
+            parents=len({c["parent"] for c in chosen}),
+        )
     save_json(RESULTS / "sms_synthesis.json", summary)
     print(json.dumps(summary, indent=1, default=str)[:3000])
 

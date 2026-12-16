@@ -1,9 +1,10 @@
-"""Variant 3 of the assignment: generated data in the same volume as the collected real data.
+"""Вариант 3 задания: синтетика в том же объёме, что собранное ручное дополнение.
 
-For every partition, draws a reproducible subset of the already filtered generated set of that partition
-(manifests/{task}/synthetic_{split}.csv), so parents stay inside the training part. The size equals the real
-addition: 167 SMS (class shares as in the full generated set of the split) and 79 frames.
+Для каждого разбиения берётся воспроизводимая подвыборка уже отобранной синтетики этого разбиения
+(manifests/{task}/synthetic_{split}.csv), поэтому родители остаются в обучающей части. Размер равен ручному
+дополнению: 167 SMS (доли классов как в полной синтетике разбиения) и 79 кадров.
 """
+
 import random
 
 from common import MANIFESTS, SPLITS, read_csv, save_csv

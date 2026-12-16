@@ -1,9 +1,10 @@
-"""Compare candidate SMS classifiers on the five base folds (no test data): results/model_choice_sms.csv.
+"""Сравнение кандидатов-классификаторов SMS на пяти базовых фолдах (без теста): results/model_choice_sms.csv.
 
-All candidates share the TF-IDF features of the main series (words 1-2, char_wb 3-5) and see only the base
-training part of each fold. The point is to justify the classifier, so each model is fitted to convergence
-with its library defaults; the main series then trains the chosen one with a fixed number of SGD steps.
+У всех общие признаки TF-IDF основной серии (слова 1–2, символы char_wb 3–5), и они видят только базовую
+обучающую часть каждого фолда. Цель — обосновать выбор, поэтому каждая модель обучается до сходимости
+с настройками библиотеки по умолчанию; выбранная в основной серии учится фиксированным числом шагов SGD.
 """
+
 import time
 
 import numpy as np
@@ -35,8 +36,12 @@ def main():
     for k, fold in enumerate(FOLDS, 1):
         train = [r for r in base if partitions[r["id"]] not in ("test", fold)]
         val = [r for r in base if partitions[r["id"]] == fold]
-        features = FeatureUnion([("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
-                                 ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True))])
+        features = FeatureUnion(
+            [
+                ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
+                ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)),
+            ]
+        )
         X = features.fit_transform([r["text"] for r in train])
         Q = features.transform([r["text"] for r in val])
         y = np.array([r["label"] == "spam" for r in train], dtype=int)
@@ -47,14 +52,29 @@ def main():
             model.fit(X, y)
             seconds = time.perf_counter() - start
             pred = model.predict(Q)
-            rows.append(dict(model=name, fold=fold, f1_spam=f1_score(truth, pred), fit_seconds=seconds,
-                             probabilities=hasattr(model, "predict_proba"), partial_fit=hasattr(model, "partial_fit")))
+            rows.append(
+                dict(
+                    model=name,
+                    fold=fold,
+                    f1_spam=f1_score(truth, pred),
+                    fit_seconds=seconds,
+                    probabilities=hasattr(model, "predict_proba"),
+                    partial_fit=hasattr(model, "partial_fit"),
+                )
+            )
     data = pd.DataFrame(rows)
     data.to_csv(RESULTS / "model_choice_sms_folds.csv", index=False)
-    summary = data.groupby("model", sort=False).agg(f1_mean=("f1_spam", "mean"), f1_std=("f1_spam", "std"),
-                                                    fit_seconds=("fit_seconds", "mean"),
-                                                    probabilities=("probabilities", "first"),
-                                                    partial_fit=("partial_fit", "first")).reset_index()
+    summary = (
+        data.groupby("model", sort=False)
+        .agg(
+            f1_mean=("f1_spam", "mean"),
+            f1_std=("f1_spam", "std"),
+            fit_seconds=("fit_seconds", "mean"),
+            probabilities=("probabilities", "first"),
+            partial_fit=("partial_fit", "first"),
+        )
+        .reset_index()
+    )
     summary.to_csv(RESULTS / "model_choice_sms.csv", index=False)
     print(summary.to_string())
 

@@ -1,4 +1,5 @@
-"""Audit the immutable SMS snapshots and construct group-disjoint partitions."""
+"""Аудит неизменяемых снимков SMS и построение разбиений без пересечения групп."""
+
 import hashlib
 import random
 import re
@@ -18,17 +19,18 @@ def message_id(text):
 
 
 def group_templates(rows):
-    # Connected components preserve transitive template matches across all sources.
+    # компоненты связности сохраняют транзитивные совпадения шаблонов между всеми источниками
     parents = list(range(len(rows)))
+
     def root(index):
         while index != parents[index]:
             parents[index] = parents[parents[index]]
             index = parents[index]
         return index
+
     keys = [dedup_key(r["text"]) for r in rows]
     for i, key in enumerate(keys):
-        for _, _, offset in process.extract_iter(key, keys[i+1:], scorer=fuzz.ratio,
-                                                 score_cutoff=90):
+        for _, _, offset in process.extract_iter(key, keys[i + 1 :], scorer=fuzz.ratio, score_cutoff=90):
             other = root(i + 1 + offset)
             parents[other] = root(i)
     for i, row in enumerate(rows):
@@ -38,7 +40,9 @@ def group_templates(rows):
 def folds(rows):
     def split(items):
         return StratifiedGroupKFold(5, shuffle=True, random_state=42).split(
-            items, [r["label"] for r in items], [r["group"] for r in items])
+            items, [r["label"] for r in items], [r["group"] for r in items]
+        )
+
     train, test = next(split(rows))
     dev = [rows[i] for i in train]
     assignments = {rows[i]["id"]: "test" for i in test}
@@ -82,8 +86,10 @@ def build_base(rows):
         masked[mask_pii(row["message"])].add(row["label"])
     if any(len(v) != 1 for v in [*exact.values(), *masked.values()]):
         raise ValueError("у одного текста несколько меток")
-    base = sorted(({"id": message_id(t), "text": t, "label": next(iter(labels)), "source": "uci"}
-                   for t, labels in masked.items()), key=lambda r: r["id"])
+    base = sorted(
+        ({"id": message_id(t), "text": t, "label": next(iter(labels)), "source": "uci"} for t, labels in masked.items()),
+        key=lambda r: r["id"],
+    )
     return base, len(exact)
 
 
@@ -106,9 +112,9 @@ def load_manual_extras(directory):
     extras, audits = [], []
     for task in read_json(directory / "annotation/manual_annotations.json"):
         pid = task["data"]["pool_id"]
-        annotation, = task["annotations"]
-        result, = annotation["result"]
-        label, = result["value"]["choices"]
+        (annotation,) = task["annotations"]
+        (result,) = annotation["result"]
+        (label,) = result["value"]["choices"]
         src = provenance[pid]
         if label not in ("spam", "ham") or annotation["was_cancelled"]:
             raise ValueError(f"{pid}: некорректная аннотация")
@@ -117,8 +123,15 @@ def load_manual_extras(directory):
         source_counts[src["source"]][label] += 1
         extras.append({"id": pid, "text": pool[pid]["text"], "label": label, "source": src["source"]})
         if label != src["prior_label"] or pid in notes:
-            audits.append({"id": pid, "source": src["source"], "prior": src["prior_label"], "final": label,
-                           "note": notes.get(pid, "Расхождение с предварительной меткой источника.")})
+            audits.append(
+                {
+                    "id": pid,
+                    "source": src["source"],
+                    "prior": src["prior_label"],
+                    "final": label,
+                    "note": notes.get(pid, "Расхождение с предварительной меткой источника."),
+                }
+            )
     if not set(pool) == set(provenance) == {r["id"] for r in extras}:
         raise ValueError("пул, происхождение и разметка содержат разные сообщения")
     return extras, audits, source_counts, len(pool)
@@ -152,7 +165,7 @@ def select_real(extras, base, seed):
 
 def main():
     directory = ROOT / "data/sms"
-    raw, = directory.glob("raw/uci_codesignal/*/*.csv")
+    (raw,) = directory.glob("raw/uci_codesignal/*/*.csv")
     hashes = verify_source_hashes(directory)
     rows = read_csv(raw)
     base, n_exact = build_base(rows)
@@ -171,11 +184,16 @@ def main():
     save_csv(OUT / "splits.csv", ({"id": r["id"], "group": r["group"], "partition": assignments[r["id"]]} for r in base))
     save_csv(RESULTS / "annotation_audit.csv", audits)
     result = {
-        "raw_records": len(rows), "exact_texts": n_exact, "masked_texts": len(base),
-        "raw_classes": Counter(r["label"] for r in rows), "source_hashes": hashes,
-        "manual_annotations": len(extras), "final_by_source": source_counts,
+        "raw_records": len(rows),
+        "exact_texts": n_exact,
+        "masked_texts": len(base),
+        "raw_classes": Counter(r["label"] for r in rows),
+        "source_hashes": hashes,
+        "manual_annotations": len(extras),
+        "final_by_source": source_counts,
         "disagreements": sum(r["prior"] != r["final"] for r in audits),
-        "accepted_real": counts, "partitions": Counter(assignments.values()),
+        "accepted_real": counts,
+        "partitions": Counter(assignments.values()),
         "base_groups": len({r["group"] for r in base}),
     }
     save_json(RESULTS / "sms_audit.json", result)

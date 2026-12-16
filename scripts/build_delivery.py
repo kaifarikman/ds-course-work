@@ -1,8 +1,9 @@
-"""Pack the final datasets into delivery/sms.zip and delivery/road.zip with per-archive SHA256SUMS.
+"""Упаковка итоговых датасетов в delivery/sms.zip и delivery/road.zip с SHA256SUMS для каждого архива.
 
-BDD100K frames, their labels and derivatives are not redistributed (BDD100K licence); the road archive
-holds their IDs, split assignments, synthesis parameters and the procedure to rebuild them.
+Кадры BDD100K, их разметка и производные не распространяются (лицензия BDD100K): дорожный архив хранит
+их идентификаторы, разбиения, параметры синтеза и порядок воссоздания.
 """
+
 import csv
 import hashlib
 import io
@@ -110,8 +111,13 @@ def main():
     for sub in ("uci_codesignal", "nus", "mendeley"):
         sms.update(tree(f"data/sms/raw/{sub}", f"raw/{sub}"))
     sms["annotation/codebook.md"] = ROOT / "docs/annotation-codebook.md"
-    for f in ("sms_qwen_annotation.csv", "sms_agreement.json", "sms_synthesis.json", "sms_synthetic_review.csv",
-              "sms_synthetic_quality.json"):
+    for f in (
+        "sms_qwen_annotation.csv",
+        "sms_agreement.json",
+        "sms_synthesis.json",
+        "sms_synthetic_review.csv",
+        "sms_synthetic_quality.json",
+    ):
         if (ROOT / "results" / f).exists():
             sms[f"quality/{f}"] = ROOT / "results" / f
     sms["synthesis/llm_responses.sqlite"] = CACHE / "sms_llm.sqlite"
@@ -124,11 +130,20 @@ def main():
     road.update(tree("data/derived/openimages/labels", "real/openimages/labels_yolo"))
     road["quality/road_pairs.csv"] = ROOT / "results/review/road_pairs.csv"
     road["annotation/codebook.md"] = ROOT / "docs/annotation-codebook.md"
-    for f in ("photo_qwen_annotation.csv", "photo_agreement.json", "road_synthesis.json", "road_coverage.csv",
-              "road_synthetic_quality.json", "openimages_audit.json"):
+    for f in (
+        "photo_qwen_annotation.csv",
+        "photo_agreement.json",
+        "road_synthesis.json",
+        "road_coverage.csv",
+        "road_synthetic_quality.json",
+        "openimages_audit.json",
+    ):
         if (ROOT / "results" / f).exists():
             road[f"quality/{f}"] = ROOT / "results" / f
-    paths = [pack("sms", sms, {"SOURCES.md": SMS_SOURCES, **redacted_annotation()}), pack("road", road, {"README.md": ROAD_README})]
+    paths = [
+        pack("sms", sms, {"SOURCES.md": SMS_SOURCES, **redacted_annotation()}),
+        pack("road", road, {"README.md": ROAD_README}),
+    ]
     lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in paths]
     (OUT / "SHA256SUMS").write_text("\n".join(lines) + "\n")
     for p in paths:

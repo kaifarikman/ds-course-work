@@ -1,10 +1,11 @@
-"""Pilot: restyle BDD100K development frames with Codex image editing, keeping object positions.
+"""Пилот: переделка кадров разработки BDD100K через редактирование изображений Codex с сохранением положения объектов.
 
-Parents are development frames only (never the test split). Outputs and BDD derivatives stay under
-data/derived/ (ignored by git, not redistributed). Resumable: existing outputs are skipped.
+Родители — только кадры разработки (не тест). Результаты и производные BDD лежат в data/derived/
+(в .gitignore, не распространяются). Запуск возобновляемый: готовые результаты пропускаются.
 
   ai-account run codex <profile> -- .cache/coursework/codex-venv/bin/python scripts/edit_frames_codex.py --count 10
 """
+
 import argparse
 import concurrent.futures
 import csv
@@ -31,15 +32,17 @@ LOOKS = {
     "snow": "winter: snow on roadsides and roofs, overcast sky",
     "dusk": "dusk: low warm sun and long shadows",
 }
-PROMPT = ("Edit the attached dashcam photo with your built-in image generation tool and save the single result as "
-          "{name} in the current directory. Do not draw with code.\n\n"
-          "Change the weather and lighting to {look}. Also make it a high-quality photograph: sharp focus, no motion blur, "
-          "no sensor noise or compression artefacts, clean detail and natural colours, as if shot on a good camera. "
-          "Sharpen what is already there; never invent detail that changes what an object is.\n"
-          "This image keeps its existing object annotations, so: every car, "
-          "person, traffic light and traffic sign must stay at exactly the same pixel position, size and shape; do not "
-          "add, remove, move, resize or replace any object; keep the same camera viewpoint, crop and 16:9 framing, "
-          "including very small distant objects.")
+PROMPT = (
+    "Edit the attached dashcam photo with your built-in image generation tool and save the single result as "
+    "{name} in the current directory. Do not draw with code.\n\n"
+    "Change the weather and lighting to {look}. Also make it a high-quality photograph: sharp focus, no motion blur, "
+    "no sensor noise or compression artefacts, clean detail and natural colours, as if shot on a good camera. "
+    "Sharpen what is already there; never invent detail that changes what an object is.\n"
+    "This image keeps its existing object annotations, so: every car, "
+    "person, traffic light and traffic sign must stay at exactly the same pixel position, size and shape; do not "
+    "add, remove, move, resize or replace any object; keep the same camera viewpoint, crop and 16:9 framing, "
+    "including very small distant objects."
+)
 LOCK = threading.Lock()
 STOP = threading.Event()
 ERRORS = []  # consecutive failures; many in a row means the quota or the service is gone
@@ -88,8 +91,17 @@ def work(job):
         error = f"{type(exc).__name__}: {exc}"[:300]
     if not error:
         shutil.move(folder / name, target)
-    record = dict(parent=row["id"], image=row["image"], label=row["label"], look=look, file=name,
-                  seconds=round(time.perf_counter() - start, 1), model=MODEL, prompt=PROMPT_VERSION, error=error)
+    record = dict(
+        parent=row["id"],
+        image=row["image"],
+        label=row["label"],
+        look=look,
+        file=name,
+        seconds=round(time.perf_counter() - start, 1),
+        model=MODEL,
+        prompt=PROMPT_VERSION,
+        error=error,
+    )
     with LOCK:
         with (OUT / "log.jsonl").open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")

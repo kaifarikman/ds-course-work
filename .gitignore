@@ -21,3 +21,6 @@ delivery/latex/*.log
 delivery/latex/*.toc
 delivery/latex/*.out
 delivery/scibox-import/
+
+# временные файлы Word
+~$*

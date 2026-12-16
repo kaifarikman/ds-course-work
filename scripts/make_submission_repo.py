@@ -1,8 +1,9 @@
-"""Copy the code, configuration, summary results and report into a clean repository without data.
+"""Копирование кода, конфигурации, сводных результатов и отчёта в чистый репозиторий без данных.
 
-Usage: python scripts/make_submission_repo.py [target]   (default: ../ds-course-work-submission)
-Data travel separately in delivery/sms.zip and delivery/road.zip.
+Запуск: python scripts/make_submission_repo.py [каталог]   (по умолчанию ../ds-course-work-submission)
+Данные поставляются отдельно: delivery/sms.zip и delivery/road.zip.
 """
+
 import shutil
 import subprocess
 import sys

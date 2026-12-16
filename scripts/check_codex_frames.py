@@ -1,9 +1,10 @@
-"""Do the original BDD boxes still hold on Codex-edited frames?
+"""Сохраняются ли исходные рамки BDD на кадрах, переделанных Codex?
 
-YOLO11x (COCO) is run on the original and on the edit; a ground-truth box counts as found when a detection of the
-same class overlaps it with IoU >= 0.3 (BDD objects are tiny). Reported: share of boxes found on the original that
-are still found on the edit. Overlays (original | edit, same boxes) go to data/derived/codex_synth/check/.
+YOLO11x (COCO) запускается на оригинале и на правке; рамка разметки считается найденной, если детекция
+того же класса перекрывает её с IoU ≥ 0,3 (объекты BDD мелкие). Отчёт: доля рамок, найденных на оригинале,
+которые найдены и на правке. Наложения (оригинал | правка, те же рамки) — в data/derived/codex_synth/check/.
 """
+
 import json
 from pathlib import Path
 
@@ -48,9 +49,18 @@ def main():
             t[2] += before and after
         seen = sum(found[0])
         kept = sum(a and b for a, b in zip(*found))
-        frames.append(dict(file=r["file"], parent=r["parent"], image=r["image"], label=r["label"], look=r["look"],
-                           found_on_original=seen, kept_on_edit=kept,
-                           accepted=seen < 3 or kept / seen >= 0.8))  # rule fixed before any training
+        frames.append(
+            dict(
+                file=r["file"],
+                parent=r["parent"],
+                image=r["image"],
+                label=r["label"],
+                look=r["look"],
+                found_on_original=seen,
+                kept_on_edit=kept,
+                accepted=seen < 3 or kept / seen >= 0.8,
+            )
+        )  # rule fixed before any training
         pair = Image.new("RGB", (w * 2, h))
         for j, image in enumerate((original, edit)):
             canvas = image.copy()
@@ -59,8 +69,9 @@ def main():
                 draw.rectangle(b, outline=COLORS[k], width=2)
             pair.paste(canvas, (j * w, 0))
         pair.save(OUT / "check" / (Path(r["file"]).stem + ".jpg"), quality=90)
-    out = {k: dict(boxes=a, found_on_original=b, kept_on_edit=c, kept_share=c / b if b else None)
-           for k, (a, b, c) in totals.items()}
+    out = {
+        k: dict(boxes=a, found_on_original=b, kept_on_edit=c, kept_share=c / b if b else None) for k, (a, b, c) in totals.items()
+    }
     b, c = sum(v[1] for v in totals.values()), sum(v[2] for v in totals.values())
     out["all"] = dict(found_on_original=b, kept_on_edit=c, kept_share=c / b if b else None)
     out["frames"] = len(frames)

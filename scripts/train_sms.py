@@ -4,6 +4,7 @@
 (база + ручное + синтетика), поэтому малые варианты проходят свои данные чаще.
 Пилот (`--pilot`) работает на урезанном фолде и финальный тест не трогает.
 """
+
 import argparse
 import hashlib
 import math
@@ -20,8 +21,22 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import confusion_matrix, f1_score, log_loss, precision_score, recall_score
 from sklearn.pipeline import FeatureUnion
 
-from common import (MANIFESTS, MODES, PROTOCOL_PATH, RESULTS, ROOT, SPLITS, WITH_REAL, WITH_SMALL_SYNTHETIC,
-                    WITH_SYNTHETIC, protocol, read_csv, save_csv, save_json, sha256)
+from common import (
+    MANIFESTS,
+    MODES,
+    PROTOCOL_PATH,
+    RESULTS,
+    ROOT,
+    SPLITS,
+    WITH_REAL,
+    WITH_SMALL_SYNTHETIC,
+    WITH_SYNTHETIC,
+    protocol,
+    read_csv,
+    save_csv,
+    save_json,
+    sha256,
+)
 
 # слова из латинских букв длиной от 4: заглушки <URL>, HTML-сущности и числа не затрагиваются
 WORD = re.compile(r"(?<![<&\w])[A-Za-z]{4,}(?![\w>;])")
@@ -56,7 +71,7 @@ def perturb(rows, kind, level, seed):
             if kind == "case_inversion":
                 return word.swapcase()
             i = rng.randrange(1, len(word) - 2)
-            return word[:i] + word[i + 1] + word[i] + word[i + 2:]
+            return word[:i] + word[i + 1] + word[i] + word[i + 2 :]
 
         text = WORD.sub(edit, row["text"])
         changed += text != row["text"]
@@ -103,7 +118,7 @@ def train_model(X, y, weight, steps, batch, alpha, seed, on_step):
     rng = np.random.default_rng(seed)
     order, cursor = rng.permutation(len(y)), 0
     for step in range(1, steps + 1):
-        ids = order[cursor:cursor + batch]
+        ids = order[cursor : cursor + batch]
         cursor += len(ids)
         if cursor == len(y):  # эпоха закончилась ровно здесь: новая перестановка, добираем батч
             order = rng.permutation(len(y))
@@ -116,8 +131,10 @@ def train_model(X, y, weight, steps, batch, alpha, seed, on_step):
 
 
 def predictions(rows, probability):
-    return ({"id": r["id"], "group": r["group"], "label": r["label"], "p_spam": float(p)}
-            for r, p in zip(rows, probability, strict=True))
+    return (
+        {"id": r["id"], "group": r["group"], "label": r["label"], "p_spam": float(p)}
+        for r, p in zip(rows, probability, strict=True)
+    )
 
 
 def run(split, mode, pilot, diagnostics=False, labels="manual"):
@@ -134,8 +151,12 @@ def run(split, mode, pilot, diagnostics=False, labels="manual"):
     out.mkdir(parents=True, exist_ok=True)
 
     started = time.perf_counter()
-    features = FeatureUnion([("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
-                             ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True))])
+    features = FeatureUnion(
+        [
+            ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
+            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)),
+        ]
+    )
     X = features.fit_transform([r["text"] for r in train])
     Q = features.transform([r["text"] for r in evaluation])
     y = np.array([r["label"] == "spam" for r in train], dtype=int)
@@ -154,13 +175,19 @@ def run(split, mode, pilot, diagnostics=False, labels="manual"):
             return
         if not (diagnostics or step in (1, steps) or step % max(1, steps // 6) == 0):
             return
-        record = {"step": step, "epoch": step * batch / len(y), "train_loss": log_loss(y, model.predict_proba(X), labels=[0, 1], sample_weight=weight)}
+        record = {
+            "step": step,
+            "epoch": step * batch / len(y),
+            "train_loss": log_loss(y, model.predict_proba(X), labels=[0, 1], sample_weight=weight),
+        }
         if split != "final":
             val = assess(truth, model.predict_proba(Q)[:, 1])
             record.update(val_loss=val["loss"], val_f1=val["f1_spam"])
         if diagnostics:
-            record.update(batch_loss=batch_loss["value"],
-                          generated_fraction=float(np.mean(ids >= len(y) - n_generated)) if n_generated else 0.0)
+            record.update(
+                batch_loss=batch_loss["value"],
+                generated_fraction=float(np.mean(ids >= len(y) - n_generated)) if n_generated else 0.0,
+            )
         curve.append(record)
 
     model = train_model(X, y, weight, steps, batch, settings["alpha"], cfg["seed"], on_step)
@@ -175,10 +202,18 @@ def run(split, mode, pilot, diagnostics=False, labels="manual"):
     save_csv(out / "curve.csv", curve)
     peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     result = {
-        "task": "sms", "split": split, "mode": mode, "pilot": pilot, "labels": labels,
-        "train_count": len(y), "eval_count": len(truth), "train_seconds": train_seconds,
+        "task": "sms",
+        "split": split,
+        "mode": mode,
+        "pilot": pilot,
+        "labels": labels,
+        "train_count": len(y),
+        "eval_count": len(truth),
+        "train_seconds": train_seconds,
         "process_peak_rss_bytes": peak_rss if sys.platform == "darwin" else peak_rss * 1024,
-        "steps": steps, "batch": batch, "protocol_sha256": sha256(PROTOCOL_PATH),
+        "steps": steps,
+        "batch": batch,
+        "protocol_sha256": sha256(PROTOCOL_PATH),
         "train_digest": hashlib.sha256("\n".join(r["id"] + " " + r["text"] for r in train).encode()).hexdigest(),
         **assess(truth, probability),
     }
@@ -187,7 +222,11 @@ def run(split, mode, pilot, diagnostics=False, labels="manual"):
             for level in levels:
                 noisy, changed = perturb(evaluation, kind, level, cfg["seed"])
                 noisy_probability = model.predict_proba(features.transform([r["text"] for r in noisy]))[:, 1]
-                result[f"{kind}_{level}"] = {"changed_messages": changed, "messages": len(noisy), **assess(truth, noisy_probability)}
+                result[f"{kind}_{level}"] = {
+                    "changed_messages": changed,
+                    "messages": len(noisy),
+                    **assess(truth, noisy_probability),
+                }
                 save_csv(out / f"predictions_{kind}_{level}.csv", predictions(evaluation, noisy_probability))
     save_json(out / "metrics.json", result)
     if pilot:

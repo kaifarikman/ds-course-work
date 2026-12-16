@@ -1,10 +1,11 @@
-"""Derive training frames from BDD100K development frames with label-preserving transforms.
+"""Производные обучающие кадры из кадров разработки BDD100K преобразованиями, сохраняющими разметку.
 
-Recipe per variant: optional horizontal flip, scale 0.9-1.1, shift up to 5% per side, brightness and
-contrast 0.8-1.2. The same geometry moves every box corner. Objects that leave the frame are dropped;
-a variant is redrawn when a partly visible object keeps less than half of its transformed box.
-One pool serves all splits: a split may only use variants whose parent is in its own training part.
+Рецепт варианта: необязательное отражение по горизонтали, масштаб 0,9–1,1, сдвиг до 5 % с каждой стороны,
+яркость и контраст 0,8–1,2. Та же геометрия переносит каждый угол рамки. Объекты, вышедшие из кадра, отбрасываются;
+вариант перерисовывается, если частично видимый объект сохраняет меньше половины преобразованной рамки.
+Один пул обслуживает все разбиения: разбиение использует только варианты, чей родитель в его обучающей части.
 """
+
 import concurrent.futures
 import hashlib
 import random
@@ -31,8 +32,14 @@ def read_boxes(path):
 
 
 def draw(rng):
-    return dict(flip=rng.random() < 0.5, scale=rng.uniform(0.9, 1.1), dx=rng.uniform(-0.05, 0.05),
-                dy=rng.uniform(-0.05, 0.05), brightness=rng.uniform(0.8, 1.2), contrast=rng.uniform(0.8, 1.2))
+    return dict(
+        flip=rng.random() < 0.5,
+        scale=rng.uniform(0.9, 1.1),
+        dx=rng.uniform(-0.05, 0.05),
+        dy=rng.uniform(-0.05, 0.05),
+        brightness=rng.uniform(0.8, 1.2),
+        contrast=rng.uniform(0.8, 1.2),
+    )
 
 
 def move(boxes, p, w, h):
@@ -62,11 +69,12 @@ def render(image, p):
     if p["flip"]:
         image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     s = p["scale"]
-    # PIL maps output to input: x_in = (x_out - w/2 - dx*w)/s + w/2.
+    # PIL отображает выход во вход: x_in = (x_out - w/2 - dx*w)/s + w/2
     a, c = 1 / s, w / 2 - (w / 2 + p["dx"] * w) / s
     e, f = 1 / s, h / 2 - (h / 2 + p["dy"] * h) / s
-    image = image.transform((w, h), Image.Transform.AFFINE, (a, 0, c, 0, e, f),
-                            resample=Image.Resampling.BILINEAR, fillcolor=(114, 114, 114))
+    image = image.transform(
+        (w, h), Image.Transform.AFFINE, (a, 0, c, 0, e, f), resample=Image.Resampling.BILINEAR, fillcolor=(114, 114, 114)
+    )
     image = ImageEnhance.Brightness(image).enhance(p["brightness"])
     return ImageEnhance.Contrast(image).enhance(p["contrast"])
 
@@ -94,14 +102,34 @@ def derive(row):
         result.save(path, quality=92)
         label = OUT / "labels" / (vid + ".txt")
         label.parent.mkdir(parents=True, exist_ok=True)
-        label.write_text("".join(f"{c} {(x1+x2)/2/w:.8f} {(y1+y2)/2/h:.8f} {(x2-x1)/w:.8f} {(y2-y1)/h:.8f}\n"
-                                 for c, x1, y1, x2, y2 in moved))
+        label.write_text(
+            "".join(
+                f"{c} {(x1 + x2) / 2 / w:.8f} {(y1 + y2) / 2 / h:.8f} {(x2 - x1) / w:.8f} {(y2 - y1) / h:.8f}\n"
+                for c, x1, y1, x2, y2 in moved
+            )
+        )
         pixels = hashlib.sha256(np.asarray(result).tobytes()).hexdigest()
-        out.append(dict(id=vid, parent=row["id"], group=row["group"], recipe=RECIPE, seed=seed,
-                        attempts=attempt + 1, flip=int(p["flip"]), scale=round(p["scale"], 4),
-                        dx=round(p["dx"], 4), dy=round(p["dy"], 4), brightness=round(p["brightness"], 4),
-                        contrast=round(p["contrast"], 4), boxes=len(moved), parent_boxes=len(boxes),
-                        pixels_sha256=pixels, image=str(path.relative_to(ROOT)), label=str(label.relative_to(ROOT))))
+        out.append(
+            dict(
+                id=vid,
+                parent=row["id"],
+                group=row["group"],
+                recipe=RECIPE,
+                seed=seed,
+                attempts=attempt + 1,
+                flip=int(p["flip"]),
+                scale=round(p["scale"], 4),
+                dx=round(p["dx"], 4),
+                dy=round(p["dy"], 4),
+                brightness=round(p["brightness"], 4),
+                contrast=round(p["contrast"], 4),
+                boxes=len(moved),
+                parent_boxes=len(boxes),
+                pixels_sha256=pixels,
+                image=str(path.relative_to(ROOT)),
+                label=str(label.relative_to(ROOT)),
+            )
+        )
     return out
 
 
@@ -113,7 +141,8 @@ def main():
     seen, unique = set(), []
     for v in pool_rows:
         if v["pixels_sha256"] not in seen:
-            seen.add(v["pixels_sha256"]); unique.append(v)
+            seen.add(v["pixels_sha256"])
+            unique.append(v)
     save_csv(MANIFESTS / "road/synthetic_pool.csv", unique)
     counts = {}
     for split in SPLITS:
@@ -123,16 +152,25 @@ def main():
         if len(chosen) != QUOTA:
             raise ValueError(f"{split}: only {len(eligible)} eligible variants")
         assert all(partitions[v["parent"]] not in ("test", split) for v in chosen)
-        save_csv(MANIFESTS / f"road/synthetic_{split}.csv",
-                 [dict(id=v["id"], parent=v["parent"], group=v["group"], image=v["image"], label=v["label"])
-                  for v in chosen])
-        counts[split] = dict(eligible=len(eligible), selected=len(chosen),
-                             parents=len({v["parent"] for v in chosen}))
-    save_json(RESULTS / "road_synthesis.json", dict(
-        recipe=RECIPE, per_parent=PER_PARENT, development_parents=len(dev), generated=len(pool_rows),
-        unique_pixels=len(unique), redraws=sum(v["attempts"] - 1 for v in pool_rows),
-        dropped_boxes=sum(v["parent_boxes"] - v["boxes"] for v in pool_rows),
-        flips=Counter(v["flip"] for v in pool_rows), splits=counts))
+        save_csv(
+            MANIFESTS / f"road/synthetic_{split}.csv",
+            [dict(id=v["id"], parent=v["parent"], group=v["group"], image=v["image"], label=v["label"]) for v in chosen],
+        )
+        counts[split] = dict(eligible=len(eligible), selected=len(chosen), parents=len({v["parent"] for v in chosen}))
+    save_json(
+        RESULTS / "road_synthesis.json",
+        dict(
+            recipe=RECIPE,
+            per_parent=PER_PARENT,
+            development_parents=len(dev),
+            generated=len(pool_rows),
+            unique_pixels=len(unique),
+            redraws=sum(v["attempts"] - 1 for v in pool_rows),
+            dropped_boxes=sum(v["parent_boxes"] - v["boxes"] for v in pool_rows),
+            flips=Counter(v["flip"] for v in pool_rows),
+            splits=counts,
+        ),
+    )
     print(counts)
 
 

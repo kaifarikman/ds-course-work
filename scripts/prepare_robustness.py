@@ -1,4 +1,5 @@
-"""Write the distorted copies of the 500 held-out BDD100K frames (labels unchanged)."""
+"""Запись искажённых копий 500 отложенных кадров BDD100K (метки не меняются)."""
+
 import shutil
 
 from PIL import Image, ImageEnhance, ImageFilter

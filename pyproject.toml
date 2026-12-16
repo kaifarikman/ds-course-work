@@ -1,0 +1,8 @@
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["data", "runs", "sms_collector"]
+
+[tool.ruff.lint]
+select = ["F", "E7", "E9", "B"]
+ignore = ["E701", "E702", "E741", "B007", "B905"]

@@ -1,7 +1,8 @@
-"""Turn accepted Codex edits into training frames: 1280x720 JPEG with the parent's labels.
+"""Превращение принятых правок Codex в обучающие кадры: JPEG 1280×720 с метками родителя.
 
-Writes data/derived/codex_synth/frames/{images,labels} and manifests/road/codex.csv. Run after check_codex_frames.py.
+Пишет data/derived/codex_synth/frames/{images,labels} и manifests/road/codex.csv. Запускать после check_codex_frames.py.
 """
+
 import json
 import shutil
 
@@ -26,9 +27,15 @@ def main():
         with Image.open(OUT / "images" / r["file"]) as im:
             im.convert("RGB").resize(size, Image.LANCZOS).save(images / f"{stem}.jpg", quality=92)
         shutil.copyfile(ROOT / r["label"], labels / f"{stem}.txt")
-        rows.append(dict(id=f"codex-{stem}", parent=r["parent"], look=r["look"],
-                         image=str((images / f"{stem}.jpg").relative_to(ROOT)),
-                         label=str((labels / f"{stem}.txt").relative_to(ROOT))))
+        rows.append(
+            dict(
+                id=f"codex-{stem}",
+                parent=r["parent"],
+                look=r["look"],
+                image=str((images / f"{stem}.jpg").relative_to(ROOT)),
+                label=str((labels / f"{stem}.txt").relative_to(ROOT)),
+            )
+        )
     save_csv(MANIFESTS / "road/codex.csv", sorted(rows, key=lambda r: r["id"]))
     print(len(rows), "frames")
 

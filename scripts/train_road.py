@@ -5,6 +5,7 @@
 Встроенные аугментации выключены, поэтому варианты различаются только данными. Оцениваются последние
 веса по расписанию; финальный тест используется один раз на финальную модель.
 """
+
 import argparse
 import json
 import math
@@ -23,8 +24,22 @@ import yaml
 from ultralytics import YOLO
 from ultralytics.models.yolo.detect import DetectionValidator
 
-from common import (CACHE, CLASSES, MANIFESTS, MODES, PROTOCOL_PATH, ROOT, SPLITS, WITH_REAL, WITH_SMALL_SYNTHETIC,
-                    WITH_SYNTHETIC, protocol, read_csv, save_json, sha256)
+from common import (
+    CACHE,
+    CLASSES,
+    MANIFESTS,
+    MODES,
+    PROTOCOL_PATH,
+    ROOT,
+    SPLITS,
+    WITH_REAL,
+    WITH_SMALL_SYNTHETIC,
+    WITH_SYNTHETIC,
+    protocol,
+    read_csv,
+    save_json,
+    sha256,
+)
 
 WEIGHTS = CACHE / "weights/yolo11n.pt"
 ROBUST = ROOT / "data/derived/robust"
@@ -73,8 +88,11 @@ def lists(split, mode, cfg, labels="manual"):
             raise ValueError(f"synthetic_small_{split}.csv: ожидалось {len(real)} кадров, получено {len(small)}")
         items += small
     if mode == "codex":  # побочный эксперимент: часть синтетики заменена кадрами, переделанными Codex
-        edited = [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / "road/codex.csv")
-                  if partition[r["parent"]] not in ("test", split)]
+        edited = [
+            str(ROOT / r["image"])
+            for r in read_csv(MANIFESTS / "road/codex.csv")
+            if partition[r["parent"]] not in ("test", split)
+        ]
         keep = random.Random(f"{cfg['seed']}|{split}|swap").sample(synthetic, len(synthetic) - len(edited))
         items += keep + edited
     rng = random.Random(f"{cfg['seed']}|{split}|{mode}")
@@ -89,8 +107,9 @@ def lists(split, mode, cfg, labels="manual"):
 def evaluate(weights, val_list, directory, name, imgsz, device):
     data = directory / f"eval-{name}.yaml"
     (directory / f"eval-{name}.txt").write_text("\n".join(val_list) + "\n")
-    data.write_text(yaml.safe_dump({"path": str(directory), "train": f"eval-{name}.txt",
-                                    "val": f"eval-{name}.txt", "names": list(CLASSES)}))
+    data.write_text(
+        yaml.safe_dump({"path": str(directory), "train": f"eval-{name}.txt", "val": f"eval-{name}.txt", "names": list(CLASSES)})
+    )
     model = YOLO(str(weights))
     created = []
 
@@ -100,22 +119,41 @@ def evaluate(weights, val_list, directory, name, imgsz, device):
             created.append(self)
 
     start = time.perf_counter()
-    metrics = model.val(data=str(data), imgsz=imgsz, batch=16, device=device, conf=0.001, iou=0.7,
-                        plots=False, verbose=False, validator=Capture, project=str(directory), name=f"val-{name}",
-                        exist_ok=True)
+    metrics = model.val(
+        data=str(data),
+        imgsz=imgsz,
+        batch=16,
+        device=device,
+        conf=0.001,
+        iou=0.7,
+        plots=False,
+        verbose=False,
+        validator=Capture,
+        project=str(directory),
+        name=f"val-{name}",
+        exist_ok=True,
+    )
     seconds = time.perf_counter() - start
     validator = created[0]
     per_image = validator.per_image
-    np.savez_compressed(directory / f"stats-{name}.npz",
-                        tp=np.array([s["tp"] for s in per_image], dtype=object),
-                        conf=np.array([s["conf"] for s in per_image], dtype=object),
-                        pred_cls=np.array([s["pred_cls"] for s in per_image], dtype=object),
-                        target_cls=np.array([s["target_cls"] for s in per_image], dtype=object),
-                        files=np.array(validator.dataloader.dataset.im_files))
+    np.savez_compressed(
+        directory / f"stats-{name}.npz",
+        tp=np.array([s["tp"] for s in per_image], dtype=object),
+        conf=np.array([s["conf"] for s in per_image], dtype=object),
+        pred_cls=np.array([s["pred_cls"] for s in per_image], dtype=object),
+        target_cls=np.array([s["target_cls"] for s in per_image], dtype=object),
+        files=np.array(validator.dataloader.dataset.im_files),
+    )
     box = metrics.box
-    return dict(map50_95=float(box.map), map50=float(box.map50), precision=float(box.mp), recall=float(box.mr),
-                ap50_95_by_class={CLASSES[int(c)]: float(a) for c, a in zip(box.ap_class_index, box.maps[box.ap_class_index])},
-                frames=len(val_list), eval_seconds=seconds)
+    return dict(
+        map50_95=float(box.map),
+        map50=float(box.map50),
+        precision=float(box.mp),
+        recall=float(box.mr),
+        ap50_95_by_class={CLASSES[int(c)]: float(a) for c, a in zip(box.ap_class_index, box.maps[box.ap_class_index])},
+        frames=len(val_list),
+        eval_seconds=seconds,
+    )
 
 
 def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
@@ -139,8 +177,9 @@ def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
     # финальные модели мониторятся на фиксированной части разработки; тест оценивается один раз после обучения
     monitor = evaluation if split != "final" else epoch[:200]
     (directory / "val.txt").write_text("\n".join(monitor) + "\n")
-    (directory / "dataset.yaml").write_text(yaml.safe_dump({"path": str(directory), "train": "train.txt",
-                                                            "val": "val.txt", "names": list(CLASSES)}))
+    (directory / "dataset.yaml").write_text(
+        yaml.safe_dump({"path": str(directory), "train": "train.txt", "val": "val.txt", "names": list(CLASSES)})
+    )
     if sha256(WEIGHTS) != cfg["road"]["initial_weights_sha256"]:
         raise ValueError(f"{WEIGHTS}: контрольная сумма начальных весов не совпала с протоколом")
     memory = []
@@ -152,27 +191,73 @@ def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
 
     model.add_callback("on_train_batch_end", sample)
     start = time.perf_counter()
-    model.train(data=str(directory / "dataset.yaml"), project=str(directory), name="detector", exist_ok=True,
-                device=device, epochs=s["epochs"], imgsz=s["image_size"], batch=s["batch"], nbs=s["batch"],
-                optimizer="AdamW", lr0=s["lr0"], warmup_epochs=0.0, workers=s["workers"], amp=False,
-                seed=cfg["seed"], deterministic=True, cache=False, plots=False, val=True,
-                mosaic=0, mixup=0, copy_paste=0, cutmix=0, close_mosaic=0, translate=0, scale=0, degrees=0,
-                shear=0, perspective=0, flipud=0, fliplr=0, hsv_h=0, hsv_s=0, hsv_v=0, bgr=0, erasing=0)
+    model.train(
+        data=str(directory / "dataset.yaml"),
+        project=str(directory),
+        name="detector",
+        exist_ok=True,
+        device=device,
+        epochs=s["epochs"],
+        imgsz=s["image_size"],
+        batch=s["batch"],
+        nbs=s["batch"],
+        optimizer="AdamW",
+        lr0=s["lr0"],
+        warmup_epochs=0.0,
+        workers=s["workers"],
+        amp=False,
+        seed=cfg["seed"],
+        deterministic=True,
+        cache=False,
+        plots=False,
+        val=True,
+        mosaic=0,
+        mixup=0,
+        copy_paste=0,
+        cutmix=0,
+        close_mosaic=0,
+        translate=0,
+        scale=0,
+        degrees=0,
+        shear=0,
+        perspective=0,
+        flipud=0,
+        fliplr=0,
+        hsv_h=0,
+        hsv_s=0,
+        hsv_v=0,
+        bgr=0,
+        erasing=0,
+    )
     train_seconds = time.perf_counter() - start
     weights = directory / "detector/weights/last.pt"
     curve = directory / "detector/results.csv"
     shutil.copyfile(curve, directory / "curve.csv")
     steps = s["epochs"] * math.ceil(len(epoch) / s["batch"])
-    result = dict(task="road", split=split, mode=mode, labels=labels, device=device, torch=torch.__version__,
-                  ultralytics=ultralytics.__version__, unique_train_frames=unique, epoch_length=len(epoch),
-                  epochs=s["epochs"], batch=s["batch"], optimizer_steps=steps, train_seconds=train_seconds,
-                  peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-                  peak_mps_driver_bytes_sampled_per_batch=max(memory, default=0),
-                  protocol_sha256=sha256(PROTOCOL_PATH), weights_sha256=sha256(weights))
+    result = dict(
+        task="road",
+        split=split,
+        mode=mode,
+        labels=labels,
+        device=device,
+        torch=torch.__version__,
+        ultralytics=ultralytics.__version__,
+        unique_train_frames=unique,
+        epoch_length=len(epoch),
+        epochs=s["epochs"],
+        batch=s["batch"],
+        optimizer_steps=steps,
+        train_seconds=train_seconds,
+        peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        peak_mps_driver_bytes_sampled_per_batch=max(memory, default=0),
+        protocol_sha256=sha256(PROTOCOL_PATH),
+        weights_sha256=sha256(weights),
+    )
     conditions = CONDITIONS if split == "final" else ("clean",)
     for condition in conditions:
-        files = evaluation if condition == "clean" else [
-            str(ROBUST / condition / "images" / os.path.basename(f)) for f in evaluation]
+        files = (
+            evaluation if condition == "clean" else [str(ROBUST / condition / "images" / os.path.basename(f)) for f in evaluation]
+        )
         result[condition] = evaluate(weights, files, directory, condition, s["image_size"], device)
     save_json(directory / "metrics.json", result)
     print(json.dumps({k: v for k, v in result.items() if k != "clean"}, default=str)[:400])

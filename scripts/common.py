@@ -1,4 +1,5 @@
 """Общие пути, константы протокола и чтение/запись файлов для всех этапов."""
+
 import csv
 import hashlib
 import json
@@ -51,8 +52,7 @@ def read_csv(path):
 
 def atomic_write(path, write):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="",
-                                     dir=path.parent, delete=False) as stream:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=path.parent, delete=False) as stream:
         tmp = Path(stream.name)
         try:
             write(stream)
@@ -66,16 +66,19 @@ def save_json(path, value):
     def write(stream):
         json.dump(value, stream, indent=2, ensure_ascii=False, allow_nan=False)
         stream.write("\n")
+
     atomic_write(path, write)
 
 
 def save_csv(path, rows, fields=None):
     rows = list(rows)
     columns = fields or list(rows[0])
+
     def write(stream):
         writer = csv.DictWriter(stream, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
     atomic_write(path, write)
 
 

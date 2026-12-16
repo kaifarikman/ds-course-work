@@ -1,11 +1,11 @@
 """Собственные фото: проверка исходников и разметки Label Studio, перевод в YOLO-метки, отбор принятых кадров."""
+
 from collections import Counter
 
 import imagehash
 from PIL import Image, ImageDraw, ImageOps
 
-from common import (CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, read_json, read_yolo, save_csv, save_json, sha256,
-                    write_yolo)
+from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, read_json, read_yolo, save_csv, save_json, sha256, write_yolo
 
 PHOTOS = ROOT / "data/photos"
 DERIVED = ROOT / "data/derived/own"
@@ -41,7 +41,7 @@ def check_sources(exports):
 
 def task_boxes(task, image):
     """Рамки одного задания Label Studio в формате YOLO: (класс, x, y, ширина, высота) в долях кадра."""
-    annotation, = task["annotations"]
+    (annotation,) = task["annotations"]
     if annotation["was_cancelled"]:
         raise ValueError(f"{task['data']['file_name']}: разметка отменена")
     boxes = []
@@ -51,7 +51,7 @@ def task_boxes(task, image):
             raise ValueError(f"{task['data']['file_name']}: размер в разметке не совпал с изображением")
         if box["type"] != "rectanglelabels" or value.get("rotation", 0):
             raise ValueError(f"{task['data']['file_name']}: поддерживаются только неповёрнутые прямоугольники")
-        label, = value["rectanglelabels"]
+        (label,) = value["rectanglelabels"]
         x, y, w, h = (value[k] / 100 for k in ("x", "y", "width", "height"))
         if min(x, y) < 0 or min(w, h) <= 0 or max(x + w, y + h) > 1 + 1e-8:
             raise ValueError(f"{task['data']['file_name']}: рамка выходит за кадр")
@@ -114,20 +114,45 @@ def main():
             kept_hashes.append((digest, phash))
             kept_frames.update(counts.keys())
             kept_boxes.update(counts)
-        inventory.append({
-            "id": digest, "file": source.name, "source": "own", "group": "own-collection", "phash": str(phash),
-            "classes": "|".join(counts), "accepted": int(not reason), "reason": reason,
-            "image": str(image_path.relative_to(ROOT)), "label": str(label_path.relative_to(ROOT)),
-        })
+        inventory.append(
+            {
+                "id": digest,
+                "file": source.name,
+                "source": "own",
+                "group": "own-collection",
+                "phash": str(phash),
+                "classes": "|".join(counts),
+                "accepted": int(not reason),
+                "reason": reason,
+                "image": str(image_path.relative_to(ROOT)),
+                "label": str(label_path.relative_to(ROOT)),
+            }
+        )
     save_contact_sheet(tiles)
     save_csv(MANIFESTS / "road/own.csv", inventory)
     save_csv(MANIFESTS / "road/real.csv", [r for r in inventory if r["accepted"]])
-    save_csv(RESULTS / "road_coverage.csv", [
-        {"label": k, "raw_boxes": box_counts[k], "raw_frames": frame_counts[k], "accepted_boxes": kept_boxes[k],
-         "accepted_frames": kept_frames[k], "needed": max(0, QUOTA_PER_CLASS - kept_frames[k])} for k in CLASSES])
-    result = {"files": len(raw), "unique": len(exports), "boxes": sum(box_counts.values()),
-              "frames_by_class": frame_counts, "boxes_by_class": box_counts,
-              "accepted": sum(r["accepted"] for r in inventory)}
+    save_csv(
+        RESULTS / "road_coverage.csv",
+        [
+            {
+                "label": k,
+                "raw_boxes": box_counts[k],
+                "raw_frames": frame_counts[k],
+                "accepted_boxes": kept_boxes[k],
+                "accepted_frames": kept_frames[k],
+                "needed": max(0, QUOTA_PER_CLASS - kept_frames[k]),
+            }
+            for k in CLASSES
+        ],
+    )
+    result = {
+        "files": len(raw),
+        "unique": len(exports),
+        "boxes": sum(box_counts.values()),
+        "frames_by_class": frame_counts,
+        "boxes_by_class": box_counts,
+        "accepted": sum(r["accepted"] for r in inventory),
+    }
     save_json(RESULTS / "photos_audit.json", result)
     if (result["files"], result["unique"], result["boxes"]) != EXPECTED_COUNTS:
         raise ValueError(f"размеры набора {(result['files'], result['unique'], result['boxes'])} не совпали с {EXPECTED_COUNTS}")

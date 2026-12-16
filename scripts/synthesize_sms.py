@@ -36,7 +36,7 @@ class Translator:
 
 
 def variants(texts, forward, back):
-    # Translate lexical fragments while coordinates of numbers and placeholders stay fixed.
+    # переводим лексические фрагменты, позиции чисел и заглушек остаются на месте
     pieces = [PROTECTED.split(t) for t in texts]
     segments = sorted({p.strip() for ps in pieces for p in ps[::2] if re.search(r"[a-z]", p, re.I)})
     if not segments:

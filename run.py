@@ -11,6 +11,7 @@
 завершённые запуски (есть metrics.json), поэтому любой этап можно безопасно запускать повторно.
 Запускайте интерпретатором из виртуального окружения: `.venv/bin/python run.py ...`
 """
+
 import argparse
 import os
 import subprocess
@@ -32,8 +33,11 @@ def script(name, *args, python=None):
 
 def train(task, out, extra=(), splits=SPLITS, modes=MODES):
     """Команды обучения для всех разбиений и режимов; готовые запуски (есть metrics.json) пропускаются."""
-    return [(script(f"train_{task}", "--split", split, "--mode", mode, *extra), ROOT / out / split / mode / "metrics.json")
-            for split in splits for mode in modes]
+    return [
+        (script(f"train_{task}", "--split", split, "--mode", mode, *extra), ROOT / out / split / mode / "metrics.json")
+        for split in splits
+        for mode in modes
+    ]
 
 
 # Этап: (описание, список команд или (команда, файл-признак готовности))
@@ -42,47 +46,99 @@ STAGES = {
     "data-sms": ("Аудит SMS, разбиения на фолды", [script("prepare_sms")]),
     "data-bdd": ("Выборка BDD100K 3000+500, YOLO-метки (нужны кадры BDD100K и сеть)", [script("prepare_bdd")]),
     "data-photos": ("Собственные фото: проверка разметки, метки, манифест", [script("prepare_photos")]),
-    "data-openimages": ("Open Images: кандидаты, черновая разметка, итоговые метки (нужна сеть)",
-                        [script("openimages_candidates"), script("prelabel_openimages"), script("prepare_openimages")]),
+    "data-openimages": (
+        "Open Images: кандидаты, черновая разметка, итоговые метки (нужна сеть)",
+        [script("openimages_candidates"), script("prelabel_openimages"), script("prepare_openimages")],
+    ),
     "data-robust": ("Тестовый набор с искажениями (яркость, размытие)", [script("prepare_robustness")]),
     # --- 2. синтез ---
-    "synth-road": ("Синтетические кадры: геометрия + пересчёт рамок, галерея пар",
-                   [script("synthesize_road"), script("road_gallery")]),
-    "synth-sms": ("Синтетические SMS: генерация qwen3:8b (нужен Ollama), отбор, добавки",
-                  [script("generate_sms_llm"), script("build_sms_synthetic"), script("sms_synthesis_extras")]),
-    "synth-small": ("Варианты 3 и 4: подвыборки сгенерированных данных в объёме ручного дополнения",
-                    [script("make_small_synthetic")]),
+    "synth-road": (
+        "Синтетические кадры: геометрия + пересчёт рамок, галерея пар",
+        [script("synthesize_road"), script("road_gallery")],
+    ),
+    "synth-sms": (
+        "Синтетические SMS: генерация qwen3:8b (нужен Ollama), отбор, добавки",
+        [script("generate_sms_llm"), script("build_sms_synthetic"), script("sms_synthesis_extras")],
+    ),
+    "synth-small": (
+        "Варианты 3 и 4: подвыборки сгенерированных данных в объёме ручного дополнения",
+        [script("make_small_synthetic")],
+    ),
     # --- 3. разметка и качество ---
-    "annotate": ("Сравнение ручной разметки двух участников с ответами Qwen (нужен Ollama)",
-                 [script("qwen_check_sms"), script("qwen_check_photos"), script("review_examples")]),
-    "quality": ("Качество синтетики: перплексия, FID, распределения, t-SNE",
-                [script("synthetic_quality", "sms"), script("synthetic_quality", "road")]),
+    "annotate": (
+        "Сравнение ручной разметки двух участников с ответами Qwen (нужен Ollama)",
+        [script("qwen_check_sms"), script("qwen_check_photos"), script("review_examples")],
+    ),
+    "quality": (
+        "Качество синтетики: перплексия, FID, распределения, t-SNE",
+        [script("synthetic_quality", "sms"), script("synthetic_quality", "road")],
+    ),
     # --- 4. обучение ---
     "train-sms": ("Обучение SMS: 6 разбиений × 6 вариантов = 36 запусков, минуты", train("sms", "runs/sms")),
     "train-road": ("Обучение детектора: 6 разбиений × 6 вариантов = 36 запусков, около 4,5 часа", train("road", "runs/road")),
-    "summarize": ("Сводные таблицы и рисунки из runs/ без переобучения",
-                  [script("summarize"), script("sms_diagnostics", "--plot-only"), script("eda_figures"), script("report_figures"),
-                   script("disagreements")]),
-    "model-choice": ("Обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s",
-                     [script("model_choice_sms"), script("model_choice_road")]),
+    "summarize": (
+        "Сводные таблицы и рисунки из runs/ без переобучения",
+        [
+            script("summarize"),
+            script("sms_diagnostics", "--plot-only"),
+            script("eda_figures"),
+            script("report_figures"),
+            script("disagreements"),
+        ],
+    ),
+    "model-choice": (
+        "Обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s",
+        [script("model_choice_sms"), script("model_choice_road")],
+    ),
     # --- 5. отчёт и сдача ---
     "report": ("Сборка отчёта delivery/latex/main.pdf из delivery/report.md", [[sys.executable, "delivery/build_latex.py"]]),
-    "package": ("Архивы данных sms.zip и road.zip, чистый репозиторий сдачи",
-                [script("build_delivery"), script("make_submission_repo")]),
+    "package": (
+        "Архивы данных sms.zip и road.zip, чистый репозиторий сдачи",
+        [script("build_delivery"), script("make_submission_repo")],
+    ),
     # --- пилоты (технические проверки до основной серии) ---
-    "pilots": ("Пилоты: детектор с перезапуском, правки и обратный перевод SMS, SMS-модель",
-               [script("pilot_road", "--stage", "first"), script("pilot_road", "--stage", "resume"),
-                script("synthesize_sms", "--split", "fold1", "--pilot"), script("pilot_sms_edits"),
-                script("train_sms", "--split", "fold1", "--mode", "base", "--pilot")]),
+    "pilots": (
+        "Пилоты: детектор с перезапуском, правки и обратный перевод SMS, SMS-модель",
+        [
+            script("pilot_road", "--stage", "first"),
+            script("pilot_road", "--stage", "resume"),
+            script("synthesize_sms", "--split", "fold1", "--pilot"),
+            script("pilot_sms_edits"),
+            script("train_sms", "--split", "fold1", "--mode", "base", "--pilot"),
+        ],
+    ),
     # --- побочные эксперименты ---
-    "extra-long": ("Расширенный бюджет: 15 эпох, 960 px, финальное разбиение, 4 режима, около 5 часов",
-                   train("road", "runs/road_long", extra=("--epochs", "15", "--imgsz", "960"), splits=["final"])),
-    "extra-codex": ("Кадры, переделанные Codex: генерация (нужен Codex, см. README), проверка, 6 запусков",
-                    [script("edit_frames_codex", "--count", "900", python=CODEX_PYTHON), script("check_codex_frames"),
-                     script("prepare_codex_frames")] + train("road", "runs/road_codex", modes=["codex"])),
+    "extra-long": (
+        "Расширенный бюджет: 15 эпох, 960 px, финальное разбиение, 4 режима, около 5 часов",
+        train("road", "runs/road_long", extra=("--epochs", "15", "--imgsz", "960"), splits=["final"]),
+    ),
+    "extra-codex": (
+        "Кадры, переделанные Codex: генерация (нужен Codex, см. README), проверка, 6 запусков",
+        [
+            script("edit_frames_codex", "--count", "900", python=CODEX_PYTHON),
+            script("check_codex_frames"),
+            script("prepare_codex_frames"),
+        ]
+        + train("road", "runs/road_codex", modes=["codex"]),
+    ),
 }
-MAIN = ["data-sms", "data-bdd", "data-photos", "data-openimages", "data-robust", "synth-road", "synth-sms",
-        "synth-small", "annotate", "quality", "train-sms", "train-road", "summarize", "report", "package"]
+MAIN = [
+    "data-sms",
+    "data-bdd",
+    "data-photos",
+    "data-openimages",
+    "data-robust",
+    "synth-road",
+    "synth-sms",
+    "synth-small",
+    "annotate",
+    "quality",
+    "train-sms",
+    "train-road",
+    "summarize",
+    "report",
+    "package",
+]
 
 
 def commands(stage):
@@ -103,7 +159,9 @@ def run_stage(name, dry):
             continue
         start = time.time()
         if subprocess.run(cmd, cwd=ROOT, env=env).returncode:
-            sys.exit(f"\nЭтап {name} остановился на команде: {line}\nИсправьте причину и запустите этап снова: готовое пропускается.")
+            sys.exit(
+                f"\nЭтап {name} остановился на команде: {line}\nИсправьте причину и запустите этап снова: готовое пропускается."
+            )
         print(f"  готово за {time.time() - start:.0f} с")
 
 

@@ -11,6 +11,7 @@ SMS: итоговая метка — среднее двух меток. Где 
 Выход: manifests/sms/real_averaged.csv, manifests/road/real_averaged.csv,
 data/derived/averaged/{images,labels}, results/label_averaging.json.
 """
+
 import json
 import shutil
 
@@ -47,8 +48,7 @@ def manual_boxes(label_path, size):
 
 def match(a, b):
     """Жадное сопоставление рамок одного класса по убыванию IoU; возвращает пары индексов (i, j, IoU)."""
-    pairs = sorted(((iou(x[1:], y[1:]), i, j) for i, x in enumerate(a) for j, y in enumerate(b) if x[0] == y[0]),
-                   reverse=True)
+    pairs = sorted(((iou(x[1:], y[1:]), i, j) for i, x in enumerate(a) for j, y in enumerate(b) if x[0] == y[0]), reverse=True)
     used_a, used_b, out = set(), set(), []
     for v, i, j in pairs:
         if v >= 0.5 and i not in used_a and j not in used_b:
@@ -63,8 +63,7 @@ def average_road():
     (OUT / "images").mkdir(parents=True, exist_ok=True)
     (OUT / "labels").mkdir(parents=True, exist_ok=True)
     rows = []
-    stats = {k: dict(manual=0, qwen=0, averaged=0, manual_only=0, qwen_only_dropped=0, shift_px=[], iou=[])
-             for k in CLASSES}
+    stats = {k: dict(manual=0, qwen=0, averaged=0, manual_only=0, qwen_only_dropped=0, shift_px=[], iou=[]) for k in CLASSES}
     for r in read_csv(MANIFESTS / "road/real.csv"):
         with Image.open(ROOT / r["image"]) as im:
             w, h = im.size
@@ -105,8 +104,9 @@ def average_road():
         summary[k] = {key: s[key] for key in ("manual", "qwen", "averaged", "manual_only", "qwen_only_dropped")}
         summary[k]["mean_iou_averaged"] = float(np.mean(s["iou"])) if s["iou"] else None
         summary[k]["mean_coordinate_shift_px"] = float(np.mean(s["shift_px"])) if s["shift_px"] else None
-    total = {key: sum(v[key] for v in summary.values())
-             for key in ("manual", "qwen", "averaged", "manual_only", "qwen_only_dropped")}
+    total = {
+        key: sum(v[key] for v in summary.values()) for key in ("manual", "qwen", "averaged", "manual_only", "qwen_only_dropped")
+    }
     total["mean_coordinate_shift_px"] = float(np.mean([x for s in stats.values() for x in s["shift_px"]]))
     return {"frames": len(rows), "per_class": summary, "total": total}
 

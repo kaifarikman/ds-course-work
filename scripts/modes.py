@@ -18,7 +18,13 @@ SHORT = {
     "combined": "6 полный",
 }
 
-# Okabe–Ito palette: distinguishable for colour-blind readers and in greyscale together with markers
-COLOR = {"base": "#4D4D4D", "real": "#E69F00", "synthetic_small": "#56B4E9",
-         "combined_small": "#CC79A7", "synthetic": "#0072B2", "combined": "#D55E00"}
+# палитра Окабе — Ито: различима при дальтонизме и в оттенках серого вместе с маркерами
+COLOR = {
+    "base": "#4D4D4D",
+    "real": "#E69F00",
+    "synthetic_small": "#56B4E9",
+    "combined_small": "#CC79A7",
+    "synthetic": "#0072B2",
+    "combined": "#D55E00",
+}
 MARKER = {"base": "o", "real": "s", "synthetic_small": "^", "combined_small": "v", "synthetic": "D", "combined": "P"}

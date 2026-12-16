@@ -1,11 +1,12 @@
-"""Independent Qwen check of the manual labels for the accepted real frames (own + Open Images), and agreement.
+"""Независимая проверка Qwen ручной разметки принятых реальных кадров (собственные + Open Images) и согласие.
 
-qwen2.5vl:7b sees only the image and the class rules; never the participants' boxes. The image is resized
-to sides that are multiples of 28 (Qwen2.5-VL patch grid) so the returned pixel coordinates refer to
-the image actually sent; they are scaled back to the original frame.
-Agreement: boxes matched per class at IoU >= 0.5 (greedy by IoU), and Cohen's kappa on
-"frame contains class" decisions (frames x 4 classes).
+qwen2.5vl:7b видит только изображение и правила классов, но не рамки участников. Изображение приводится
+к сторонам, кратным 28 (сетка патчей Qwen2.5-VL), чтобы возвращённые координаты относились к реально
+отправленному изображению; затем они масштабируются обратно к исходному кадру.
+Согласие: рамки сопоставляются по классам при IoU ≥ 0,5 (жадно по IoU) и каппа Коэна для решений
+«на кадре есть класс» (кадры × 4 класса).
 """
+
 import base64
 import io
 import json
@@ -18,25 +19,26 @@ from PIL import Image
 from sklearn.metrics import cohen_kappa_score
 
 from common import iou as xyxy_iou
-from common import (CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_csv,
-                    save_csv, save_json)
+from common import CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_csv, save_csv, save_json
 
 MODEL = annotation_protocol()["independent_check"]["photos"]
 RULES = {
     "car": "passenger cars, SUVs, minivans (parked too). Not buses, trucks, vans for cargo, motorcycles, bicycles.",
     "person": "a pedestrian on foot. Not drivers, not cyclists or motorcyclists riding, not people inside vehicles, "
-              "not pictures of people.",
+    "not pictures of people.",
     "traffic light": "one road or pedestrian signal housing, any side. Not the pole, not countdown timers.",
     "traffic sign": "the face of a road sign (regulatory, warning, direction, parking). Not the back side, not "
-                    "street-name plates, shop signs or advertising.",
+    "street-name plates, shop signs or advertising.",
 }
 
 
 def class_prompt(name):
-    return ("Detect every instance of one object class in this street photo, including small and distant ones.\n"
-            f"Class definition - {name}: {RULES[name]}\n"
-            f'Answer with JSON only: [{{"label": "{name}", "bbox_2d": [x1, y1, x2, y2]}}, ...] '
-            "in pixel coordinates; [] if none.")
+    return (
+        "Detect every instance of one object class in this street photo, including small and distant ones.\n"
+        f"Class definition - {name}: {RULES[name]}\n"
+        f'Answer with JSON only: [{{"label": "{name}", "bbox_2d": [x1, y1, x2, y2]}}, ...] '
+        "in pixel coordinates; [] if none."
+    )
 
 
 def resize(image, limit=1008):
@@ -47,13 +49,20 @@ def resize(image, limit=1008):
 
 
 def ask(prompt, img):
-    response = requests.post("http://localhost:11434/api/chat", timeout=900, json=dict(
-        model=MODEL, stream=False, options=dict(temperature=0, seed=42, num_predict=1500),
-        messages=[dict(role="user", content=prompt, images=[img])]))
+    response = requests.post(
+        "http://localhost:11434/api/chat",
+        timeout=900,
+        json=dict(
+            model=MODEL,
+            stream=False,
+            options=dict(temperature=0, seed=42, num_predict=1500),
+            messages=[dict(role="user", content=prompt, images=[img])],
+        ),
+    )
     response.raise_for_status()
     body = response.json()
     text = body["message"]["content"]
-    # parse object by object, so an answer cut off by num_predict keeps its complete boxes
+    # разбираем объект за объектом: ответ, обрезанный по num_predict, сохраняет целые рамки
     items = []
     for m in re.findall(r"\{[^{}]*\}", text):
         try:
@@ -107,7 +116,9 @@ def match(a, b):
     used_a, used_b, ious = set(), set(), []
     for v, i, j in pairs:
         if v >= 0.5 and i not in used_a and j not in used_b:
-            used_a.add(i); used_b.add(j); ious.append((a[i][0], v))
+            used_a.add(i)
+            used_b.add(j)
+            ious.append((a[i][0], v))
     return ious
 
 
@@ -126,30 +137,50 @@ def main():
             totals[name]["ious"] += [v for c, v in matched if c == k]
             presence_1.append(int(any(b[0] == k for b in boxes1)))
             presence_2.append(int(any(b[0] == k for b in boxes2)))
-        rows.append(dict(id=r["id"], source=r["source"], manual_box_count=len(boxes1), qwen_box_count=len(boxes2),
-                         matched_iou50=len(matched), qwen_seconds=round(seconds, 2), truncated_answers=truncated,
-                         qwen_boxes=json.dumps([[CLASSES[b[0]], *map(lambda v: round(v, 1), b[1:])] for b in boxes2])))
+        rows.append(
+            dict(
+                id=r["id"],
+                source=r["source"],
+                manual_box_count=len(boxes1),
+                qwen_box_count=len(boxes2),
+                matched_iou50=len(matched),
+                qwen_seconds=round(seconds, 2),
+                truncated_answers=truncated,
+                qwen_boxes=json.dumps([[CLASSES[b[0]], *map(lambda v: round(v, 1), b[1:])] for b in boxes2]),
+            )
+        )
         print(r["file"], len(boxes1), len(boxes2), len(matched), round(seconds, 1), flush=True)
     save_csv(RESULTS / "photo_qwen_annotation.csv", rows)
     per_class = {}
     for name, t in totals.items():
         p = t["matched"] / t["a2"] if t["a2"] else 0.0
         rc = t["matched"] / t["a1"] if t["a1"] else 0.0
-        per_class[name] = dict(manual_box_count=t["a1"], qwen_box_count=t["a2"], matched_iou50=t["matched"],
-                               share_of_manual_matched=rc, share_of_qwen_matched=p,
-                               f1_agreement=2 * p * rc / (p + rc) if p + rc else 0.0,
-                               mean_iou_matched=float(np.mean(t["ious"])) if t["ious"] else None)
-    a1 = sum(t["a1"] for t in totals.values()); a2 = sum(t["a2"] for t in totals.values())
+        per_class[name] = dict(
+            manual_box_count=t["a1"],
+            qwen_box_count=t["a2"],
+            matched_iou50=t["matched"],
+            share_of_manual_matched=rc,
+            share_of_qwen_matched=p,
+            f1_agreement=2 * p * rc / (p + rc) if p + rc else 0.0,
+            mean_iou_matched=float(np.mean(t["ious"])) if t["ious"] else None,
+        )
+    a1 = sum(t["a1"] for t in totals.values())
+    a2 = sum(t["a2"] for t in totals.values())
     m = sum(t["matched"] for t in totals.values())
-    summary = dict(frames=len(frames), manual_annotators=annotation_protocol()["manual"], comparison="manual vs Qwen",
-                   qwen=f"{MODEL} via Ollama, temperature 0, blind, one request per class",
-                   truncated_answers=sum(r["truncated_answers"] for r in rows),
-                   box_f1_agreement_iou50=2 * m / (a1 + a2), per_class=per_class,
-                   presence_items=len(presence_1),
-                   presence_percent_agreement=float(np.mean(np.array(presence_1) == np.array(presence_2))),
-                   presence_cohen_kappa=float(cohen_kappa_score(presence_1, presence_2)),
-                   presence_krippendorff_alpha=float(krippendorff_nominal(zip(presence_1, presence_2))),
-                   mean_qwen_seconds=float(np.mean([r["qwen_seconds"] for r in rows])))
+    summary = dict(
+        frames=len(frames),
+        manual_annotators=annotation_protocol()["manual"],
+        comparison="manual vs Qwen",
+        qwen=f"{MODEL} via Ollama, temperature 0, blind, one request per class",
+        truncated_answers=sum(r["truncated_answers"] for r in rows),
+        box_f1_agreement_iou50=2 * m / (a1 + a2),
+        per_class=per_class,
+        presence_items=len(presence_1),
+        presence_percent_agreement=float(np.mean(np.array(presence_1) == np.array(presence_2))),
+        presence_cohen_kappa=float(cohen_kappa_score(presence_1, presence_2)),
+        presence_krippendorff_alpha=float(krippendorff_nominal(zip(presence_1, presence_2))),
+        mean_qwen_seconds=float(np.mean([r["qwen_seconds"] for r in rows])),
+    )
     save_json(RESULTS / "photo_agreement.json", summary)
     print(json.dumps(summary, indent=1))
 

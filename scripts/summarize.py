@@ -1,10 +1,11 @@
-"""Rebuild every results table and figure of the series from saved runs, without retraining.
+"""Пересборка всех таблиц и рисунков серии из сохранённых запусков без переобучения.
 
-Outputs: results/metrics.csv, results/cv_summary.csv, results/final_test.csv, results/robustness.csv,
-results/costs.csv, results/run_index.csv and figures in results/figures/.
+Результаты: results/metrics.csv, cv_summary.csv, final_test.csv, robustness.csv, costs.csv, run_index.csv
+и рисунки в results/figures/.
 """
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,6 +16,7 @@ from ultralytics.utils.metrics import ap_per_class
 
 from common import FOLDS, MODES, RESULTS, ROOT, read_json, save_csv
 from modes import COLOR, LABEL, MARKER, SHORT
+
 PRIMARY = {"sms": "f1_spam", "road": "map50_95"}
 FIG = RESULTS / "figures"
 TITLE = {"sms": "Классификация SMS, F1 класса spam", "road": "Детекция, mAP50–95"}
@@ -31,13 +33,23 @@ def load():
     for task in ("sms", "road"):
         for path in sorted((ROOT / "runs" / task).glob("*/*/metrics.json")):
             m = read_json(path)
-            rows.append(dict(task=task, split=m["split"], mode=m["mode"], metric=PRIMARY[task],
-                             value=primary(task, m), train_seconds=m["train_seconds"],
-                             steps=m.get("steps", m.get("optimizer_steps")),
-                             train_examples=m.get("train_count", m.get("unique_train_frames")),
-                             peak_rss_bytes=m.get("process_peak_rss_bytes", m.get("peak_rss_bytes")),
-                             peak_mps_bytes=m.get("peak_mps_driver_bytes_sampled_per_batch", ""),
-                             protocol_sha256=m["protocol_sha256"], path=str(path.parent.relative_to(ROOT)), raw=m))
+            rows.append(
+                dict(
+                    task=task,
+                    split=m["split"],
+                    mode=m["mode"],
+                    metric=PRIMARY[task],
+                    value=primary(task, m),
+                    train_seconds=m["train_seconds"],
+                    steps=m.get("steps", m.get("optimizer_steps")),
+                    train_examples=m.get("train_count", m.get("unique_train_frames")),
+                    peak_rss_bytes=m.get("process_peak_rss_bytes", m.get("peak_rss_bytes")),
+                    peak_mps_bytes=m.get("peak_mps_driver_bytes_sampled_per_batch", ""),
+                    protocol_sha256=m["protocol_sha256"],
+                    path=str(path.parent.relative_to(ROOT)),
+                    raw=m,
+                )
+            )
     return rows
 
 
@@ -52,14 +64,28 @@ def cv_summary(rows):
                 continue
             base = np.array([values[("base", f)] for f in FOLDS])
             d = v - base
-            rec = dict(task=task, mode=mode, folds=len(v), mean=v.mean(), std=v.std(ddof=1),
-                       ci95_low=v.mean() - t * v.std(ddof=1) / np.sqrt(5), ci95_high=v.mean() + t * v.std(ddof=1) / np.sqrt(5),
-                       diff_vs_base_mean=d.mean(), diff_std=d.std(ddof=1) if mode != "base" else 0.0,
-                       diff_ci95_low="", diff_ci95_high="", paired_t_p="", folds_better="")
+            rec = dict(
+                task=task,
+                mode=mode,
+                folds=len(v),
+                mean=v.mean(),
+                std=v.std(ddof=1),
+                ci95_low=v.mean() - t * v.std(ddof=1) / np.sqrt(5),
+                ci95_high=v.mean() + t * v.std(ddof=1) / np.sqrt(5),
+                diff_vs_base_mean=d.mean(),
+                diff_std=d.std(ddof=1) if mode != "base" else 0.0,
+                diff_ci95_low="",
+                diff_ci95_high="",
+                paired_t_p="",
+                folds_better="",
+            )
             if mode != "base":
-                rec.update(diff_ci95_low=d.mean() - t * d.std(ddof=1) / np.sqrt(5),
-                           diff_ci95_high=d.mean() + t * d.std(ddof=1) / np.sqrt(5),
-                           paired_t_p=float(stats.ttest_rel(v, base).pvalue), folds_better=int((d > 0).sum()))
+                rec.update(
+                    diff_ci95_low=d.mean() - t * d.std(ddof=1) / np.sqrt(5),
+                    diff_ci95_high=d.mean() + t * d.std(ddof=1) / np.sqrt(5),
+                    paired_t_p=float(stats.ttest_rel(v, base).pvalue),
+                    folds_better=int((d > 0).sum()),
+                )
             out.append(rec)
     return out
 
@@ -111,13 +137,21 @@ def final_table(rows):
         for m in MODES:
             v = np.array(draws[m])
             d = v - np.array(draws["base"])
-            out.append(dict(task=task, mode=m, metric=PRIMARY[task], test=final[(task, m)],
-                            boot_ci95_low=np.percentile(v, 2.5), boot_ci95_high=np.percentile(v, 97.5),
-                            diff_vs_base=final[(task, m)] - final[(task, "base")],
-                            diff_ci95_low=np.percentile(d, 2.5) if m != "base" else 0.0,
-                            diff_ci95_high=np.percentile(d, 97.5) if m != "base" else 0.0,
-                            share_boot_better=float((d > 0).mean()) if m != "base" else None,
-                            bootstrap=f"{B} paired resamples of {'message groups' if task == 'sms' else 'test frames'}, seed 42"))
+            out.append(
+                dict(
+                    task=task,
+                    mode=m,
+                    metric=PRIMARY[task],
+                    test=final[(task, m)],
+                    boot_ci95_low=np.percentile(v, 2.5),
+                    boot_ci95_high=np.percentile(v, 97.5),
+                    diff_vs_base=final[(task, m)] - final[(task, "base")],
+                    diff_ci95_low=np.percentile(d, 2.5) if m != "base" else 0.0,
+                    diff_ci95_high=np.percentile(d, 97.5) if m != "base" else 0.0,
+                    share_boot_better=float((d > 0).mean()) if m != "base" else None,
+                    bootstrap=f"{B} paired resamples of {'message groups' if task == 'sms' else 'test frames'}, seed 42",
+                )
+            )
     return out
 
 
@@ -130,15 +164,34 @@ def robustness(rows):
         if r["task"] == "sms":
             for k, v in m.items():
                 if isinstance(v, dict) and "f1_spam" in v:
-                    out.append(dict(task="sms", mode=r["mode"], condition=k, clean=m["f1_spam"], distorted=v["f1_spam"],
-                                    drop=m["f1_spam"] - v["f1_spam"], relative_drop=(m["f1_spam"] - v["f1_spam"]) / m["f1_spam"],
-                                    changed=f'{v["changed_messages"]}/{v["messages"]}'))
+                    out.append(
+                        dict(
+                            task="sms",
+                            mode=r["mode"],
+                            condition=k,
+                            clean=m["f1_spam"],
+                            distorted=v["f1_spam"],
+                            drop=m["f1_spam"] - v["f1_spam"],
+                            relative_drop=(m["f1_spam"] - v["f1_spam"]) / m["f1_spam"],
+                            changed=f"{v['changed_messages']}/{v['messages']}",
+                        )
+                    )
         else:
             for k, v in m.items():
                 if isinstance(v, dict) and "map50_95" in v and k != "clean":
                     c = m["clean"]["map50_95"]
-                    out.append(dict(task="road", mode=r["mode"], condition=k, clean=c, distorted=v["map50_95"],
-                                    drop=c - v["map50_95"], relative_drop=(c - v["map50_95"]) / c, changed="500/500"))
+                    out.append(
+                        dict(
+                            task="road",
+                            mode=r["mode"],
+                            condition=k,
+                            clean=c,
+                            distorted=v["map50_95"],
+                            drop=c - v["map50_95"],
+                            relative_drop=(c - v["map50_95"]) / c,
+                            changed="500/500",
+                        )
+                    )
     return out
 
 
@@ -170,25 +223,37 @@ def curves(task):
         g = data[mode].groupby(x)
         for (col, name), style in zip(cols, ("-", "--")):
             mean, lo, hi = g[col].mean(), g[col].min(), g[col].max()
-            ax.plot(mean.index, mean, style, color=COLOR[mode], marker=MARKER[mode] if task == "road" else None,
-                    ms=4, label=name)
+            ax.plot(mean.index, mean, style, color=COLOR[mode], marker=MARKER[mode] if task == "road" else None, ms=4, label=name)
             ax.fill_between(mean.index, lo, hi, color=COLOR[mode], alpha=0.15, lw=0)
         ax.grid(alpha=0.2)
         if task == "road":
             ax.set_xticks([1, 2, 3])
     axes[0, 0].legend(fontsize=8, title="среднее по 5 разбиениям,\nполоса — размах", title_fontsize=7)
-    fig.supxlabel(xlabel); fig.supylabel(ylabel)
-    fig.savefig(FIG / f"{task}_curves.png", dpi=170); plt.close(fig)
-    # one metric, all variants on one axis with distinct markers
+    fig.supxlabel(xlabel)
+    fig.supylabel(ylabel)
+    fig.savefig(FIG / f"{task}_curves.png", dpi=170)
+    plt.close(fig)
+    # одна метрика, все варианты на одной оси с разными маркерами
     fig, ax = plt.subplots(figsize=(7, 3.6), layout="constrained")
     for mode, d in data.items():
         g = d.groupby(x)[metric].mean()
-        ax.plot(g.index, g, color=COLOR[mode], marker=MARKER[mode], ms=5 if task == "road" else 0,
-                markevery=None if task == "road" else 20, label=SHORT[mode])
-    ax.set_xlabel(xlabel); ax.set_ylabel(mlabel); ax.grid(alpha=0.2); ax.legend(fontsize=8, ncol=2)
+        ax.plot(
+            g.index,
+            g,
+            color=COLOR[mode],
+            marker=MARKER[mode],
+            ms=5 if task == "road" else 0,
+            markevery=None if task == "road" else 20,
+            label=SHORT[mode],
+        )
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(mlabel)
+    ax.grid(alpha=0.2)
+    ax.legend(fontsize=8, ncol=2)
     if task == "road":
         ax.set_xticks([1, 2, 3])
-    fig.savefig(FIG / f"{task}_metric_curves.png", dpi=170); plt.close(fig)
+    fig.savefig(FIG / f"{task}_metric_curves.png", dpi=170)
+    plt.close(fig)
 
 
 def bars(cv, final):
@@ -200,47 +265,84 @@ def bars(cv, final):
         x = np.arange(len(modes))
         for i, m in enumerate(modes):
             r = c[m]
-            ax.errorbar(i - 0.15, r["mean"], yerr=[[r["mean"] - r["ci95_low"]], [r["ci95_high"] - r["mean"]]],
-                        fmt=MARKER[m], color=COLOR[m], capsize=3, ms=6, mfc="white",
-                        label="кросс-валидация, 95 % t-интервал" if i == 0 else None)
+            ax.errorbar(
+                i - 0.15,
+                r["mean"],
+                yerr=[[r["mean"] - r["ci95_low"]], [r["ci95_high"] - r["mean"]]],
+                fmt=MARKER[m],
+                color=COLOR[m],
+                capsize=3,
+                ms=6,
+                mfc="white",
+                label="кросс-валидация, 95 % t-интервал" if i == 0 else None,
+            )
             if m in f:
                 t = f[m]
-                ax.errorbar(i + 0.15, t["test"], yerr=[[t["test"] - t["boot_ci95_low"]], [t["boot_ci95_high"] - t["test"]]],
-                            fmt=MARKER[m], color=COLOR[m], capsize=3, ms=6,
-                            label="отложенный тест, 95 % bootstrap" if i == 0 else None)
+                ax.errorbar(
+                    i + 0.15,
+                    t["test"],
+                    yerr=[[t["test"] - t["boot_ci95_low"]], [t["boot_ci95_high"] - t["test"]]],
+                    fmt=MARKER[m],
+                    color=COLOR[m],
+                    capsize=3,
+                    ms=6,
+                    label="отложенный тест, 95 % bootstrap" if i == 0 else None,
+                )
         ax.set_xticks(x, [SHORT[m] for m in modes], rotation=20)
-        ax.set_title(TITLE[task]); ax.grid(axis="y", alpha=0.2)
+        ax.set_title(TITLE[task])
+        ax.grid(axis="y", alpha=0.2)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncol=2, fontsize=8)
-    fig.savefig(FIG / "modes_comparison.png", dpi=170); plt.close(fig)
+    fig.savefig(FIG / "modes_comparison.png", dpi=170)
+    plt.close(fig)
 
 
 def robustness_plot(rob):
-    names = {"adjacent_letter_swap_0.05": "перест. 5 %", "adjacent_letter_swap_0.1": "перест. 10 %",
-             "case_inversion_0.2": "регистр 20 %", "case_inversion_0.5": "регистр 50 %",
-             "brightness_0.75": "яркость ×0,75", "brightness_0.50": "яркость ×0,5",
-             "blur_sigma1": "размытие σ=1", "blur_sigma2": "размытие σ=2"}
+    names = {
+        "adjacent_letter_swap_0.05": "перест. 5 %",
+        "adjacent_letter_swap_0.1": "перест. 10 %",
+        "case_inversion_0.2": "регистр 20 %",
+        "case_inversion_0.5": "регистр 50 %",
+        "brightness_0.75": "яркость ×0,75",
+        "brightness_0.50": "яркость ×0,5",
+        "blur_sigma1": "размытие σ=1",
+        "blur_sigma2": "размытие σ=2",
+    }
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
     for ax, task in zip(axes, ("sms", "road")):
         conds = [c for c in names if any(r["condition"] == c and r["task"] == task for r in rob)]
         modes = [m for m in MODES if any(r["mode"] == m and r["task"] == task for r in rob)]
-        x = np.arange(len(conds)); w = 0.8 / max(1, len(modes))
+        x = np.arange(len(conds))
+        w = 0.8 / max(1, len(modes))
         for j, mode in enumerate(modes):
             v = {r["condition"]: r["relative_drop"] for r in rob if r["task"] == task and r["mode"] == mode}
-            ax.bar(x + (j - (len(modes) - 1) / 2) * w, [100 * v.get(c, np.nan) for c in conds], w,
-                   label=SHORT[mode], color=COLOR[mode])
+            ax.bar(
+                x + (j - (len(modes) - 1) / 2) * w,
+                [100 * v.get(c, np.nan) for c in conds],
+                w,
+                label=SHORT[mode],
+                color=COLOR[mode],
+            )
         ax.set_xticks(x, [names[c] for c in conds], fontsize=8)
-        ax.set_ylabel("Относительное падение метрики, %"); ax.set_title(TITLE[task])
-        ax.grid(axis="y", alpha=0.2); ax.legend(fontsize=7, ncol=2)
-    fig.savefig(FIG / "robustness.png", dpi=170); plt.close(fig)
+        ax.set_ylabel("Относительное падение метрики, %")
+        ax.set_title(TITLE[task])
+        ax.grid(axis="y", alpha=0.2)
+        ax.legend(fontsize=7, ncol=2)
+    fig.savefig(FIG / "robustness.png", dpi=170)
+    plt.close(fig)
 
 
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
     rows = load()
     save_csv(RESULTS / "metrics.csv", [{k: v for k, v in r.items() if k != "raw"} for r in rows])
-    save_csv(RESULTS / "run_index.csv", [dict(task=r["task"], split=r["split"], mode=r["mode"], run=r["path"],
-                                              protocol_sha256=r["protocol_sha256"]) for r in rows])
+    save_csv(
+        RESULTS / "run_index.csv",
+        [
+            dict(task=r["task"], split=r["split"], mode=r["mode"], run=r["path"], protocol_sha256=r["protocol_sha256"])
+            for r in rows
+        ],
+    )
     cv = cv_summary(rows)
     save_csv(RESULTS / "cv_summary.csv", cv)
     final = final_table(rows)
@@ -255,13 +357,19 @@ def main():
         for mode in MODES:
             rs = [r for r in rows if r["task"] == task and r["mode"] == mode]
             if rs:
-                costs.append(dict(task=task, mode=mode, runs=len(rs),
-                                  mean_train_seconds=np.mean([r["train_seconds"] for r in rs]),
-                                  total_train_seconds=np.sum([r["train_seconds"] for r in rs]),
-                                  steps_per_run=sorted({r["steps"] for r in rs}),
-                                  mean_unique_train_examples=np.mean([r["train_examples"] for r in rs]),
-                                  max_peak_rss_mb=max(r["peak_rss_bytes"] for r in rs) / 2**20,
-                                  max_peak_mps_mb=(max(r["peak_mps_bytes"] or 0 for r in rs) / 2**20) if task == "road" else ""))
+                costs.append(
+                    dict(
+                        task=task,
+                        mode=mode,
+                        runs=len(rs),
+                        mean_train_seconds=np.mean([r["train_seconds"] for r in rs]),
+                        total_train_seconds=np.sum([r["train_seconds"] for r in rs]),
+                        steps_per_run=sorted({r["steps"] for r in rs}),
+                        mean_unique_train_examples=np.mean([r["train_examples"] for r in rs]),
+                        max_peak_rss_mb=max(r["peak_rss_bytes"] for r in rs) / 2**20,
+                        max_peak_mps_mb=(max(r["peak_mps_bytes"] or 0 for r in rs) / 2**20) if task == "road" else "",
+                    )
+                )
     save_csv(RESULTS / "costs.csv", costs)
     for task in ("sms", "road"):
         curves(task)

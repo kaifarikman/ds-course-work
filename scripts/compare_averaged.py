@@ -9,6 +9,7 @@ SMS: варианты 2, 4, 6 на пяти фолдах и финальном �
 
 Выход: results/label_averaging_runs.csv, results/label_averaging_summary.json.
 """
+
 import contextlib
 import io
 import json
@@ -55,9 +56,13 @@ def load(folder, split, mode):
 
 def paired(a, b):
     diff = np.array(b) - np.array(a)
-    return dict(mean_a=float(np.mean(a)), mean_b=float(np.mean(b)), diff=float(diff.mean()),
-                p=(float(stats.ttest_rel(b, a).pvalue) if np.any(diff) else 1.0) if len(diff) > 1 else None,
-                per_fold=[round(float(x), 4) for x in diff])
+    return dict(
+        mean_a=float(np.mean(a)),
+        mean_b=float(np.mean(b)),
+        diff=float(diff.mean()),
+        p=(float(stats.ttest_rel(b, a).pvalue) if np.any(diff) else 1.0) if len(diff) > 1 else None,
+        per_fold=[round(float(x), 4) for x in diff],
+    )
 
 
 def main():
@@ -70,11 +75,15 @@ def main():
         summary["sms"][mode] = dict(
             averaged_vs_manual=paired(f1["manual"], f1["averaged"]),
             averaged_vs_control=paired(f1["control"], f1["averaged"]),
-            test_f1={k: v["f1_spam"] for k, v in test.items()}, test_loss={k: v["loss"] for k, v in test.items()})
+            test_f1={k: v["f1_spam"] for k, v in test.items()},
+            test_loss={k: v["loss"] for k, v in test.items()},
+        )
         for k in sources:
             for f, v in zip(FOLDS, f1[k]):
                 rows.append(dict(task="sms", mode=mode, labels=k, split=f, metric="f1_spam", value=round(v, 6)))
-            rows.append(dict(task="sms", mode=mode, labels=k, split="final", metric="f1_spam", value=round(test[k]["f1_spam"], 6)))
+            rows.append(
+                dict(task="sms", mode=mode, labels=k, split="final", metric="f1_spam", value=round(test[k]["f1_spam"], 6))
+            )
     manual, averaged = ROOT / "runs/road", ROOT / "runs/road_averaged"
     done = [f for f in FOLDS if load(averaged, f, "real")]
     if done:
@@ -82,17 +91,28 @@ def main():
         b = [load(averaged, f, "real")["clean"]["map50_95"] for f in done]
         summary["road"]["real"] = dict(folds=done, manual=a, averaged=b, averaged_vs_manual=paired(a, b))
         for f, x, y in zip(done, a, b):
-            rows += [dict(task="road", mode="real", labels="manual", split=f, metric="map50_95", value=round(x, 6)),
-                     dict(task="road", mode="real", labels="averaged", split=f, metric="map50_95", value=round(y, 6))]
+            rows += [
+                dict(task="road", mode="real", labels="manual", split=f, metric="map50_95", value=round(x, 6)),
+                dict(task="road", mode="real", labels="averaged", split=f, metric="map50_95", value=round(y, 6)),
+            ]
         final = load(averaged, "final", "real")
         if final:
             reference = load(manual, "final", "real")
             summary["road"]["real"]["test"] = {
                 k: {c: m[c]["map50_95"] for c in ("clean", "brightness_0.75", "brightness_0.50", "blur_sigma1", "blur_sigma2")}
-                for k, m in (("manual", reference), ("averaged", final))}
+                for k, m in (("manual", reference), ("averaged", final))
+            }
             for k, m in (("manual", reference), ("averaged", final)):
-                rows.append(dict(task="road", mode="real", labels=k, split="final", metric="map50_95",
-                                 value=round(m["clean"]["map50_95"], 6)))
+                rows.append(
+                    dict(
+                        task="road",
+                        mode="real",
+                        labels=k,
+                        split="final",
+                        metric="map50_95",
+                        value=round(m["clean"]["map50_95"], 6),
+                    )
+                )
     save_csv(RESULTS / "label_averaging_runs.csv", rows)
     save_json(RESULTS / "label_averaging_summary.json", summary)
     print(json.dumps(summary, indent=1, ensure_ascii=False))

@@ -1,9 +1,10 @@
-"""After build_sms_synthetic.py: record LLM generation cost and draw 50 pairs for manual review.
+"""После build_sms_synthetic.py: запись стоимости генерации LLM и 50 пар для ручной проверки.
 
-* results/sms_llm_timing.json — per-request model time from the cache and wall-clock throughput from the log.
-* results/sms_synthetic_review.csv — 25 spam + 25 ham synthetic messages of the final split with their parents;
-  columns `verdict` and `comment` are filled by the reviewer (keep / reject and why).
+* results/sms_llm_timing.json — время модели на запрос из кеша и пропускная способность по логу.
+* results/sms_synthetic_review.csv — 25 spam и 25 ham синтетических сообщений финального разбиения с родителями;
+  столбцы `verdict` и `comment` заполняет проверяющий (keep / reject и причина).
 """
+
 import random
 import re
 import sqlite3
@@ -17,14 +18,22 @@ def timing():
     log = (ROOT / "runs/sms_llm_generation.log").read_text()
     m = re.search(r"(\d+) cached, (\d+) to generate", log)
     rates = re.findall(r"(\d+)/(\d+) ([\d.]+) msg/s", log)
-    out = dict(parents=n, model="qwen3:8b", request_seconds_total=total, seconds_per_parent=total / n,
-               completion_tokens_total=tokens,
-               note="request_seconds are per-request latencies with 4 concurrent requests to one Ollama server, "
-                    "so their sum exceeds wall-clock time; wall-clock throughput is from the resumed session log")
+    out = dict(
+        parents=n,
+        model="qwen3:8b",
+        request_seconds_total=total,
+        seconds_per_parent=total / n,
+        completion_tokens_total=tokens,
+        note="request_seconds are per-request latencies with 4 concurrent requests to one Ollama server, "
+        "so their sum exceeds wall-clock time; wall-clock throughput is from the resumed session log",
+    )
     if rates:
         done, todo, rate = rates[-1]
-        out.update(resumed_session_parents=int(m.group(2)), resumed_session_rate_msg_per_s=float(rate),
-                   resumed_session_wall_seconds_estimate=int(m.group(2)) / float(rate))
+        out.update(
+            resumed_session_parents=int(m.group(2)),
+            resumed_session_rate_msg_per_s=float(rate),
+            resumed_session_wall_seconds_estimate=int(m.group(2)) / float(rate),
+        )
     save_json(RESULTS / "sms_llm_timing.json", out)
     print(out)
 
@@ -37,8 +46,17 @@ def review_sample():
     for label in ("spam", "ham"):
         pick = rng.sample([r for r in synth if r["label"] == label], 25)
         for r in pick:
-            rows.append(dict(id=r["id"], label=label, method=r["method"], parent=base[r["parent"]], synthetic=r["text"],
-                             verdict="", comment=""))
+            rows.append(
+                dict(
+                    id=r["id"],
+                    label=label,
+                    method=r["method"],
+                    parent=base[r["parent"]],
+                    synthetic=r["text"],
+                    verdict="",
+                    comment="",
+                )
+            )
     path = RESULTS / "sms_synthetic_review.csv"
     if path.exists():
         print("review file exists, not overwritten")
