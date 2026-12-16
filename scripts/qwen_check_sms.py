@@ -4,8 +4,10 @@
 предварительная метка ей недоступны. Время на сообщение записывается.
 """
 
+import argparse
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 import time
 
 from common import RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_json, save_csv, save_json
@@ -34,31 +36,33 @@ def parse_label(answer, pool_id):
     return found[0]
 
 
-def main():
+def check_one(task):
+    """Строка сравнения для одного задания: ручная метка, ответ Qwen и время ответа."""
+    start = time.perf_counter()
+    body = chat(
+        MODEL,
+        [dict(role="system", content=SYSTEM), dict(role="user", content=task["data"]["text"])],
+        format="json",
+        think=False,
+        options=dict(temperature=0, seed=42),
+    )
+    seconds = time.perf_counter() - start
+    label = parse_label(body["message"]["content"], task["data"]["pool_id"])
+    manual = task["annotations"][0]["result"][0]["value"]["choices"][0]
+    return dict(
+        id=task["data"]["pool_id"],
+        manual_label=manual,
+        qwen_label=label,
+        agree=int(manual == label),
+        qwen_seconds=round(seconds, 3),
+    )
+
+
+def main(workers=1):
+    """workers > 1 ускоряет проверку, но время ответа тогда измеряется под нагрузкой, а метки при батчинге могут чуть отличаться."""
     tasks = read_json(ROOT / "data/sms/annotation/manual_annotations.json")
-    rows = []
-    for task in tasks:
-        text = task["data"]["text"]
-        start = time.perf_counter()
-        body = chat(
-            MODEL,
-            [dict(role="system", content=SYSTEM), dict(role="user", content=text)],
-            format="json",
-            think=False,
-            options=dict(temperature=0, seed=42),
-        )
-        seconds = time.perf_counter() - start
-        label = parse_label(body["message"]["content"], task["data"]["pool_id"])
-        manual = task["annotations"][0]["result"][0]["value"]["choices"][0]
-        rows.append(
-            dict(
-                id=task["data"]["pool_id"],
-                manual_label=manual,
-                qwen_label=label,
-                agree=int(manual == label),
-                qwen_seconds=round(seconds, 3),
-            )
-        )
+    with ThreadPoolExecutor(workers) as pool:
+        rows = list(pool.map(check_one, tasks))
     save_csv(RESULTS / "sms_qwen_annotation.csv", rows)
     a1 = [r["manual_label"] for r in rows]
     a2 = [r["qwen_label"] for r in rows]
@@ -82,4 +86,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workers", type=int, default=1, help="параллельных запросов к Ollama")
+    main(parser.parse_args().workers)

@@ -18,10 +18,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from scripts.common import CLASSES, MANIFESTS, MODES, read_csv
+from scripts.modes import LABEL
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from common import CLASSES, MANIFESTS, MODES, read_csv  # noqa: E402
-from modes import LABEL  # noqa: E402
 
 R = ROOT / "results"
 SRC = ROOT / "delivery/report.md"

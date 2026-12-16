@@ -19,9 +19,9 @@ import sys
 import time
 from pathlib import Path
 
+from scripts.common import MODES, SPLITS
+
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "scripts"))
-from common import MODES, SPLITS  # noqa: E402
 
 # Интерпретатор для шага Codex: нужен пакет openai-codex (отдельное окружение, см. README)
 CODEX_PYTHON = os.environ.get("CODEX_PYTHON", str(ROOT / ".cache/coursework/codex-venv/bin/python"))
@@ -91,7 +91,7 @@ STAGES = {
         ],
     ),
     # --- 5. отчёт и сдача ---
-    "report": ("Сборка отчёта delivery/latex/main.pdf из delivery/report.md", [[sys.executable, "delivery/build_latex.py"]]),
+    "report": ("Сборка отчёта delivery/latex/main.pdf из delivery/report.md", [[sys.executable, "-m", "delivery.build_latex"]]),
     "package": (
         "Архивы данных sms.zip и road.zip, чистый репозиторий сдачи",
         [script("build_delivery"), script("make_submission_repo")],

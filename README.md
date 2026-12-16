@@ -87,6 +87,7 @@ uvx ruff format scripts run.py delivery/build_latex.py    # единый сти�
 .venv/bin/python run.py train-sms                   # только SMS
 PYTHONPATH=scripts:sms_collector/src .venv/bin/python scripts/train_road.py --split fold1 --mode synthetic
 .venv/bin/python run.py report                      # пересобрать отчёт
+.venv/bin/python scripts/qwen_check_sms.py --workers 4   # проверка Qwen с параллельными запросами (при OLLAMA_NUM_PARALLEL=4)
 ```
 
 ## Побочный эксперимент с Codex

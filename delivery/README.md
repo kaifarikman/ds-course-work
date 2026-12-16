@@ -10,7 +10,7 @@
 | `ai-protocol.md` | протокол использования ИИ (приложение Д) |
 | `sms.zip`, `road.zip`, `SHA256SUMS` | архивы датасетов; `python run.py package` |
 
-Сборка из корня проекта: `.venv/bin/python run.py summarize report` (или `.venv/bin/python delivery/build_latex.py`, если результаты уже пересчитаны).
+Сборка из корня проекта: `.venv/bin/python run.py summarize report` (или `.venv/bin/python -m delivery.build_latex`, если результаты уже пересчитаны).
 
 ## Журнал работ
 

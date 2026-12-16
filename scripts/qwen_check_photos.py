@@ -7,11 +7,13 @@ qwen2.5vl:7b видит только изображение и правила к
 «на кадре есть класс» (кадры × 4 класса).
 """
 
+import argparse
 import base64
 import io
 import json
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from common import CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_csv, save_csv, save_json
@@ -70,7 +72,7 @@ def iou(a, b):
     return xyxy_iou(a[1:], b[1:])
 
 
-def annotate(path):
+def annotate(path, workers=1):
     """One request per class: a single request for all classes returned only a few objects per frame."""
     with Image.open(path) as im:
         image = im.convert("RGB")
@@ -81,8 +83,9 @@ def annotate(path):
     sx, sy = image.size[0] / sent.size[0], image.size[1] / sent.size[1]
     boxes, truncated = [], 0
     start = time.perf_counter()
-    for k, name in enumerate(CLASSES):
-        items, cut = ask(class_prompt(name), img)
+    with ThreadPoolExecutor(workers) as pool:  # порядок ответов сохраняется: от него зависит отсев дубликатов
+        answers = list(pool.map(lambda name: ask(class_prompt(name), img), CLASSES))
+    for k, (items, cut) in enumerate(answers):
         truncated += cut
         for it in items:
             box = it.get("bbox_2d")
@@ -115,12 +118,12 @@ def match(a, b):
     return ious
 
 
-def main():
+def main(workers=1):
     frames = read_csv(MANIFESTS / "road/real.csv")
     rows, presence_1, presence_2 = [], [], []
     totals = {k: dict(a1=0, a2=0, matched=0, ious=[]) for k in CLASSES}
     for r in frames:
-        boxes2, size, seconds, truncated = annotate(ROOT / r["image"])
+        boxes2, size, seconds, truncated = annotate(ROOT / r["image"], workers)
         boxes1 = manual_boxes(r["label"], size)
         matched = match(boxes1, boxes2)
         for k, name in enumerate(CLASSES):
@@ -179,4 +182,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workers", type=int, default=1, help="параллельных запросов к Ollama (по классам)")
+    main(parser.parse_args().workers)
