@@ -9,8 +9,8 @@ from collections import Counter
 import imagehash
 from PIL import Image, ImageOps
 
-from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, read_csv, read_json, save_csv, save_json, sha256
-from prepare_photos import write_yolo
+from common import (CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, read_csv, read_json, save_csv,
+                    save_json, sha256, write_yolo)
 
 OI = CACHE / "openimages"
 DATA = ROOT / "data/photos/openimages"

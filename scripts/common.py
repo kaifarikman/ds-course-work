@@ -79,6 +79,22 @@ def save_csv(path, rows, fields=None):
     atomic_write(path, write)
 
 
+def write_yolo(path, boxes):
+    """Пишет YOLO-метки: boxes — (класс, x_центра, y_центра, ширина, высота) в долях кадра."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [" ".join([str(k), *(f"{v:.8f}" for v in rect)]) for k, *rect in boxes]
+    path.write_text("\n".join(lines) + ("\n" if lines else ""))
+
+
+def read_yolo(path):
+    """Читает YOLO-метки: список (класс, x_центра, y_центра, ширина, высота)."""
+    boxes = []
+    for line in path.read_text().splitlines():
+        k, *rect = line.split()
+        boxes.append((int(k), *map(float, rect)))
+    return boxes
+
+
 def iou(a, b):
     """IoU двух рамок (x1, y1, x2, y2); 0, если объединение пусто."""
     inter = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
