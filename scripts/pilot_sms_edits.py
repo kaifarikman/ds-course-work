@@ -7,7 +7,7 @@ from collections import Counter
 from rapidfuzz import fuzz, process
 
 from collector.normalize import dedup_key
-from common import MANIFESTS, RESULTS, read_csv, save_csv
+from common import MANIFESTS, read_csv, save_csv
 
 # These forms have the same meaning in an SMS. Only one span is edited per example.
 # No standalone numbers, contact markers, capitalised command strings or quoted codes are edited.

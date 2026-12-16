@@ -1,9 +1,9 @@
-"""Train and evaluate YOLO11n for one split and mode of the road series.
+"""Обучение и оценка YOLO11n для одного разбиения и варианта детекции.
 
-Equal optimizer updates: every run of a partition iterates an epoch list of the same length
-(the size of the largest mode, base + real + synthetic). Smaller modes repeat their own frames in
-reproducible shuffled order to fill it. Online augmentation is disabled in every mode, so modes differ
-only in data. The last scheduled weights are evaluated; the final test is touched once per final model.
+Число обновлений одинаково у всех вариантов: «эпоха» разбиения — список длины самого большого варианта
+(база + ручное + синтетика). Малые варианты повторяют свои кадры в воспроизводимом перемешанном порядке.
+Встроенные аугментации выключены, поэтому варианты различаются только данными. Оцениваются последние
+веса по расписанию; финальный тест используется один раз на финальную модель.
 """
 import argparse
 import json
@@ -12,7 +12,6 @@ import os
 import random
 import resource
 import shutil
-import sys
 import time
 
 os.environ.setdefault("YOLO_OFFLINE", "true")
@@ -24,16 +23,16 @@ import yaml
 from ultralytics import YOLO
 from ultralytics.models.yolo.detect import DetectionValidator
 
-from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_csv, save_json, sha256
+from common import (CACHE, CLASSES, MANIFESTS, MODES, PROTOCOL_PATH, ROOT, SPLITS, WITH_REAL, WITH_SMALL_SYNTHETIC,
+                    WITH_SYNTHETIC, protocol, read_csv, save_json, sha256)
 
-CONFIG = ROOT / "configs/protocol.yaml"
 WEIGHTS = CACHE / "weights/yolo11n.pt"
 ROBUST = ROOT / "data/derived/robust"
 CONDITIONS = ("clean", "brightness_0.75", "brightness_0.50", "blur_sigma1", "blur_sigma2")
 
 
 class StatsValidator(DetectionValidator):
-    """Keep per-image match statistics so the test metric can be bootstrapped by frame."""
+    """Сохраняет статистику совпадений по каждому кадру: по ней метрику на тесте бутстрапят по кадрам."""
 
     def update_metrics(self, preds, batch):
         before = len(self.metrics.stats.get("tp", []))
@@ -44,32 +43,35 @@ class StatsValidator(DetectionValidator):
         self.per_image = store
 
 
+def image_paths(manifest):
+    return [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / "road" / manifest)]
+
+
 def lists(split, mode, cfg):
-    partitions = {r["id"]: r["partition"] for r in read_csv(MANIFESTS / "road/splits.csv")}
+    """Возвращает список кадров «эпохи», кадры оценки и число уникальных обучающих кадров."""
     base = read_csv(MANIFESTS / "road/base.csv")
-    train = [str(ROOT / r["image"]) for r in base if partitions[r["id"]] not in ("test", split)]
-    evaluation = [str(ROOT / r["image"]) for r in base if partitions[r["id"]] == ("test" if split == "final" else split)]
-    real = [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / "road/real.csv")]
-    synthetic = [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / f"road/synthetic_{split}.csv")]
+    partition = {r["id"]: r["partition"] for r in read_csv(MANIFESTS / "road/splits.csv")}
+    held_out = "test" if split == "final" else split
+    train = [str(ROOT / r["image"]) for r in base if partition[r["id"]] not in ("test", split)]
+    evaluation = [str(ROOT / r["image"]) for r in base if partition[r["id"]] == held_out]
+    real = image_paths("real.csv")
+    synthetic = image_paths(f"synthetic_{split}.csv")
     if len(synthetic) != cfg["road"]["synthetic_minimum"]:
-        raise ValueError("Unexpected synthetic count")
+        raise ValueError(f"synthetic_{split}.csv: ожидалось {cfg['road']['synthetic_minimum']} кадров, получено {len(synthetic)}")
     epoch_length = len(train) + len(real) + len(synthetic)
     items = list(train)
-    if mode in ("real", "combined", "combined_small"):
+    if mode in WITH_REAL:
         items += real
-    if mode in ("synthetic", "combined"):
+    if mode in WITH_SYNTHETIC:
         items += synthetic
-    if mode in ("synthetic_small", "combined_small"):
-        # variant 3/4 of the assignment: generated frames in the volume of the real addition
-        small = [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / f"road/synthetic_small_{split}.csv")]
+    if mode in WITH_SMALL_SYNTHETIC:  # варианты 3 и 4: синтетика в объёме ручного дополнения
+        small = image_paths(f"synthetic_small_{split}.csv")
         if len(small) != len(real):
-            raise ValueError("Unexpected small synthetic count")
+            raise ValueError(f"synthetic_small_{split}.csv: ожидалось {len(real)} кадров, получено {len(small)}")
         items += small
-    if mode == "codex":
-        # side experiment: the synthetic set with some frames swapped for Codex-edited ones, same size and steps
-        partition_of_parent = {r["id"]: partitions[r["id"]] for r in base}
+    if mode == "codex":  # побочный эксперимент: часть синтетики заменена кадрами, переделанными Codex
         edited = [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / "road/codex.csv")
-                  if partition_of_parent[r["parent"]] not in ("test", split)]
+                  if partition[r["parent"]] not in ("test", split)]
         keep = random.Random(f"{cfg['seed']}|{split}|swap").sample(synthetic, len(synthetic) - len(edited))
         items += keep + edited
     rng = random.Random(f"{cfg['seed']}|{split}|{mode}")
@@ -87,25 +89,26 @@ def evaluate(weights, val_list, directory, name, imgsz, device):
     data.write_text(yaml.safe_dump({"path": str(directory), "train": f"eval-{name}.txt",
                                     "val": f"eval-{name}.txt", "names": list(CLASSES)}))
     model = YOLO(str(weights))
-    validator_holder = {}
+    created = []
 
     class Capture(StatsValidator):
-        def __init__(self, *a, **k):
-            super().__init__(*a, **k)
-            validator_holder["v"] = self
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            created.append(self)
 
     start = time.perf_counter()
     metrics = model.val(data=str(data), imgsz=imgsz, batch=16, device=device, conf=0.001, iou=0.7,
                         plots=False, verbose=False, validator=Capture, project=str(directory), name=f"val-{name}",
                         exist_ok=True)
     seconds = time.perf_counter() - start
-    per_image = validator_holder["v"].per_image
+    validator = created[0]
+    per_image = validator.per_image
     np.savez_compressed(directory / f"stats-{name}.npz",
                         tp=np.array([s["tp"] for s in per_image], dtype=object),
                         conf=np.array([s["conf"] for s in per_image], dtype=object),
                         pred_cls=np.array([s["pred_cls"] for s in per_image], dtype=object),
                         target_cls=np.array([s["target_cls"] for s in per_image], dtype=object),
-                        files=np.array(validator_holder["v"].dataloader.dataset.im_files))
+                        files=np.array(validator.dataloader.dataset.im_files))
     box = metrics.box
     return dict(map50_95=float(box.map), map50=float(box.map50), precision=float(box.mp), recall=float(box.mr),
                 ap50_95_by_class={CLASSES[int(c)]: float(a) for c, a in zip(box.ap_class_index, box.maps[box.ap_class_index])},
@@ -113,9 +116,9 @@ def evaluate(weights, val_list, directory, name, imgsz, device):
 
 
 def run(split, mode, device, epochs=None, imgsz=None):
-    cfg = yaml.safe_load(CONFIG.read_text())
+    cfg = protocol()
     s = dict(cfg["road"]["series"])
-    extended = epochs is not None or imgsz is not None  # side experiment with a larger budget, own run folder
+    extended = epochs is not None or imgsz is not None  # побочный эксперимент с большим бюджетом: своя папка запусков
     s["epochs"] = epochs or s["epochs"]
     s["image_size"] = imgsz or s["image_size"]
     epoch, evaluation, unique = lists(split, mode, cfg)
@@ -128,13 +131,13 @@ def run(split, mode, device, epochs=None, imgsz=None):
         shutil.rmtree(directory)
     directory.mkdir(parents=True)
     (directory / "train.txt").write_text("\n".join(epoch) + "\n")
-    # Final models are monitored on a fixed development subset; the test is evaluated once after training.
+    # финальные модели мониторятся на фиксированной части разработки; тест оценивается один раз после обучения
     monitor = evaluation if split != "final" else epoch[:200]
     (directory / "val.txt").write_text("\n".join(monitor) + "\n")
     (directory / "dataset.yaml").write_text(yaml.safe_dump({"path": str(directory), "train": "train.txt",
                                                             "val": "val.txt", "names": list(CLASSES)}))
     if sha256(WEIGHTS) != cfg["road"]["initial_weights_sha256"]:
-        raise ValueError("Unexpected initial weights")
+        raise ValueError(f"{WEIGHTS}: контрольная сумма начальных весов не совпала с протоколом")
     memory = []
     model = YOLO(str(WEIGHTS))
 
@@ -160,7 +163,7 @@ def run(split, mode, device, epochs=None, imgsz=None):
                   epochs=s["epochs"], batch=s["batch"], optimizer_steps=steps, train_seconds=train_seconds,
                   peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                   peak_mps_driver_bytes_sampled_per_batch=max(memory, default=0),
-                  protocol_sha256=sha256(CONFIG), weights_sha256=sha256(weights))
+                  protocol_sha256=sha256(PROTOCOL_PATH), weights_sha256=sha256(weights))
     conditions = CONDITIONS if split == "final" else ("clean",)
     for condition in conditions:
         files = evaluation if condition == "clean" else [
@@ -173,8 +176,8 @@ def run(split, mode, device, epochs=None, imgsz=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=[f"fold{i}" for i in range(1, 6)] + ["final"], required=True)
-    parser.add_argument("--mode", choices=["base", "real", "synthetic_small", "combined_small", "synthetic", "combined", "codex"], required=True)
+    parser.add_argument("--split", choices=SPLITS, required=True)
+    parser.add_argument("--mode", choices=[*MODES, "codex"], required=True)
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--imgsz", type=int)
     parser.add_argument("--device", choices=["mps", "cpu"], default="mps")

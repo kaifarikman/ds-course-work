@@ -19,7 +19,7 @@ from scipy import linalg, stats
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.manifold import TSNE
 
-from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_csv, save_json
+from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_json
 
 FIG = RESULTS / "figures"
 COLORS = {"base": "#4C72B0", "real": "#DD8452", "synthetic": "#55A868"}

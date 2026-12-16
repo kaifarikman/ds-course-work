@@ -18,7 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from modes import LABEL, MODES  # noqa: E402
+from common import MODES  # noqa: E402
+from modes import LABEL  # noqa: E402
 
 R = ROOT / "results"
 SRC = ROOT / "delivery/report.md"

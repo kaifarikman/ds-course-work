@@ -2,7 +2,6 @@
 import csv
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 import random
 import requests
 from PIL import Image,ImageDraw

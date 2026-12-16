@@ -6,9 +6,8 @@ addition: 167 SMS (class shares as in the full generated set of the split) and 7
 """
 import random
 
-from common import MANIFESTS, read_csv, save_csv
+from common import MANIFESTS, SPLITS, read_csv, save_csv
 
-SPLITS = [f"fold{i}" for i in range(1, 6)] + ["final"]
 SEED = 42
 
 

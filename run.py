@@ -19,8 +19,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SPLITS = [f"fold{i}" for i in range(1, 6)] + ["final"]
-MODES = ["base", "real", "synthetic_small", "combined_small", "synthetic", "combined"]  # варианты 1–6 задания
+sys.path.insert(0, str(ROOT / "scripts"))
+from common import MODES, SPLITS  # noqa: E402
+
 # Интерпретатор для шага Codex: нужен пакет openai-codex (отдельное окружение, см. README)
 CODEX_PYTHON = os.environ.get("CODEX_PYTHON", str(ROOT / ".cache/coursework/codex-venv/bin/python"))
 
@@ -53,14 +54,14 @@ STAGES = {
                     [script("make_small_synthetic")]),
     # --- 3. разметка и качество ---
     "annotate": ("Сравнение ручной разметки двух участников с ответами Qwen (нужен Ollama)",
-                 [script("qwen_check_sms"), script("qwen_check_photos")]),
+                 [script("qwen_check_sms"), script("qwen_check_photos"), script("review_examples")]),
     "quality": ("Качество синтетики: перплексия, FID, распределения, t-SNE",
                 [script("synthetic_quality", "sms"), script("synthetic_quality", "road")]),
     # --- 4. обучение ---
     "train-sms": ("Обучение SMS: 6 разбиений × 6 вариантов = 36 запусков, минуты", train("sms", "runs/sms")),
     "train-road": ("Обучение детектора: 6 разбиений × 6 вариантов = 36 запусков, около 4,5 часа", train("road", "runs/road")),
     "summarize": ("Сводные таблицы и рисунки из runs/ без переобучения",
-                  [script("summarize"), script("sms_diagnostics", "--plot-only"), script("report_figures"),
+                  [script("summarize"), script("sms_diagnostics", "--plot-only"), script("eda_figures"), script("report_figures"),
                    script("disagreements")]),
     "model-choice": ("Обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s",
                      [script("model_choice_sms"), script("model_choice_road")]),

@@ -17,11 +17,10 @@ import yaml
 from rapidfuzz import fuzz, process
 
 from collector.normalize import dedup_key
-from common import CACHE, MANIFESTS, RESULTS, ROOT, read_csv, save_csv, save_json
+from common import CACHE, MANIFESTS, RESULTS, ROOT, SPLITS, read_csv, save_csv, save_json
 from generate_sms_llm import MODEL, PROMPT_VERSION
 from pilot_sms_edits import candidates as edit_candidates
 
-SPLITS = [f"fold{i}" for i in range(1, 6)] + ["final"]
 PLACEHOLDER = re.compile(r"<[^>]+>")
 DIGITS = re.compile(r"\d+")
 # SMS speak writes "2"/"4" for "to"/"for": a standalone 2 or 4 between words is a word, not a number to protect

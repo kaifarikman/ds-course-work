@@ -13,13 +13,12 @@ from collections import Counter
 import numpy as np
 from PIL import Image, ImageEnhance
 
-from common import MANIFESTS, RESULTS, ROOT, read_csv, save_csv, save_json
+from common import MANIFESTS, RESULTS, ROOT, SPLITS, read_csv, save_csv, save_json
 
 OUT = ROOT / "data/derived/road_synth"
 PER_PARENT = 2
 QUOTA = 3500
 RECIPE = "flip-scale-shift-brightness-contrast-v1"
-SPLITS = [f"fold{i}" for i in range(1, 6)] + ["final"]
 
 
 def read_boxes(path):
@@ -80,7 +79,7 @@ def derive(row):
     for k in range(PER_PARENT):
         seed = int(hashlib.sha256(f"{row['id']}|{RECIPE}|{k}".encode()).hexdigest()[:8], 16)
         rng = random.Random(seed)
-        for attempt in range(10):
+        for attempt in range(10):  # до 10 попыток подобрать преобразование, при котором рамки остаются в кадре
             p = draw(rng)
             moved = move(boxes, p, w, h)
             if moved is not None:

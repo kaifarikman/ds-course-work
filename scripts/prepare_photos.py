@@ -1,6 +1,5 @@
 """Verify all source images, convert Label Studio geometry and draw converted boxes."""
-from collections import Counter, defaultdict
-from pathlib import Path
+from collections import Counter
 from PIL import Image, ImageDraw, ImageOps
 import imagehash
 

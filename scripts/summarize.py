@@ -3,9 +3,6 @@
 Outputs: results/metrics.csv, results/cv_summary.csv, results/final_test.csv, results/robustness.csv,
 results/costs.csv, results/run_index.csv and figures in results/figures/.
 """
-import json
-import random
-from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -16,9 +13,8 @@ from scipy import stats
 from sklearn.metrics import f1_score
 from ultralytics.utils.metrics import ap_per_class
 
-from common import RESULTS, ROOT, read_json, save_csv, sha256
-from modes import COLOR, LABEL, MARKER, MODES, SHORT
-FOLDS = [f"fold{i}" for i in range(1, 6)]
+from common import FOLDS, MODES, RESULTS, ROOT, read_json, save_csv
+from modes import COLOR, LABEL, MARKER, SHORT
 PRIMARY = {"sms": "f1_spam", "road": "map50_95"}
 FIG = RESULTS / "figures"
 TITLE = {"sms": "Классификация SMS, F1 класса spam", "road": "Детекция, mAP50–95"}

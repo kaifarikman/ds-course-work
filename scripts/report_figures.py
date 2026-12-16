@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from common import MANIFESTS, RESULTS, ROOT, read_csv, save_csv
 from modes import COLOR, LABEL, MARKER

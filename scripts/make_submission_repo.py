@@ -14,7 +14,10 @@ TARGET = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "ds-course-wo
 FILES = {
     "README.md": "README.md",
     "run.py": "run.py",
-    "delivery/report.pdf": "report.pdf",
+    "delivery/latex/main.pdf": "report.pdf",
+    "delivery/report.md": "delivery/report.md",
+    "delivery/build_latex.py": "delivery/build_latex.py",
+    "delivery/latex/template.tex": "delivery/latex/template.tex",
     "delivery/SHA256SUMS": "data/SHA256SUMS",
     "requirements.lock": "requirements.lock",
     "LICENSE": "LICENSE",
@@ -24,11 +27,9 @@ FILES = {
     "docs/annotation-summary.md": "docs/annotation-summary.md",
     "docs/prompts/annotation-agent-prompt.md": "docs/prompts/annotation-agent-prompt.md",
     "docs/prompts/coursework-planning-prompt.md": "docs/prompts/coursework-planning-prompt.md",
-    "delivery/build_report.py": "delivery/build_report.py",
     "delivery/ai-protocol.md": "delivery/ai-protocol.md",
-    "delivery/reference.docx": "delivery/reference.docx",
 }
-TREES = {"scripts": "*.py", "delivery/report": "*.md", "delivery/report/text": "*.md", "results/figures": "*.png"}
+TREES = {"scripts": "*.py", "delivery/report/screenshots": "*.png", "results/figures": "*.png"}
 RESULT_FILES = ["*.csv", "*.json"]
 COLLECTOR = ["pyproject.toml", "README.md", "sources.yaml", "src", "tests"]
 GITIGNORE = "__pycache__/\n.venv/\n.cache/\ndata/\n!data/SHA256SUMS\nruns/\nmanifests/\n.DS_Store\n"

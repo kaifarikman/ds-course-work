@@ -1,22 +1,37 @@
-"""Shared paths and reproducible file IO for the coursework."""
+"""Общие пути, константы протокола и чтение/запись файлов для всех этапов."""
 import csv
 import hashlib
 import json
 import os
 import tempfile
+from functools import cache
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/coursework"
 MANIFESTS = ROOT / "manifests"
 RESULTS = ROOT / "results"
+PROTOCOL_PATH = ROOT / "configs/protocol.yaml"
 CLASSES = ("car", "person", "traffic light", "traffic sign")
+FOLDS = tuple(f"fold{i}" for i in range(1, 6))
+SPLITS = (*FOLDS, "final")  # пять фолдов кросс-валидации и финальное обучение на всей разработке
+# шесть вариантов обучающей выборки из задания: 1 base, 2 real, 3 synthetic_small, 4 combined_small, 5 synthetic, 6 combined
+MODES = ("base", "real", "synthetic_small", "combined_small", "synthetic", "combined")
+WITH_REAL = ("real", "combined", "combined_small")
+WITH_SYNTHETIC = ("synthetic", "combined")
+WITH_SMALL_SYNTHETIC = ("synthetic_small", "combined_small")
+
+
+@cache
+def protocol():
+    return yaml.safe_load(PROTOCOL_PATH.read_text(encoding="utf-8"))
 
 
 def annotation_protocol():
-    """Manual annotators, the independent model check and synthetic data review."""
-    import yaml
-    return yaml.safe_load((ROOT / "configs/protocol.yaml").read_text(encoding="utf-8"))["annotation"]
+    """Ручные разметчики, независимая проверка моделью и проверка синтетики."""
+    return protocol()["annotation"]
 
 
 def sha256(path):

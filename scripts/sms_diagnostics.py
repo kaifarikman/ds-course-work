@@ -11,8 +11,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
-from common import RESULTS, ROOT, save_csv
-from modes import COLOR, LABEL, MARKER, MODES, SHORT
+from common import MODES, RESULTS, ROOT, save_csv
+from modes import COLOR, LABEL, SHORT
 
 ZOOM = 60          # steps shown on the learning curves
 SETTLED = 50       # batch-loss spread is measured after this step

@@ -1,6 +1,4 @@
-"""Six training variants of the assignment: names, report labels, colours and markers shared by figures and tables."""
-
-MODES = ["base", "real", "synthetic_small", "combined_small", "synthetic", "combined"]
+"""Подписи, цвета и маркеры шести вариантов обучения для рисунков и таблиц."""
 
 # variant number in the assignment template (delivery/latex/template.tex)
 NUMBER = {"base": 1, "real": 2, "synthetic_small": 3, "combined_small": 4, "synthetic": 5, "combined": 6}

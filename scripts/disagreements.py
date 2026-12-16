@@ -46,7 +46,7 @@ def kind(box, others, own_side):
 
 def frames():
     real = {r["id"]: r for r in read_csv(MANIFESTS / "road/real.csv")}
-    rows, boxes = [], []
+    boxes = []
     for r in read_csv(RESULTS / "photo_qwen_annotation.csv"):
         meta = real[r["id"]]
         with Image.open(ROOT / meta["image"]) as im:

@@ -8,7 +8,6 @@ import hashlib
 import io
 import json
 import zipfile
-from pathlib import Path
 
 from common import CACHE, ROOT
 
