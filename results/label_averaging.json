@@ -1,0 +1,76 @@
+{
+  "rule": [
+    "SMS: итоговая метка — среднее двух меток. Где разметчики согласны, это 0 или 1. Спорное сообщение\nполучает 0,5: оно входит в обучение дважды, как spam и как ham, каждое с весом 0,5 (столбец weight).",
+    "Кадры: рамки одного класса сопоставляются жадно по убыванию IoU (порог 0,5, как при расчёте согласия).\nКоординаты сопоставленной пары усредняются. Рамка, которую поставили только участники, остаётся: Qwen\nпропускает мелкие объекты, и 13 его ответов обрезаны по длине. Рамка, которую поставил только Qwen,\nотбрасывается: без подтверждения вторым разметчиком она не проходит большинство голосов."
+  ],
+  "sms": {
+    "messages": 167,
+    "rows": 170,
+    "disputed": [
+      {
+        "id": "m0073",
+        "manual": "ham",
+        "qwen": "spam"
+      },
+      {
+        "id": "m0077",
+        "manual": "ham",
+        "qwen": "spam"
+      },
+      {
+        "id": "m0100",
+        "manual": "ham",
+        "qwen": "spam"
+      }
+    ]
+  },
+  "road": {
+    "frames": 79,
+    "per_class": {
+      "car": {
+        "manual": 449,
+        "qwen": 383,
+        "averaged": 259,
+        "manual_only": 190,
+        "qwen_only_dropped": 124,
+        "mean_iou_averaged": 0.8200319313400103,
+        "mean_coordinate_shift_px": 1.5641178574710428
+      },
+      "person": {
+        "manual": 231,
+        "qwen": 139,
+        "averaged": 120,
+        "manual_only": 111,
+        "qwen_only_dropped": 19,
+        "mean_iou_averaged": 0.8357644766463039,
+        "mean_coordinate_shift_px": 1.1274649806874961
+      },
+      "traffic light": {
+        "manual": 200,
+        "qwen": 196,
+        "averaged": 128,
+        "manual_only": 72,
+        "qwen_only_dropped": 68,
+        "mean_iou_averaged": 0.79622744364676,
+        "mean_coordinate_shift_px": 1.3495441899121086
+      },
+      "traffic sign": {
+        "manual": 344,
+        "qwen": 457,
+        "averaged": 165,
+        "manual_only": 179,
+        "qwen_only_dropped": 292,
+        "mean_iou_averaged": 0.8142802186310123,
+        "mean_coordinate_shift_px": 1.2493520788712138
+      }
+    },
+    "total": {
+      "manual": 1224,
+      "qwen": 1175,
+      "averaged": 672,
+      "manual_only": 552,
+      "qwen_only_dropped": 503,
+      "mean_coordinate_shift_px": 1.3679867144196425
+    }
+  }
+}
