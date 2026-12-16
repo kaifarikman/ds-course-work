@@ -1,6 +1,6 @@
-"""Second, independent AI annotator for the accepted real frames (own + Open Images), and agreement.
+"""Independent Qwen check of the manual labels for the accepted real frames (own + Open Images), and agreement.
 
-qwen2.5vl:7b sees only the image and the class rules; never annotator 1's boxes. The image is resized
+qwen2.5vl:7b sees only the image and the class rules; never the participants' boxes. The image is resized
 to sides that are multiples of 28 (Qwen2.5-VL patch grid) so the returned pixel coordinates refer to
 the image actually sent; they are scaled back to the original frame.
 Agreement: boxes matched per class at IoU >= 0.5 (greedy by IoU), and Cohen's kappa on
@@ -17,10 +17,10 @@ import requests
 from PIL import Image
 from sklearn.metrics import cohen_kappa_score
 
-from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_csv, save_json
-from second_annotator_sms import krippendorff_nominal
+from common import CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, read_csv, save_csv, save_json
+from qwen_check_sms import krippendorff_nominal
 
-MODEL = "qwen2.5vl:7b"
+MODEL = annotation_protocol()["independent_check"]["photos"]
 RULES = {
     "car": "passenger cars, SUVs, minivans (parked too). Not buses, trucks, vans for cargo, motorcycles, bicycles.",
     "person": "a pedestrian on foot. Not drivers, not cyclists or motorcyclists riding, not people inside vehicles, "
@@ -92,7 +92,7 @@ def annotate(path):
     return boxes, image.size, time.perf_counter() - start, truncated
 
 
-def first_annotator(label_path, size):
+def manual_boxes(label_path, size):
     w, h = size
     out = []
     for line in (ROOT / label_path).read_text().splitlines():
@@ -117,7 +117,7 @@ def main():
     totals = {k: dict(a1=0, a2=0, matched=0, ious=[]) for k in CLASSES}
     for r in frames:
         boxes2, size, seconds, truncated = annotate(ROOT / r["image"])
-        boxes1 = first_annotator(r["label"], size)
+        boxes1 = manual_boxes(r["label"], size)
         matched = match(boxes1, boxes2)
         for k, name in enumerate(CLASSES):
             totals[name]["a1"] += sum(b[0] == k for b in boxes1)
@@ -126,30 +126,30 @@ def main():
             totals[name]["ious"] += [v for c, v in matched if c == k]
             presence_1.append(int(any(b[0] == k for b in boxes1)))
             presence_2.append(int(any(b[0] == k for b in boxes2)))
-        rows.append(dict(id=r["id"], source=r["source"], boxes_annotator_1=len(boxes1), boxes_annotator_2=len(boxes2),
-                         matched_iou50=len(matched), seconds_annotator_2=round(seconds, 2), truncated_answers=truncated,
-                         boxes_2=json.dumps([[CLASSES[b[0]], *map(lambda v: round(v, 1), b[1:])] for b in boxes2])))
+        rows.append(dict(id=r["id"], source=r["source"], manual_box_count=len(boxes1), qwen_box_count=len(boxes2),
+                         matched_iou50=len(matched), qwen_seconds=round(seconds, 2), truncated_answers=truncated,
+                         qwen_boxes=json.dumps([[CLASSES[b[0]], *map(lambda v: round(v, 1), b[1:])] for b in boxes2])))
         print(r["file"], len(boxes1), len(boxes2), len(matched), round(seconds, 1), flush=True)
-    save_csv(RESULTS / "photo_second_annotation.csv", rows)
+    save_csv(RESULTS / "photo_qwen_annotation.csv", rows)
     per_class = {}
     for name, t in totals.items():
         p = t["matched"] / t["a2"] if t["a2"] else 0.0
         rc = t["matched"] / t["a1"] if t["a1"] else 0.0
-        per_class[name] = dict(boxes_annotator_1=t["a1"], boxes_annotator_2=t["a2"], matched_iou50=t["matched"],
-                               share_of_a1_matched=rc, share_of_a2_matched=p,
+        per_class[name] = dict(manual_box_count=t["a1"], qwen_box_count=t["a2"], matched_iou50=t["matched"],
+                               share_of_manual_matched=rc, share_of_qwen_matched=p,
                                f1_agreement=2 * p * rc / (p + rc) if p + rc else 0.0,
                                mean_iou_matched=float(np.mean(t["ious"])) if t["ious"] else None)
     a1 = sum(t["a1"] for t in totals.values()); a2 = sum(t["a2"] for t in totals.values())
     m = sum(t["matched"] for t in totals.values())
-    summary = dict(frames=len(frames), annotator_1="Claude (YOLO11x/Open Images draft + review by codebook)",
-                   annotator_2=f"{MODEL} via Ollama, temperature 0, blind, one request per class",
+    summary = dict(frames=len(frames), manual_annotators=annotation_protocol()["manual"], comparison="manual vs Qwen",
+                   qwen=f"{MODEL} via Ollama, temperature 0, blind, one request per class",
                    truncated_answers=sum(r["truncated_answers"] for r in rows),
                    box_f1_agreement_iou50=2 * m / (a1 + a2), per_class=per_class,
                    presence_items=len(presence_1),
                    presence_percent_agreement=float(np.mean(np.array(presence_1) == np.array(presence_2))),
                    presence_cohen_kappa=float(cohen_kappa_score(presence_1, presence_2)),
                    presence_krippendorff_alpha=float(krippendorff_nominal(zip(presence_1, presence_2))),
-                   mean_seconds_annotator_2=float(np.mean([r["seconds_annotator_2"] for r in rows])))
+                   mean_qwen_seconds=float(np.mean([r["qwen_seconds"] for r in rows])))
     save_json(RESULTS / "photo_agreement.json", summary)
     print(json.dumps(summary, indent=1))
 

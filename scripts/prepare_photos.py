@@ -32,7 +32,7 @@ def main():
     assert raw == {r["file_name"]:r["sha256"] for r in entries}
     for r in entries:
         assert raw[r["annotated_file_name"]] == r["sha256"]
-    exports = read_json(PHOTOS/"annotation/ai_annotations.json")
+    exports = read_json(PHOTOS/"annotation/manual_annotations.json")
     assert {r["data"]["sha256"] for r in exports} == set(raw.values())
     assert len(exports) == len(set(raw.values()))
     inventory, overlays = [], []

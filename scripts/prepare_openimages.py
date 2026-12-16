@@ -1,4 +1,4 @@
-"""Apply annotator-1 review to Open Images drafts, export labels and merge them into the real addition.
+"""Apply the participants’ manual review to Open Images drafts, export labels and merge them into the real addition.
 
 Run after prepare_photos.py: it appends the accepted Open Images frames to manifests/road/real.csv
 and recomputes results/road_coverage.csv over own + Open Images frames.
@@ -9,7 +9,7 @@ from collections import Counter
 import imagehash
 from PIL import Image, ImageOps
 
-from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, read_json, save_csv, save_json, sha256
+from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, read_csv, read_json, save_csv, save_json, sha256
 from prepare_photos import write_yolo
 
 OI = CACHE / "openimages"
@@ -19,7 +19,8 @@ MIN_SIDE = 8
 
 def main():
     drafts = read_json(CACHE / "openimages_drafts.json")
-    review = read_json(DATA / "review_annotator1.json")
+    review = read_json(DATA / "manual_review.json")
+    assert review["manual_annotators"] == annotation_protocol()["manual"]
     candidates = {r["id"]: r for r in read_csv(MANIFESTS / "road/openimages_candidates.csv")}
     own = read_csv(MANIFESTS / "road/own.csv")
     own_hashes = [imagehash.hex_to_hash(r["phash"]) for r in own]
@@ -72,7 +73,7 @@ def main():
                                               height=(y2 - y1) / h * 100, rotation=0,
                                               rectanglelabels=[CLASSES[k]]))
                               for k, x1, y1, x2, y2 in clean])]))
-    save_json(DATA / "ai_annotations.json", tasks)
+    save_json(DATA / "manual_annotations.json", tasks)
     save_csv(DATA / "attribution.csv", attribution)
     save_csv(MANIFESTS / "road/openimages.csv", rows)
     real = [r for r in own if r["accepted"] == "1"] + [r for r in rows if r["accepted"]]

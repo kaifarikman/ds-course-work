@@ -1,43 +1,47 @@
 {
   "frames": 79,
-  "annotator_1": "Claude (YOLO11x/Open Images draft + review by codebook)",
-  "annotator_2": "qwen2.5vl:7b via Ollama, temperature 0, blind, one request per class",
+  "manual_annotators": {
+    "annotator_1": "Амир Князев",
+    "annotator_2": "Егор Барышников"
+  },
+  "comparison": "manual vs Qwen",
+  "qwen": "qwen2.5vl:7b via Ollama, temperature 0, blind, one request per class",
   "truncated_answers": 13,
   "box_f1_agreement_iou50": 0.5602334305960817,
   "per_class": {
     "car": {
-      "boxes_annotator_1": 449,
-      "boxes_annotator_2": 383,
+      "manual_box_count": 449,
+      "qwen_box_count": 383,
       "matched_iou50": 259,
-      "share_of_a1_matched": 0.576837416481069,
-      "share_of_a2_matched": 0.6762402088772846,
+      "share_of_manual_matched": 0.576837416481069,
+      "share_of_qwen_matched": 0.6762402088772846,
       "f1_agreement": 0.6225961538461537,
       "mean_iou_matched": 0.8199882752499711
     },
     "person": {
-      "boxes_annotator_1": 231,
-      "boxes_annotator_2": 139,
+      "manual_box_count": 231,
+      "qwen_box_count": 139,
       "matched_iou50": 120,
-      "share_of_a1_matched": 0.5194805194805194,
-      "share_of_a2_matched": 0.8633093525179856,
+      "share_of_manual_matched": 0.5194805194805194,
+      "share_of_qwen_matched": 0.8633093525179856,
       "f1_agreement": 0.6486486486486486,
       "mean_iou_matched": 0.8356810461325409
     },
     "traffic light": {
-      "boxes_annotator_1": 200,
-      "boxes_annotator_2": 196,
+      "manual_box_count": 200,
+      "qwen_box_count": 196,
       "matched_iou50": 128,
-      "share_of_a1_matched": 0.64,
-      "share_of_a2_matched": 0.6530612244897959,
+      "share_of_manual_matched": 0.64,
+      "share_of_qwen_matched": 0.6530612244897959,
       "f1_agreement": 0.6464646464646464,
       "mean_iou_matched": 0.7962935131471488
     },
     "traffic sign": {
-      "boxes_annotator_1": 344,
-      "boxes_annotator_2": 457,
+      "manual_box_count": 344,
+      "qwen_box_count": 457,
       "matched_iou50": 165,
-      "share_of_a1_matched": 0.4796511627906977,
-      "share_of_a2_matched": 0.3610503282275711,
+      "share_of_manual_matched": 0.4796511627906977,
+      "share_of_qwen_matched": 0.3610503282275711,
       "f1_agreement": 0.4119850187265917,
       "mean_iou_matched": 0.8141747570377071
     }
@@ -46,5 +50,5 @@
   "presence_percent_agreement": 0.9272151898734177,
   "presence_cohen_kappa": 0.8083333333333333,
   "presence_krippendorff_alpha": 0.8086138914164391,
-  "mean_seconds_annotator_2": 27.586582278481014
+  "mean_qwen_seconds": 27.586582278481014
 }

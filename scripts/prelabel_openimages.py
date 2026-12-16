@@ -1,7 +1,7 @@
 """Draft boxes for Open Images candidates and pick frames that close the per-class frame quota.
 
 Draft = YOLO11x (COCO car, person, traffic light, stop sign) + the dataset's own human boxes for
-traffic and stop signs. Drafts are reviewed by annotator 1 (review_openimages.py) before use.
+traffic and stop signs. Both participants' edits are recorded in manual_review.json.
 Selection is greedy over drafts with a margin of 6 frames per class for rejections at review.
 """
 import csv

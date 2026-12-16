@@ -1,12 +1,12 @@
-"""Disagreements between the two annotators of the real additions, by type, with examples for the report.
+"""Disagreements between manual labels and the independent Qwen check, by type, with examples for the report.
 
 SMS: the six label conflicts (results/review/sms_conflicts.csv) with text from the blind pool; texts from SmishTank
 are not printed (redistribution terms unresolved), only their ids.
 Frames: every box without a partner at IoU >= 0.5 is assigned one type —
-  missed_small / missed_large: box of annotator 1 with no box of annotator 2 nearby (short side < 20 px = small);
+  missed_small / missed_large: manual box with no Qwen box nearby (short side < 20 px = small);
   boundary: a box of the same class overlaps with IoU 0.1–0.5 (both saw the object, borders differ);
   class: a box of another class overlaps with IoU >= 0.5 (same object, different class);
-  extra: box of annotator 2 with nothing of annotator 1 nearby.
+  extra: Qwen box with no manual box nearby.
 Outputs: results/review/photo_disagreements.csv (counts by class and type),
 results/review/photo_disagreement_boxes.csv (every unmatched box), results/review/crops/*.png (examples),
 results/review/sms_disagreements.csv.
@@ -17,7 +17,7 @@ import pandas as pd
 from PIL import Image, ImageDraw
 
 from common import CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, save_csv
-from second_annotator_photos import first_annotator, iou
+from qwen_check_photos import manual_boxes, iou
 
 OUT = RESULTS / "review"
 SMALL = 20
@@ -47,20 +47,20 @@ def kind(box, others, own_side):
 def frames():
     real = {r["id"]: r for r in read_csv(MANIFESTS / "road/real.csv")}
     rows, boxes = [], []
-    for r in read_csv(RESULTS / "photo_second_annotation.csv"):
+    for r in read_csv(RESULTS / "photo_qwen_annotation.csv"):
         meta = real[r["id"]]
         with Image.open(ROOT / meta["image"]) as im:
             size = im.size
-        a = first_annotator(meta["label"], size)
-        b = [(CLASSES.index(c), x1, y1, x2, y2) for c, x1, y1, x2, y2 in json.loads(r["boxes_2"])]
+        a = manual_boxes(meta["label"], size)
+        b = [(CLASSES.index(c), x1, y1, x2, y2) for c, x1, y1, x2, y2 in json.loads(r["qwen_boxes"])]
         ia, ib = unmatched(a, b)
         for side, idx, own, other in ((1, ia, a, b), (2, ib, b, a)):
             for i in idx:
                 box = own[i]
                 k = kind(box, other, side)
                 if side == 2 and k == "boundary":
-                    continue  # counted once, from the side of annotator 1
-                boxes.append(dict(frame=r["id"], source=r["source"], annotator=side, cls=CLASSES[box[0]], type=k,
+                    continue  # counted once, from the manual side
+                boxes.append(dict(frame=r["id"], source=r["source"], annotation_source="manual" if side == 1 else "qwen", cls=CLASSES[box[0]], type=k,
                                   x1=round(box[1]), y1=round(box[2]), x2=round(box[3]), y2=round(box[4]),
                                   short_side=round(min(box[3] - box[1], box[4] - box[2])),
                                   truncated=int(r["truncated_answers"])))
@@ -70,19 +70,19 @@ def frames():
     table.loc["всего"] = table.sum()
     save_csv(OUT / "photo_disagreements.csv", table.reset_index().to_dict("records"))
     print(table.to_string())
-    print("frames with truncated answers:", (pd.DataFrame(read_csv(RESULTS / "photo_second_annotation.csv"))
+    print("frames with truncated answers:", (pd.DataFrame(read_csv(RESULTS / "photo_qwen_annotation.csv"))
                                               .truncated_answers.astype(int) > 0).sum())
     return df, real
 
 
 def crop(frame, real, cls, around, path, margin=90):
-    """Annotator 1 — green, annotator 2 — red dashed; only boxes of one class are drawn."""
+    """Manual boxes — green, Qwen — red dashed; only boxes of one class are drawn."""
     meta = real[frame]
     with Image.open(ROOT / meta["image"]) as im:
         image = im.convert("RGB")
-    a = first_annotator(meta["label"], image.size)
-    r = {x["id"]: x for x in read_csv(RESULTS / "photo_second_annotation.csv")}[frame]
-    b = [(CLASSES.index(c), x1, y1, x2, y2) for c, x1, y1, x2, y2 in json.loads(r["boxes_2"])]
+    a = manual_boxes(meta["label"], image.size)
+    r = {x["id"]: x for x in read_csv(RESULTS / "photo_qwen_annotation.csv")}[frame]
+    b = [(CLASSES.index(c), x1, y1, x2, y2) for c, x1, y1, x2, y2 in json.loads(r["qwen_boxes"])]
     k = CLASSES.index(cls)
     draw = ImageDraw.Draw(image)
     for box in a:
@@ -131,7 +131,7 @@ def sms():
     rows = []
     for r in read_csv(OUT / "sms_conflicts.csv"):
         source = prov[r["id"]]["source"]
-        rows.append(dict(id=r["id"], source=source, annotator_1=r["first"], annotator_2=r["second"],
+        rows.append(dict(id=r["id"], source=source, manual_label=r["manual_label"], qwen_label=r["qwen_label"],
                          training_label=r["training_label"] or "исключено",
                          text=pool[r["id"]] if source != "smishtank" else "(текст не воспроизводится: условия SmishTank)"))
     save_csv(OUT / "sms_disagreements.csv", rows)

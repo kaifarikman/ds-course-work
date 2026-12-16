@@ -1,5 +1,5 @@
 {
- "annotator": "Claude (annotator 1), draft = YOLO11x + Open Images human sign boxes, then review by codebook",
+ "manual_annotators": {"annotator_1": "Амир Князев", "annotator_2": "Егор Барышников"},
  "review_seconds_total": 195,
  "frames": {
   "e9a622da36f44229": {
