@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from common import MODES  # noqa: E402
+from common import CLASSES, MANIFESTS, MODES, read_csv  # noqa: E402
 from modes import LABEL  # noqa: E402
 
 R = ROOT / "results"
@@ -52,6 +52,31 @@ def pval(p):
 def rows(name):
     with (R / name).open() as fh:
         return list(csv.DictReader(fh))
+
+
+def eda(name):
+    """Строки таблицы results/eda/<name> без заголовка."""
+    with (R / "eda" / name).open(encoding="utf-8", newline="") as fh:
+        return list(csv.reader(fh))[1:]
+
+
+def count_rows(manifest):
+    return len(read_csv(MANIFESTS / manifest))
+
+
+def development_size(task):
+    """Число примеров разработки (всё, кроме отложенного теста) по манифесту разбиений."""
+    return sum(r["partition"] != "test" for r in read_csv(MANIFESTS / task / "splits.csv"))
+
+
+def real_boxes_per_class():
+    """Число рамок каждого класса на кадрах ручного дополнения по YOLO-меткам."""
+    counts = dict.fromkeys(CLASSES, 0)
+    for row in read_csv(MANIFESTS / "road/real.csv"):
+        for line in (ROOT / row["label"]).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                counts[CLASSES[int(line.split()[0])]] += 1
+    return counts
 
 
 def load(name):
@@ -122,10 +147,10 @@ def tokens():
                 V[f"{key}.changed.{c}"] = rob[task, "base", c]["changed"].replace("/", " из ")
 
     # composition of the six variants
-    size = {k: sum(1 for _ in open(ROOT / f"manifests/{k}", encoding="utf-8")) - 1 for k in
+    size = {k: count_rows(k) for k in
             ("sms/real.csv", "road/real.csv", "sms/synthetic_final.csv", "road/synthetic_final.csv",
              "sms/synthetic_small_final.csv", "road/synthetic_small_final.csv")}
-    dev = {"sms": 4125, "road": 3000}
+    dev = {task: development_size(task) for task in ("sms", "road")}
     add = {"base": (0, 0), "real": (1, 0), "synthetic_small": (0, "small"), "combined_small": (1, "small"),
            "synthetic": (0, "full"), "combined": (1, "full")}
     body = []
@@ -205,7 +230,7 @@ def tokens():
     V["agr.photo.alpha"], V["agr.photo.trunc"] = f(p["presence_krippendorff_alpha"], 3), str(p["truncated_answers"])
     body = [[k, v["manual_box_count"], v["qwen_box_count"], v["matched_iou50"], f(v["f1_agreement"], 3), f(v["mean_iou_matched"], 3)]
             for k, v in p["per_class"].items()]
-    T["photo_agreement"] = table("photo_agreement", "Согласие по рамкам на 79 кадрах (сопоставление при IoU ≥ 0,5)",
+    T["photo_agreement"] = table("photo_agreement", f"Согласие по рамкам на {p['frames']} кадрах (сопоставление при IoU ≥ 0,5)",
                                  ["Класс", "Рамок у участников", "Рамок у Qwen", "Совпало", "F1 согласия", "Средний IoU совпавших"], body)
     names = {"missed_small": "Пропуск мелкого объекта (короткая сторона < 20 px)", "missed_large": "Пропуск крупного объекта",
              "boundary": "Сдвиг границ (IoU 0,1–0,5)", "class": "Другой класс", "extra": "Лишняя рамка Qwen"}
@@ -272,25 +297,25 @@ def tokens():
     V["road.redraws"], V["road.dropped"], V["road.gen_s"] = n(rs["redraws"]), n(rs["dropped_boxes"]), f(rs["generation_wall_seconds"], 1)
 
     # EDA tables
-    audit = list(csv.reader(open(R / "eda/sms_audit.csv", encoding="utf-8")))
+    audit = eda("sms_audit.csv")
     T["sms_audit"] = table("sms_audit", "Очистка корпуса SMS Spam Collection", ["Этап", "Всего", "ham", "spam", "Доля spam"],
-                           [[r[0], n(r[1]), n(r[2]), n(r[3]), f(r[4], 2) + "\u00a0%"] for r in audit[1:]])
-    words = list(csv.reader(open(R / "eda/sms_words.csv", encoding="utf-8")))[1:9]
+                           [[r[0], n(r[1]), n(r[2]), n(r[3]), f(r[4], 2) + "\u00a0%"] for r in audit])
+    words = eda("sms_words.csv")[:8]
     T["sms_words"] = table("sms_words", "Слова с наибольшей разницей встречаемости в классах (доля сообщений, %)",
                            ["Слово", "ham", "spam"], [[f"`{w}`", f(a, 1), f(b, 1)] for w, a, b, _ in words])
-    sig = {r[0]: r[1:] for r in list(csv.reader(open(R / "eda/sms_signals.csv", encoding="utf-8")))[1:]}
+    sig = {r[0]: r[1:] for r in eda("sms_signals.csv")}
     for k, name in (("Цифры", "digits"), ("Восклицание", "excl"), ("Капс", "caps"), ("Вопрос", "q")):
         V[f"sig.{name}.ham"], V[f"sig.{name}.spam"] = f(sig[k][0], 1), f(sig[k][1], 1)
-    light = list(csv.reader(open(R / "eda/road_lighting.csv", encoding="utf-8")))[1:]
-    scene = list(csv.reader(open(R / "eda/road_scene.csv", encoding="utf-8")))[1:]
+    light = eda("road_lighting.csv")
+    scene = eda("road_scene.csv")
     T["road_conditions"] = table("road_conditions", "Условия съёмки в выборке BDD100K",
                                  ["Признак", "Значение", "Кадров", "Разработка, %", "Тест, %", "Медиана рамок"],
                                  [["время суток", r[0], n(r[1]), f(r[2], 1), f(r[3], 1), f(r[4], 0)] for r in light] +
                                  [["сцена", r[0], n(r[1]), f(r[2], 1), f(r[3], 1), f(r[4], 0)] for r in scene[:4]],
                                  ["---", "---", "---:", "---:", "---:", "---:"])
-    cov = list(csv.reader(open(R / "eda/road_coverage.csv", encoding="utf-8")))[1:]
-    real = {r[0]: r for r in list(csv.reader(open(R / "eda/road_real.csv", encoding="utf-8")))[1:]}
-    boxes = {"car": 449, "person": 231, "traffic light": 200, "traffic sign": 344}
+    cov = eda("road_coverage.csv")
+    real = {r[0]: r for r in eda("road_real.csv")}
+    boxes = real_boxes_per_class()
     T["road_classes"] = table("road_classes", "Кадры с объектами каждого класса: исходная выборка и ручное дополнение",
                               ["Класс", "Кадров BDD100K", "Доля, %", "Новых кадров", "Рамок на новых кадрах", "Доля после добавления, %"],
                               [[r[0], n(r[1]), f(r[2], 1), real[r[0]][1], boxes[r[0]], f(real[r[0]][4], 1)] for r in cov])

@@ -13,11 +13,12 @@ from collections import Counter
 import numpy as np
 from PIL import Image, ImageEnhance
 
-from common import MANIFESTS, RESULTS, ROOT, SPLITS, read_csv, save_csv, save_json
+from common import MANIFESTS, RESULTS, ROOT, SPLITS, protocol, read_csv, save_csv, save_json
 
 OUT = ROOT / "data/derived/road_synth"
 PER_PARENT = 2
-QUOTA = 3500
+QUOTA = protocol()["road"]["synthetic_minimum"]
+SEED = protocol()["seed"]
 RECIPE = "flip-scale-shift-brightness-contrast-v1"
 
 
@@ -117,7 +118,7 @@ def main():
     counts = {}
     for split in SPLITS:
         eligible = [v for v in unique if partitions[v["parent"]] not in ("test", split)]
-        random.Random(42).shuffle(eligible)
+        random.Random(SEED).shuffle(eligible)
         chosen = sorted(eligible[:QUOTA], key=lambda v: v["id"])
         if len(chosen) != QUOTA:
             raise ValueError(f"{split}: only {len(eligible)} eligible variants")

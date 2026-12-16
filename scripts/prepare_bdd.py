@@ -9,10 +9,11 @@ from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold
 
 from bdd_store import ImageStore, labels_archive
-from common import CLASSES, MANIFESTS, RESULTS, ROOT, save_csv, save_json, sha256
+from common import CLASSES, MANIFESTS, RESULTS, ROOT, protocol, save_csv, save_json, sha256
 from prepare_photos import write_yolo
 
 BDD = ROOT/"data/bdd"
+TEST_FRAMES, DEV_FRAMES = 500, 3000
 LEGACY_VAL = {"car":102506, "person":13262, "traffic light":26885, "traffic sign":34908}
 
 
@@ -62,9 +63,9 @@ def main():
             val_count.update(o["category"] for o in objects(json.loads(z.read(n))))
         assert len(val_files)==10000 and set(val_count)==set(CLASSES),val_count
         # Reserve test first; reject shared location prefixes and perceptual duplicates in train.
-        for split,target in (("val",500),("train",3000)):
+        for split,target in (("val", TEST_FRAMES), ("train", DEV_FRAMES)):
             names=sorted(n for n in z.namelist() if n.startswith(f"100k/{split}/") and n.endswith(".json"))
-            random.Random(42).shuffle(names)
+            random.Random(protocol()["seed"]).shuffle(names)
             kept=[]
             for pos in range(0,len(names),64):
                 batch=[]
@@ -104,7 +105,7 @@ def main():
         pilot.extend(dict(id=r["id"],group=r["group"],role=role,image=r["image"],label=r["label"]) for r in subset)
     save_csv(output/"pilot.csv",pilot)
     save_json(RESULTS/"bdd_audit.json",dict(source="Berkeley per-image 100k labels",
-              labels_sha256=sha256(archive),official_val_boxes=val_count,legacy_val_boxes=LEGACY_VAL,development=3000,test=500,
+              labels_sha256=sha256(archive),official_val_boxes=val_count,legacy_val_boxes=LEGACY_VAL,development=DEV_FRAMES,test=TEST_FRAMES,
               splits=Counter(assignments.values()),accepted_classes=Counter(k for r in collected for k in r["classes"].split("|") if k)))
     print("pilot and base ready",flush=True)
 

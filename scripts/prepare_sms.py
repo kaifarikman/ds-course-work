@@ -8,7 +8,7 @@ from collector.normalize import dedup_key, mask_pii
 from rapidfuzz import fuzz, process
 from sklearn.model_selection import StratifiedGroupKFold
 
-from common import MANIFESTS, RESULTS, ROOT, read_csv, read_json, save_csv, save_json, sha256
+from common import MANIFESTS, RESULTS, ROOT, protocol, read_csv, read_json, save_csv, save_json, sha256
 
 OUT = MANIFESTS / "sms"
 
@@ -56,6 +56,10 @@ def folds(rows):
     return assignments
 
 
+# размеры корпуса после аудита: строки, уникальные тексты, после маскирования ПД, дополнение, слепой пул
+EXPECTED_COUNTS = (5572, 5169, 5157, 200, 200)
+
+
 def main():
     directory = ROOT / "data/sms"
     raw, = directory.glob("raw/uci_codesignal/*/*.csv")
@@ -99,11 +103,13 @@ def main():
             audits.append(dict(id=pid, source=src["source"], prior=src["prior_label"],
                                final=label, note=notes.get(pid, "Расхождение с предварительной меткой источника.")))
     assert set(pool) == set(provenance) == {r["id"] for r in extras}
-    assert (len(rows), len(unique), len(masked), len(extras), len(pool)) == (5572,5169,5157,200,200)
+    counts = (len(rows), len(unique), len(masked), len(extras), len(pool))
+    if counts != EXPECTED_COUNTS:
+        raise ValueError(f"размеры корпуса {counts} не совпали с ожидаемыми {EXPECTED_COUNTS}")
     group_templates(base + extras)
     occupied = {r["group"] for r in base}
     excluded, real = [], []
-    rng = random.Random(42)
+    rng = random.Random(protocol()["seed"])
     candidates = sorted(extras, key=lambda r:r["id"])
     rng.shuffle(candidates)
     counts = Counter()

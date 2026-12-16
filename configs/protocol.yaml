@@ -1,17 +1,4 @@
 seed: 42
-partitions:
-- fold1
-- fold2
-- fold3
-- fold4
-- fold5
-- final
-modes:
-- base
-- real
-- synthetic
-- combined
-model_status: proposed_by_pair_used_without_instructor_confirmation
 annotation:
   manual:
     annotator_1: Амир Князев

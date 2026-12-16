@@ -11,11 +11,12 @@ import ctranslate2
 import sentencepiece as spm
 from rapidfuzz import fuzz, process
 from collector.normalize import dedup_key
-from common import CACHE, MANIFESTS, RESULTS, SPLITS, read_csv, save_csv
+from common import CACHE, MANIFESTS, RESULTS, SPLITS, protocol, read_csv, save_csv
 
 MODELS = CACHE / "translation"
 PROTECTED = re.compile(r"(<(?:PHONE|EMAIL|URL)>|\d+(?:[.,:/-]\d+)*)")
 NEG = re.compile(r"\b(?:no|never|not|cannot|without)\b|n't\b", re.I)
+PILOT_TARGET = 40  # сколько вариантов отбирать в технических пилотах
 RECIPE = "opus-en-de-en-7980339e-db24c5cd-beam6-v1"
 
 
@@ -74,9 +75,9 @@ def main(split, pilot):
     other = [r for r in base if partitions[r["id"]] in ("test", split)]
     forbidden = [dedup_key(r["text"]) for r in other]
     original = {dedup_key(r["text"]) for r in base + read_csv(folder / "real.csv")}
-    rng = random.Random(42)
+    rng = random.Random(protocol()["seed"])
     rng.shuffle(train)
-    target = 40 if pilot else 5572
+    target = PILOT_TARGET if pilot else protocol()["sms"]["synthetic_minimum"]
     prop = sum(r["label"] == "spam" for r in train) / len(train)
     quota = {"spam": round(target * prop), "ham": target - round(target * prop)}
     models = (Translator("en-de"), Translator("de-en"))
