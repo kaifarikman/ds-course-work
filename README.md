@@ -20,7 +20,7 @@ uv pip install --python .venv/bin/python -e sms_collector
 .venv/bin/python run.py train-sms summarize
 ```
 
-Всё запускается одним файлом `run.py`. Он сам выставляет пути и запускает нужные скрипты из `scripts/` по порядку. Если этап упал, исправьте причину и запустите его снова: уже готовые запуски обучения пропускаются.
+Всё запускается одним файлом `run.py`. Он запускает модули пакета `coursework` по порядку (`python -m coursework.<подпакет>.<модуль>`). Если этап упал, исправьте причину и запустите его снова: уже готовые запуски обучения пропускаются.
 
 ## Этапы `run.py`
 
@@ -52,17 +52,31 @@ uv pip install --python .venv/bin/python -e sms_collector
 ## Что где лежит
 
 ```
-run.py                единая точка входа
-configs/protocol.yaml параметры протокола: seed, эпохи, размеры, число кадров
-scripts/              код этапов; common.py — пути, константы протокола, чтение и запись файлов
-sms_collector/        сборщик SMS: нормализация, дедупликация, пакет с тестами
-data/sms/             исходные SMS и разметка (raw, annotation, collected)
-data/photos/          собственные фото и фото Open Images с разметкой
-manifests/            списки данных по режимам и фолдам (csv): что именно подаётся в каждый запуск
-results/              сводные таблицы, JSON, рисунки; из них собирается отчёт
-docs/                 правила разметки, описание датасетов, промпты агентам
-delivery/             report.md — текст отчёта, build_latex.py — сборка в PDF, протокол использования ИИ
+run.py                  единая точка входа: этапы по порядку, проверка входных файлов
+configs/protocol.yaml   параметры протокола: seed, эпохи, размеры, число кадров
+coursework/             код этапов (пакет Python)
+  common.py             пути, константы протокола, чтение и запись файлов, iou, YOLO-метки
+  modes.py              подписи, цвета и маркеры шести вариантов обучения
+  ollama.py             клиент локального Ollama
+  prepare/              подготовка данных: SMS, BDD100K, собственные фото, Open Images, тест с искажениями
+  synthesis/            синтетика: SMS (парафразы qwen3:8b + правки) и кадры (геометрия + пересчёт рамок)
+  annotation/           независимая проверка ручной разметки Qwen и разбор расхождений
+  training/             обучение SMS и YOLO11n, обоснование выбора моделей
+  analysis/             сводные таблицы, рисунки, качество синтетики, EDA
+  pilots/               технические пилоты и отвергнутые подходы (не входят в основную серию)
+  experiments/          побочные эксперименты: кадры, переделанные Codex (не входят в основную серию)
+sms_collector/          сборщик SMS: нормализация, дедупликация, пакет с тестами
+data/sms/, data/photos/ исходные SMS, собственные фото и фото Open Images с разметкой
+manifests/              списки данных по вариантам и фолдам (csv): что именно подаётся в каждый запуск
+results/                сводные таблицы, JSON, рисунки; из них собирается отчёт
+docs/                   правила разметки, описание датасетов, промпты агентам
+delivery/               отчёт и комплект сдачи
+  report.md             текст отчёта (числа подставляются метками {{...}})
+  build_latex.py        сборка отчёта в PDF; build_delivery.py и make_submission_repo.py — архивы и чистый репозиторий
+notebooks/              разведочный анализ данных (EDA)
 ```
+
+Этапы читают и пишут так: `prepare` → `manifests/` → `synthesis` → `manifests/` → `training` → `runs/` → `analysis` → `results/` → `delivery/build_latex.py` → отчёт.
 
 Не хранится в репозитории и создаётся при запуске (в `.gitignore`):
 
@@ -77,17 +91,17 @@ delivery/             report.md — текст отчёта, build_latex.py — 
 ## Проверка кода
 
 ```bash
-uvx ruff check scripts run.py delivery/build_latex.py     # ошибки: неопределённые и неиспользуемые имена, типичные баги
-uvx ruff format scripts run.py delivery/build_latex.py    # единый стиль, длина строки 130 (pyproject.toml)
+uvx ruff check coursework delivery run.py     # ошибки: неопределённые и неиспользуемые имена, типичные баги
+uvx ruff format coursework delivery run.py    # единый стиль, длина строки 130 (pyproject.toml)
 ```
 
 ## Одиночные команды
 
 ```bash
 .venv/bin/python run.py train-sms                   # только SMS
-PYTHONPATH=scripts:sms_collector/src .venv/bin/python scripts/train_road.py --split fold1 --mode synthetic
+.venv/bin/python -m coursework.training.train_road --split fold1 --mode synthetic
 .venv/bin/python run.py report                      # пересобрать отчёт
-.venv/bin/python scripts/qwen_check_sms.py --workers 4   # проверка Qwen с параллельными запросами (при OLLAMA_NUM_PARALLEL=4)
+.venv/bin/python coursework/annotation/qwen_check_sms.py --workers 4   # проверка Qwen с параллельными запросами (при OLLAMA_NUM_PARALLEL=4)
 ```
 
 ## Побочный эксперимент с Codex

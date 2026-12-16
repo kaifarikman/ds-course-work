@@ -8,11 +8,11 @@
 |---|---|---|
 | Claude (Anthropic), агентный режим Claude Code | планирование, код, анализ, текст отчёта | промпты в `docs/prompts/`, история коммитов, этот протокол |
 | Codex (OpenAI) | рецензирование пилотных пар синтеза SMS (поле `reviewer` в `results/sms_synthesis_pilots.json`) | `results/sms_*_pilot_review.csv` |
-| qwen3:8b (Ollama, локально) | генерация синтетических SMS и независимая разметка реальных SMS | `scripts/generate_sms_llm.py`, кеш `.cache/coursework/sms_llm.sqlite`, `scripts/qwen_check_sms.py` |
-| qwen2.5vl:7b (Ollama, локально) | независимая разметка кадров | `scripts/qwen_check_photos.py`, `results/photo_qwen_annotation.csv` |
+| qwen3:8b (Ollama, локально) | генерация синтетических SMS и независимая разметка реальных SMS | `coursework/synthesis/generate_sms_llm.py`, кеш `.cache/coursework/sms_llm.sqlite`, `coursework/annotation/qwen_check_sms.py` |
+| qwen2.5vl:7b (Ollama, локально) | независимая разметка кадров | `coursework/annotation/qwen_check_photos.py`, `results/photo_qwen_annotation.csv` |
 | Qwen | проверка синтетических SMS и преобразованных кадров | `results/sms_synthetic_review.csv`, `results/review/road_pairs.csv` |
 | llama3.2:3b (Ollama, локально) | кандидат в генераторы SMS, отклонён в пилоте | раздел 3.2 отчёта |
-| Codex (OpenAI), gpt-6.1-terra, через Codex SDK | побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) | `scripts/edit_frames_codex.py`, `results/codex_experiment.json` |
+| Codex (OpenAI), gpt-6.1-terra, через Codex SDK | побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) | `coursework/experiments/edit_frames_codex.py`, `results/codex_experiment.json` |
 | YOLO11x (Ultralytics, COCO) | черновые рамки для проверки двумя участниками | `results/openimages_selection.json` |
 
 Локальные модели запускались на одном ноутбуке.
@@ -44,7 +44,7 @@
 - **Синтетические кадры.** Модель Qwen проверила 40 пар изображений с итоговыми рамками (`results/road_synth_pairs/`).
 - **Код.** Каждый этап запускался на реальных данных. Ключевые инварианты проверяются утверждениями в коде: размеры выборок, непересечение групп, родители только из train, ровно 5 572 / 3 500 синтетических примеров. mAP, пересчитанный из сохранённой покадровой статистики, совпал с метрикой Ultralytics.
 - **Замеры времени.** Обучение детектора шло без параллельной нагрузки. Один прогон, время которого исказила фоновая задача на CPU, удалён и выполнен заново (`runs/road/fold1-base-contaminated-timing/`).
-- **Числа в отчёте** берутся из `results/*.csv|json`, которые `scripts/summarize.py` пересобирает из журналов запусков.
+- **Числа в отчёте** берутся из `results/*.csv|json`, которые `coursework/analysis/summarize.py` пересобирает из журналов запусков.
 
 ## Ошибки ИИ, найденные и исправленные
 
@@ -64,7 +64,7 @@
 ## Сохранённые запросы и ответы
 
 - Архивные запросы к агентам сохранены в `docs/prompts/`. В них описан первоначальный план. Порядок разметки по уточнению участников приведён в `docs/annotation-summary.md`.
-- Системные промпты локальных моделей лежат в коде: `SYSTEM` в `scripts/generate_sms_llm.py` и `scripts/qwen_check_sms.py`, функция `class_prompt` в `scripts/qwen_check_photos.py`.
+- Системные промпты локальных моделей лежат в коде: `SYSTEM` в `coursework/synthesis/generate_sms_llm.py` и `coursework/annotation/qwen_check_sms.py`, функция `class_prompt` в `coursework/annotation/qwen_check_photos.py`.
 - Все ответы генератора SMS с секундами и числом токенов: `.cache/coursework/sms_llm.sqlite` (включён в архив `sms.zip` как `llm_responses.sqlite`).
 - Ответы Qwen для сравнения с ручной разметкой хранятся в файлах `results/sms_qwen_annotation.csv` и `results/photo_qwen_annotation.csv`. Для каждого из 200 сообщений и 79 кадров в столбце `qwen_seconds` указано время ответа модели в секундах. Для кадра в этот интервал входят четыре запроса, по одному на класс.
 - Логи обучения: `runs/road/*.log`, `runs/*/*/*/curve.csv`, `metrics.json`.

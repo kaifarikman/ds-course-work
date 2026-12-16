@@ -18,8 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.common import CLASSES, MANIFESTS, MODES, read_csv
-from scripts.modes import LABEL
+from coursework.common import CLASSES, MANIFESTS, MODES, read_csv
+from coursework.modes import LABEL
 
 ROOT = Path(__file__).resolve().parents[1]
 

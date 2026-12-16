@@ -2068,7 +2068,7 @@ cb607ba8 & другой класс & узкая плоская табличка 
 \texttt{run.\allowbreak{}py} & единая точка входа: подготовка данных, обучение, сводка \\
 \texttt{configs/\allowbreak{}protocol.\allowbreak{}yaml} & протокол: разбиения, гиперпараметры, начальное значение генератора \\
 \texttt{sms\_\allowbreak{}collector/\allowbreak{}} & сборщик дополнительных SMS с тестами \\
-\texttt{scripts/\allowbreak{}} & подготовка данных, генерация, независимая разметка Qwen, обучение, анализ, рисунки \\
+\texttt{coursework/\allowbreak{}} & код этапов по подпакетам: \texttt{prepare} (данные), \texttt{synthesis} (синтетика), \texttt{annotation} (проверка Qwen), \texttt{training} (обучение), \texttt{analysis} (сводки и рисунки), \texttt{pilots}, \texttt{experiments} \\
 \texttt{manifests/\allowbreak{}} & списки примеров каждого варианта и разбиения \\
 \texttt{runs/\allowbreak{}} & журналы и метрики всех запусков \\
 \texttt{results/\allowbreak{}} & сводные таблицы, рисунки, разбор разметки \\
@@ -2076,7 +2076,7 @@ cb607ba8 & другой класс & узкая плоская табличка 
 \texttt{delivery/\allowbreak{}report.\allowbreak{}md}, \texttt{delivery/\allowbreak{}build\_\allowbreak{}latex.\allowbreak{}py} & текст отчёта и его сборка в PDF \\
 \end{longtable}
 
-Порядок воспроизведения: \texttt{python\ run.\allowbreak{}py} выполняет этапы по порядку. Сводные таблицы пересчитываются командой \texttt{PYTHONPATH=\allowbreak{}scripts\ python\ scripts/\allowbreak{}summarize.\allowbreak{}py}, рисунки --- \texttt{scripts/\allowbreak{}report\_\allowbreak{}figures.\allowbreak{}py} и \texttt{scripts/\allowbreak{}sms\_\allowbreak{}diagnostics.\allowbreak{}py\ -\allowbreak{}\/\allowbreak{}-\allowbreak{}plot-\allowbreak{}only}, отчёт --- \texttt{python\ delivery/\allowbreak{}build\_\allowbreak{}latex.\allowbreak{}py}. Все числа отчёта подставляются из \texttt{results/\allowbreak{}} при сборке. Версии библиотек зафиксированы в \texttt{requirements.\allowbreak{}lock}: Python 3.12, PyTorch, Ultralytics, scikit-learn, pandas, NumPy, SciPy, matplotlib, RapidFuzz, ImageHash, pytorch-fid.
+Порядок воспроизведения: \texttt{python\ run.\allowbreak{}py} выполняет этапы по порядку. Сводные таблицы пересчитываются командой \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}summarize}, рисунки --- \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}report\_\allowbreak{}figures} и \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}sms\_\allowbreak{}diagnostics\ -\allowbreak{}\/\allowbreak{}-\allowbreak{}plot-\allowbreak{}only}, отчёт --- \texttt{python\ -\allowbreak{}m\ delivery.\allowbreak{}build\_\allowbreak{}latex}. Все числа отчёта подставляются из \texttt{results/\allowbreak{}} при сборке. Версии библиотек зафиксированы в \texttt{requirements.\allowbreak{}lock}: Python 3.12, PyTorch, Ultralytics, scikit-learn, pandas, NumPy, SciPy, matplotlib, RapidFuzz, ImageHash, pytorch-fid.
 
 \clearpage
 \section*{ПРИЛОЖЕНИЕ Д. Протокол использования ИИ}\label{ux43fux440ux438ux43bux43eux436ux435ux43dux438ux435-ux434.-ux43fux440ux43eux442ux43eux43aux43eux43b-ux438ux441ux43fux43eux43bux44cux437ux43eux432ux430ux43dux438ux44f-ux438ux438}
@@ -2105,11 +2105,11 @@ cb607ba8 & другой класс & узкая плоская табличка 
 \endlastfoot
 Claude (Anthropic), агентный режим Claude Code & планирование, код, анализ, текст отчёта & промпты в \texttt{docs/\allowbreak{}prompts/\allowbreak{}}, история коммитов, этот протокол \\
 Codex (OpenAI) & рецензирование пилотных пар синтеза SMS (поле \texttt{reviewer} в \texttt{results/\allowbreak{}sms\_\allowbreak{}synthesis\_\allowbreak{}pilots.\allowbreak{}json}) & \texttt{results/\allowbreak{}sms\_\allowbreak{}*\_\allowbreak{}pilot\_\allowbreak{}review.\allowbreak{}csv} \\
-qwen3:8b (Ollama, локально) & генерация синтетических SMS и независимая разметка реальных SMS & \texttt{scripts/\allowbreak{}generate\_\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}py}, кеш \texttt{.\allowbreak{}cache/\allowbreak{}coursework/\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}sqlite}, \texttt{scripts/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}sms.\allowbreak{}py} \\
-qwen2.5vl:7b (Ollama, локально) & независимая разметка кадров & \texttt{scripts/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}photos.\allowbreak{}py}, \texttt{results/\allowbreak{}photo\_\allowbreak{}qwen\_\allowbreak{}annotation.\allowbreak{}csv} \\
+qwen3:8b (Ollama, локально) & генерация синтетических SMS и независимая разметка реальных SMS & \texttt{coursework/\allowbreak{}synthesis/\allowbreak{}generate\_\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}py}, кеш \texttt{.\allowbreak{}cache/\allowbreak{}coursework/\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}sqlite}, \texttt{coursework/\allowbreak{}annotation/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}sms.\allowbreak{}py} \\
+qwen2.5vl:7b (Ollama, локально) & независимая разметка кадров & \texttt{coursework/\allowbreak{}annotation/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}photos.\allowbreak{}py}, \texttt{results/\allowbreak{}photo\_\allowbreak{}qwen\_\allowbreak{}annotation.\allowbreak{}csv} \\
 Qwen & проверка синтетических SMS и преобразованных кадров & \texttt{results/\allowbreak{}sms\_\allowbreak{}synthetic\_\allowbreak{}review.\allowbreak{}csv}, \texttt{results/\allowbreak{}review/\allowbreak{}road\_\allowbreak{}pairs.\allowbreak{}csv} \\
 llama3.2:3b (Ollama, локально) & кандидат в генераторы SMS, отклонён в пилоте & раздел 3.2 отчёта \\
-Codex (OpenAI), gpt-6.1-terra, через Codex SDK & побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) & \texttt{scripts/\allowbreak{}edit\_\allowbreak{}frames\_\allowbreak{}codex.\allowbreak{}py}, \texttt{results/\allowbreak{}codex\_\allowbreak{}experiment.\allowbreak{}json} \\
+Codex (OpenAI), gpt-6.1-terra, через Codex SDK & побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) & \texttt{coursework/\allowbreak{}experiments/\allowbreak{}edit\_\allowbreak{}frames\_\allowbreak{}codex.\allowbreak{}py}, \texttt{results/\allowbreak{}codex\_\allowbreak{}experiment.\allowbreak{}json} \\
 YOLO11x (Ultralytics, COCO) & черновые рамки для проверки двумя участниками & \texttt{results/\allowbreak{}openimages\_\allowbreak{}selection.\allowbreak{}json} \\
 \end{longtable}
 }
@@ -2170,7 +2170,7 @@ YOLO11x (Ultralytics, COCO) & черновые рамки для проверк�
 \item
   \textbf{Замеры времени.} Обучение детектора шло без параллельной нагрузки. Один прогон, время которого исказила фоновая задача на CPU, удалён и выполнен заново (\texttt{runs/\allowbreak{}road/\allowbreak{}fold1-\allowbreak{}base-\allowbreak{}contaminated-\allowbreak{}timing/\allowbreak{}}).
 \item
-  \textbf{Числа в отчёте} берутся из \texttt{results/*.csv\textbar{}json}, которые \texttt{scripts/\allowbreak{}summarize.\allowbreak{}py} пересобирает из журналов запусков.
+  \textbf{Числа в отчёте} берутся из \texttt{results/*.csv\textbar{}json}, которые \texttt{coursework/\allowbreak{}analysis/\allowbreak{}summarize.\allowbreak{}py} пересобирает из журналов запусков.
 \end{itemize}
 
 \textbf{Ошибки ИИ, найденные и исправленные}
@@ -2212,7 +2212,7 @@ qwen2.5vl при одном запросе на все классы называ
 \item
   Архивные запросы к агентам сохранены в \texttt{docs/\allowbreak{}prompts/\allowbreak{}}. В них описан первоначальный план. Порядок разметки по уточнению участников приведён в \texttt{docs/\allowbreak{}annotation-\allowbreak{}summary.\allowbreak{}md}.
 \item
-  Системные промпты локальных моделей лежат в коде: \texttt{SYSTEM} в \texttt{scripts/\allowbreak{}generate\_\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}py} и \texttt{scripts/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}sms.\allowbreak{}py}, функция \texttt{class\_\allowbreak{}prompt} в \texttt{scripts/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}photos.\allowbreak{}py}.
+  Системные промпты локальных моделей лежат в коде: \texttt{SYSTEM} в \texttt{coursework/\allowbreak{}synthesis/\allowbreak{}generate\_\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}py} и \texttt{coursework/\allowbreak{}annotation/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}sms.\allowbreak{}py}, функция \texttt{class\_\allowbreak{}prompt} в \texttt{coursework/\allowbreak{}annotation/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}photos.\allowbreak{}py}.
 \item
   Все ответы генератора SMS с секундами и числом токенов: \texttt{.\allowbreak{}cache/\allowbreak{}coursework/\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}sqlite} (включён в архив \texttt{sms.\allowbreak{}zip} как \texttt{llm\_\allowbreak{}responses.\allowbreak{}sqlite}).
 \item

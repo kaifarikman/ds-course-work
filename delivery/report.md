@@ -645,14 +645,14 @@ YOLO11s точнее: mAP50–95 {{choice.road.yolo11s.map}} против {{choi
 | `run.py` | единая точка входа: подготовка данных, обучение, сводка |
 | `configs/protocol.yaml` | протокол: разбиения, гиперпараметры, начальное значение генератора |
 | `sms_collector/` | сборщик дополнительных SMS с тестами |
-| `scripts/` | подготовка данных, генерация, независимая разметка Qwen, обучение, анализ, рисунки |
+| `coursework/` | код этапов по подпакетам: `prepare` (данные), `synthesis` (синтетика), `annotation` (проверка Qwen), `training` (обучение), `analysis` (сводки и рисунки), `pilots`, `experiments` |
 | `manifests/` | списки примеров каждого варианта и разбиения |
 | `runs/` | журналы и метрики всех запусков |
 | `results/` | сводные таблицы, рисунки, разбор разметки |
 | `docs/annotation-codebook.md` | инструкция разметки |
 | `delivery/report.md`, `delivery/build_latex.py` | текст отчёта и его сборка в PDF |
 
-Порядок воспроизведения: `python run.py` выполняет этапы по порядку. Сводные таблицы пересчитываются командой `PYTHONPATH=scripts python scripts/summarize.py`, рисунки — `scripts/report_figures.py` и `scripts/sms_diagnostics.py --plot-only`, отчёт — `python delivery/build_latex.py`. Все числа отчёта подставляются из `results/` при сборке. Версии библиотек зафиксированы в `requirements.lock`: Python 3.12, PyTorch, Ultralytics, scikit-learn, pandas, NumPy, SciPy, matplotlib, RapidFuzz, ImageHash, pytorch-fid.
+Порядок воспроизведения: `python run.py` выполняет этапы по порядку. Сводные таблицы пересчитываются командой `python -m coursework.analysis.summarize`, рисунки — `python -m coursework.analysis.report_figures` и `python -m coursework.analysis.sms_diagnostics --plot-only`, отчёт — `python -m delivery.build_latex`. Все числа отчёта подставляются из `results/` при сборке. Версии библиотек зафиксированы в `requirements.lock`: Python 3.12, PyTorch, Ultralytics, scikit-learn, pandas, NumPy, SciPy, matplotlib, RapidFuzz, ImageHash, pytorch-fid.
 
 # ПРИЛОЖЕНИЕ Д. Протокол использования ИИ {-}
 
