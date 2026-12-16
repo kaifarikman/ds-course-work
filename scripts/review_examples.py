@@ -13,10 +13,14 @@ def main():
     sms = MANIFESTS / 'sms'
     reviewer = annotation_protocol()['synthetic']['reviewer']
     review = index(RESULTS / 'sms_synthetic_review.csv')
-    assert {r['reviewer'] for r in review.values()} == {reviewer}
+    reviewers = {r['reviewer'] for r in review.values()}
+    if reviewers != {reviewer}:
+        raise ValueError(f"проверяющие в sms_synthetic_review.csv {reviewers} не совпадают с protocol.yaml: {reviewer}")
     generated = index(sms / 'synthetic_final.csv')
     base = index(sms / 'base.csv')
-    assert Counter(r['verdict'] for r in review.values()) == {'ok':42,'minor':5,'meaning-changed':3}
+    verdicts = Counter(r['verdict'] for r in review.values())
+    if verdicts != {'ok': 42, 'minor': 5, 'meaning-changed': 3}:
+        raise ValueError(f"итоги проверки изменились: {dict(verdicts)}; обновите цифры в отчёте")
     for key, r in review.items():
         g = generated[key]
         original = base[g['parent']]

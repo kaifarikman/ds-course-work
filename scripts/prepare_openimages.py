@@ -20,7 +20,9 @@ MIN_SIDE = 8
 def main():
     drafts = read_json(CACHE / "openimages_drafts.json")
     review = read_json(DATA / "manual_review.json")
-    assert review["manual_annotators"] == annotation_protocol()["manual"]
+    if review["manual_annotators"] != annotation_protocol()["manual"]:
+        raise ValueError(f"разметчики в manual_review.json ({review['manual_annotators']}) "
+                         f"не совпадают с protocol.yaml ({annotation_protocol()['manual']})")
     candidates = {r["id"]: r for r in read_csv(MANIFESTS / "road/openimages_candidates.csv")}
     own = read_csv(MANIFESTS / "road/own.csv")
     own_hashes = [imagehash.hex_to_hash(r["phash"]) for r in own]

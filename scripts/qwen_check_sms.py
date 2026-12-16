@@ -37,20 +37,30 @@ def krippendorff_nominal(pairs):
     return 1 - d_o / d_e
 
 
+def parse_label(answer, pool_id):
+    """Достаёт spam или ham из JSON-ответа Qwen, а при сломанном JSON — первое такое слово в тексте."""
+    try:
+        label = json.loads(answer)["label"].strip().lower()
+    except (ValueError, KeyError, AttributeError):
+        found = re.findall(r"spam|ham", answer.lower())
+        label = found[0] if found else None
+    if label not in ("spam", "ham"):
+        raise ValueError(f"SMS {pool_id}: Qwen не вернула spam или ham: {answer!r}")
+    return label
+
+
 def main():
     tasks = read_json(ROOT / "data/sms/annotation/manual_annotations.json")
     rows = []
     for task in tasks:
         text = task["data"]["text"]
         start = time.perf_counter()
-        body = requests.post("http://localhost:11434/api/chat", timeout=300, json=dict(
+        response = requests.post("http://localhost:11434/api/chat", timeout=300, json=dict(
             model=MODEL, stream=False, format="json", think=False, options=dict(temperature=0, seed=42),
-            messages=[dict(role="system", content=SYSTEM), dict(role="user", content=text)])).json()
+            messages=[dict(role="system", content=SYSTEM), dict(role="user", content=text)]))
+        response.raise_for_status()
         seconds = time.perf_counter() - start
-        try:
-            label = json.loads(body["message"]["content"])["label"].strip().lower()
-        except (ValueError, KeyError, AttributeError):
-            label = re.findall(r"spam|ham", body["message"]["content"].lower())[0]
+        label = parse_label(response.json()["message"]["content"], task["data"]["pool_id"])
         manual = task["annotations"][0]["result"][0]["value"]["choices"][0]
         rows.append(dict(id=task["data"]["pool_id"], manual_label=manual, qwen_label=label,
                          agree=int(manual == label), qwen_seconds=round(seconds, 3)))

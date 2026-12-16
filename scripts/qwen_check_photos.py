@@ -46,9 +46,11 @@ def resize(image, limit=1008):
 
 
 def ask(prompt, img):
-    body = requests.post("http://localhost:11434/api/chat", timeout=900, json=dict(
+    response = requests.post("http://localhost:11434/api/chat", timeout=900, json=dict(
         model=MODEL, stream=False, options=dict(temperature=0, seed=42, num_predict=1500),
-        messages=[dict(role="user", content=prompt, images=[img])])).json()
+        messages=[dict(role="user", content=prompt, images=[img])]))
+    response.raise_for_status()
+    body = response.json()
     text = body["message"]["content"]
     # parse object by object, so an answer cut off by num_predict keeps its complete boxes
     items = []
