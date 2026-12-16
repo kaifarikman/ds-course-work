@@ -13,11 +13,10 @@ import sqlite3
 from collections import Counter
 
 import numpy as np
-import yaml
 from rapidfuzz import fuzz, process
 
 from collector.normalize import dedup_key
-from common import CACHE, MANIFESTS, RESULTS, ROOT, SPLITS, read_csv, save_csv, save_json
+from common import CACHE, MANIFESTS, RESULTS, SPLITS, protocol, read_csv, save_csv, save_json
 from generate_sms_llm import MODEL, PROMPT_VERSION
 from pilot_sms_edits import candidates as edit_candidates
 
@@ -58,7 +57,7 @@ def check(parent, text):
 
 
 def main():
-    cfg = yaml.safe_load((ROOT / "configs/protocol.yaml").read_text())
+    cfg = protocol()
     quota = cfg["sms"]["synthetic_minimum"]
     partitions = {r["id"]: r["partition"] for r in read_csv(MANIFESTS / "sms/splits.csv")}
     base = read_csv(MANIFESTS / "sms/base.csv")

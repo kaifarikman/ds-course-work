@@ -64,8 +64,12 @@ def perturb(rows, kind, level, seed):
     return noisy, changed
 
 
-def load_data(split, mode, pilot, settings):
-    """Возвращает обучающие строки, строки оценки, размер самого большого варианта и число синтетических строк."""
+def load_data(split, mode, pilot, settings, labels="manual"):
+    """Возвращает обучающие строки, строки оценки, размер самого большого варианта и число синтетических строк.
+
+    labels="averaged": ручное дополнение берётся с усреднённой разметкой (scripts/average_labels.py),
+    спорные сообщения входят дважды с весом 0,5. Размер вариантов и число шагов не меняются.
+    """
     folder = MANIFESTS / "sms"
     partition = {r["id"]: r["partition"] for r in read_csv(folder / "splits.csv")}
     base, real = read_csv(folder / "base.csv"), read_csv(folder / "real.csv")
@@ -77,7 +81,7 @@ def load_data(split, mode, pilot, settings):
     largest = len(train) + len(real) + settings["synthetic_minimum"]
     n_generated = 0
     if mode in WITH_REAL:
-        train += real
+        train += read_csv(folder / "real_averaged.csv") if labels == "averaged" else real
     if mode in WITH_SYNTHETIC:
         synthetic = read_csv(folder / f"synthetic_{split}.csv")
         if len(synthetic) != settings["synthetic_minimum"]:
@@ -93,7 +97,7 @@ def load_data(split, mode, pilot, settings):
     return train, evaluation, largest, n_generated
 
 
-def train_model(X, y, steps, batch, alpha, seed, on_step):
+def train_model(X, y, weight, steps, batch, alpha, seed, on_step):
     """Мини-батчевое обучение. `on_step(step, model, ids)` вызывается после каждого шага; ids — индексы батча."""
     model = SGDClassifier(loss="log_loss", alpha=alpha, random_state=seed, shuffle=False)
     rng = np.random.default_rng(seed)
@@ -106,7 +110,7 @@ def train_model(X, y, steps, batch, alpha, seed, on_step):
             cursor = batch - len(ids)
             ids = np.concatenate([ids, order[:cursor]])
         on_step(step, model, ids, before=True)
-        model.partial_fit(X[ids], y[ids], classes=[0, 1])
+        model.partial_fit(X[ids], y[ids], classes=[0, 1], sample_weight=weight[ids])
         on_step(step, model, ids, before=False)
     return model
 
@@ -116,7 +120,7 @@ def predictions(rows, probability):
             for r, p in zip(rows, probability, strict=True))
 
 
-def run(split, mode, pilot, diagnostics=False):
+def run(split, mode, pilot, diagnostics=False, labels="manual"):
     """Одно обучение. В режиме diagnostics пишется только кривая по каждому шагу (для разбора динамики)."""
     if diagnostics and (pilot or split == "final"):
         raise ValueError("Диагностика работает только на проверочных фолдах")
@@ -124,8 +128,9 @@ def run(split, mode, pilot, diagnostics=False):
         raise ValueError("Пилот запускается на фолде и в варианте base")
     cfg = protocol()
     settings = cfg["sms"]
-    train, evaluation, largest, n_generated = load_data(split, mode, pilot, settings)
-    out = ROOT / "runs" / ("sms_diagnostics" if diagnostics else "pilot-sms" if pilot else "sms") / split / mode
+    train, evaluation, largest, n_generated = load_data(split, mode, pilot, settings, labels)
+    folder = "sms_diagnostics" if diagnostics else "pilot-sms" if pilot else "sms"
+    out = ROOT / "runs" / (folder + ("_averaged" if labels == "averaged" else "")) / split / mode
     out.mkdir(parents=True, exist_ok=True)
 
     started = time.perf_counter()
@@ -134,6 +139,7 @@ def run(split, mode, pilot, diagnostics=False):
     X = features.fit_transform([r["text"] for r in train])
     Q = features.transform([r["text"] for r in evaluation])
     y = np.array([r["label"] == "spam" for r in train], dtype=int)
+    weight = np.array([float(r.get("weight") or 1) for r in train])
     truth = np.array([r["label"] == "spam" for r in evaluation], dtype=int)
 
     batch = settings["batch"]
@@ -148,7 +154,7 @@ def run(split, mode, pilot, diagnostics=False):
             return
         if not (diagnostics or step in (1, steps) or step % max(1, steps // 6) == 0):
             return
-        record = {"step": step, "epoch": step * batch / len(y), "train_loss": log_loss(y, model.predict_proba(X), labels=[0, 1])}
+        record = {"step": step, "epoch": step * batch / len(y), "train_loss": log_loss(y, model.predict_proba(X), labels=[0, 1], sample_weight=weight)}
         if split != "final":
             val = assess(truth, model.predict_proba(Q)[:, 1])
             record.update(val_loss=val["loss"], val_f1=val["f1_spam"])
@@ -157,7 +163,7 @@ def run(split, mode, pilot, diagnostics=False):
                           generated_fraction=float(np.mean(ids >= len(y) - n_generated)) if n_generated else 0.0)
         curve.append(record)
 
-    model = train_model(X, y, steps, batch, settings["alpha"], cfg["seed"], on_step)
+    model = train_model(X, y, weight, steps, batch, settings["alpha"], cfg["seed"], on_step)
     if diagnostics:
         save_csv(out / "curve.csv", curve)
         return
@@ -169,7 +175,7 @@ def run(split, mode, pilot, diagnostics=False):
     save_csv(out / "curve.csv", curve)
     peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     result = {
-        "task": "sms", "split": split, "mode": mode, "pilot": pilot,
+        "task": "sms", "split": split, "mode": mode, "pilot": pilot, "labels": labels,
         "train_count": len(y), "eval_count": len(truth), "train_seconds": train_seconds,
         "process_peak_rss_bytes": peak_rss if sys.platform == "darwin" else peak_rss * 1024,
         "steps": steps, "batch": batch, "protocol_sha256": sha256(PROTOCOL_PATH),
@@ -194,8 +200,9 @@ def main():
     parser.add_argument("--split", choices=SPLITS, default="fold1")
     parser.add_argument("--mode", choices=MODES, default="base")
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--labels", choices=["manual", "averaged"], default="manual")
     args = parser.parse_args()
-    run(args.split, args.mode, args.pilot)
+    run(args.split, args.mode, args.pilot, labels=args.labels)
 
 
 if __name__ == "__main__":

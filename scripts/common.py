@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import tempfile
+from collections import Counter
 from functools import cache
 from pathlib import Path
 
@@ -76,3 +77,25 @@ def save_csv(path, rows, fields=None):
         writer.writeheader()
         writer.writerows(rows)
     atomic_write(path, write)
+
+
+def iou(a, b):
+    """IoU двух рамок (x1, y1, x2, y2); 0, если объединение пусто."""
+    inter = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union else 0.0
+
+
+def krippendorff_nominal(pairs):
+    """Альфа Крипендорфа для двух разметчиков, номинальная шкала, без пропусков."""
+    observed = Counter()
+    for a, b in pairs:
+        observed[(a, b)] += 1
+        observed[(b, a)] += 1
+    totals = Counter()
+    for (a, _), v in observed.items():
+        totals[a] += v
+    n = sum(totals.values())
+    d_o = sum(v for (a, b), v in observed.items() if a != b) / n
+    d_e = sum(totals[a] * totals[b] for a in totals for b in totals if a != b) / (n * (n - 1))
+    return 1 - d_o / d_e

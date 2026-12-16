@@ -12,20 +12,13 @@ os.environ.setdefault("YOLO_OFFLINE", "true")
 from PIL import Image, ImageDraw, ImageOps
 from ultralytics import YOLO
 
-from common import CACHE, CLASSES, MANIFESTS, RESULTS, read_csv, save_json, sha256
+from common import CACHE, CLASSES, MANIFESTS, RESULTS, iou, read_csv, save_json, sha256
 
 OI = CACHE / "openimages"
 COCO = {2: 0, 0: 1, 9: 2, 11: 3}
 SIGN_MIDS = {"Traffic sign", "Stop sign"}
 COLORS = ("deepskyblue", "orange", "lime", "red")
 MARGIN = 6
-
-
-def iou(a, b):
-    x1, y1, x2, y2 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
-    inter = max(0, x2 - x1) * max(0, y2 - y1)
-    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
-    return inter / union if union else 0
 
 
 def human_signs():

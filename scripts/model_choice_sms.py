@@ -8,7 +8,6 @@ import time
 
 import numpy as np
 import pandas as pd
-import yaml
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression, SGDClassifier
 from sklearn.metrics import f1_score
@@ -16,9 +15,9 @@ from sklearn.naive_bayes import ComplementNB, MultinomialNB
 from sklearn.pipeline import FeatureUnion
 from sklearn.svm import LinearSVC
 
-from common import MANIFESTS, RESULTS, ROOT, read_csv
+from common import FOLDS, MANIFESTS, RESULTS, protocol, read_csv
 
-cfg = yaml.safe_load((ROOT / "configs/protocol.yaml").read_text())
+cfg = protocol()
 SEED = cfg["seed"]
 CANDIDATES = {
     "MultinomialNB": lambda: MultinomialNB(alpha=0.1),
@@ -33,8 +32,7 @@ def main():
     partitions = {r["id"]: r["partition"] for r in read_csv(MANIFESTS / "sms/splits.csv")}
     base = read_csv(MANIFESTS / "sms/base.csv")
     rows = []
-    for k in range(1, 6):
-        fold = f"fold{k}"
+    for k, fold in enumerate(FOLDS, 1):
         train = [r for r in base if partitions[r["id"]] not in ("test", fold)]
         val = [r for r in base if partitions[r["id"]] == fold]
         features = FeatureUnion([("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),

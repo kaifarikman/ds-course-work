@@ -20,21 +20,20 @@ import yaml
 from ultralytics import YOLO
 from ultralytics.models.yolo.detect import DetectionTrainer
 
-from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, read_csv, read_json, save_json, sha256
+from common import CACHE, CLASSES, MANIFESTS, PROTOCOL_PATH, RESULTS, ROOT, protocol, read_csv, read_json, save_json, sha256
 
-CONFIG = ROOT / "configs/protocol.yaml"
 MANIFEST = MANIFESTS / "road/pilot.csv"
 WEIGHTS = CACHE / "weights/yolo11n.pt"
 
 
 def prepare(device):
-    cfg = yaml.safe_load(CONFIG.read_text())
+    cfg = protocol()
     settings = cfg["road"]["pilot"]
     rows = read_csv(MANIFEST)
     groups = {}
     seen = set()
     digest = hashlib.sha256()
-    digest.update(CONFIG.read_bytes())
+    digest.update(PROTOCOL_PATH.read_bytes())
     digest.update(MANIFEST.read_bytes())
     digest.update(Path(__file__).read_bytes())
     digest.update((device + torch.__version__ + ultralytics.__version__).encode())

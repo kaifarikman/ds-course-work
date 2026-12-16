@@ -47,14 +47,17 @@ def image_paths(manifest):
     return [str(ROOT / r["image"]) for r in read_csv(MANIFESTS / "road" / manifest)]
 
 
-def lists(split, mode, cfg):
-    """Возвращает список кадров «эпохи», кадры оценки и число уникальных обучающих кадров."""
+def lists(split, mode, cfg, labels="manual"):
+    """Возвращает список кадров «эпохи», кадры оценки и число уникальных обучающих кадров.
+
+    labels="averaged": ручные кадры берутся с усреднённой разметкой (scripts/average_labels.py).
+    """
     base = read_csv(MANIFESTS / "road/base.csv")
     partition = {r["id"]: r["partition"] for r in read_csv(MANIFESTS / "road/splits.csv")}
     held_out = "test" if split == "final" else split
     train = [str(ROOT / r["image"]) for r in base if partition[r["id"]] not in ("test", split)]
     evaluation = [str(ROOT / r["image"]) for r in base if partition[r["id"]] == held_out]
-    real = image_paths("real.csv")
+    real = image_paths("real_averaged.csv" if labels == "averaged" else "real.csv")
     synthetic = image_paths(f"synthetic_{split}.csv")
     if len(synthetic) != cfg["road"]["synthetic_minimum"]:
         raise ValueError(f"synthetic_{split}.csv: ожидалось {cfg['road']['synthetic_minimum']} кадров, получено {len(synthetic)}")
@@ -115,14 +118,16 @@ def evaluate(weights, val_list, directory, name, imgsz, device):
                 frames=len(val_list), eval_seconds=seconds)
 
 
-def run(split, mode, device, epochs=None, imgsz=None):
+def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
     cfg = protocol()
     s = dict(cfg["road"]["series"])
     extended = epochs is not None or imgsz is not None  # побочный эксперимент с большим бюджетом: своя папка запусков
     s["epochs"] = epochs or s["epochs"]
     s["image_size"] = imgsz or s["image_size"]
-    epoch, evaluation, unique = lists(split, mode, cfg)
+    epoch, evaluation, unique = lists(split, mode, cfg, labels)
     root = "runs/road_long" if extended else ("runs/road_codex" if mode == "codex" else "runs/road")
+    if labels == "averaged":
+        root += "_averaged"
     directory = ROOT / root / split / mode
     if (directory / "metrics.json").exists():
         print("done", directory)
@@ -158,7 +163,7 @@ def run(split, mode, device, epochs=None, imgsz=None):
     curve = directory / "detector/results.csv"
     shutil.copyfile(curve, directory / "curve.csv")
     steps = s["epochs"] * math.ceil(len(epoch) / s["batch"])
-    result = dict(task="road", split=split, mode=mode, device=device, torch=torch.__version__,
+    result = dict(task="road", split=split, mode=mode, labels=labels, device=device, torch=torch.__version__,
                   ultralytics=ultralytics.__version__, unique_train_frames=unique, epoch_length=len(epoch),
                   epochs=s["epochs"], batch=s["batch"], optimizer_steps=steps, train_seconds=train_seconds,
                   peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
@@ -181,5 +186,6 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--imgsz", type=int)
     parser.add_argument("--device", choices=["mps", "cpu"], default="mps")
+    parser.add_argument("--labels", choices=["manual", "averaged"], default="manual")
     args = parser.parse_args()
-    run(args.split, args.mode, args.device, args.epochs, args.imgsz)
+    run(args.split, args.mode, args.device, args.epochs, args.imgsz, args.labels)

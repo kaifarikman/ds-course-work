@@ -15,14 +15,13 @@ import torch
 import yaml
 from ultralytics import YOLO
 
-from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, read_csv
+from common import CACHE, CLASSES, MANIFESTS, RESULTS, ROOT, protocol, read_csv
 from train_road import evaluate
 
-CONFIG = ROOT / "configs/protocol.yaml"
 
 
 def main(device="mps"):
-    cfg = yaml.safe_load(CONFIG.read_text())
+    cfg = protocol()
     s = cfg["road"]["series"]
     partitions = {r["id"]: r["partition"] for r in read_csv(MANIFESTS / "road/splits.csv")}
     base = read_csv(MANIFESTS / "road/base.csv")

@@ -1,8 +1,5 @@
 """Подписи, цвета и маркеры шести вариантов обучения для рисунков и таблиц."""
 
-# variant number in the assignment template (delivery/latex/template.tex)
-NUMBER = {"base": 1, "real": 2, "synthetic_small": 3, "combined_small": 4, "synthetic": 5, "combined": 6}
-
 LABEL = {
     "base": "Без обогащения",
     "real": "Ручное",

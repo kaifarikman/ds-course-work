@@ -10,7 +10,7 @@ import time
 import requests
 from sklearn.metrics import cohen_kappa_score
 
-from common import RESULTS, ROOT, annotation_protocol, read_json, save_csv, save_json
+from common import RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_json, save_csv, save_json
 
 MODEL = annotation_protocol()["independent_check"]["sms"]
 # The model needs the classification rules only. Keep names and review metadata out of the prompt.
@@ -19,22 +19,6 @@ CODEBOOK = CODEBOOK[CODEBOOK.index("## SMS:"):]
 SYSTEM = ("You are an annotator. Label one SMS as spam or ham strictly following this codebook "
           "(written in Russian):\n\n" + CODEBOOK +
           '\n\nAnswer with JSON only: {"label": "spam"} or {"label": "ham"}.')
-
-
-def krippendorff_nominal(pairs):
-    """Krippendorff's alpha for two coders, nominal data, no missing values."""
-    from collections import Counter
-    o = Counter()
-    for a, b in pairs:
-        o[(a, b)] += 1
-        o[(b, a)] += 1
-    n_c = Counter()
-    for (a, _), v in o.items():
-        n_c[a] += v
-    n = sum(n_c.values())
-    d_o = sum(v for (a, b), v in o.items() if a != b) / n
-    d_e = sum(n_c[a] * n_c[b] for a in n_c for b in n_c if a != b) / (n * (n - 1))
-    return 1 - d_o / d_e
 
 
 def parse_label(answer, pool_id):

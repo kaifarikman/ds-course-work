@@ -163,7 +163,7 @@ def curves(task):
     data = {m: d for m, d in data.items() if d is not None}
     fig, axes = plt.subplots(2, 3, figsize=(11, 6), sharex=True, sharey=True, layout="constrained")
     for ax, mode in zip(axes.flat, MODES):
-        ax.set_title(f"{NUMBER_TITLE(mode)}", fontsize=9)
+        ax.set_title(f"{SHORT[mode].split()[0]}. {LABEL[mode]}", fontsize=9)
         if mode not in data:
             ax.text(0.5, 0.5, "нет запусков", ha="center", transform=ax.transAxes)
             continue
@@ -189,10 +189,6 @@ def curves(task):
     if task == "road":
         ax.set_xticks([1, 2, 3])
     fig.savefig(FIG / f"{task}_metric_curves.png", dpi=170); plt.close(fig)
-
-
-def NUMBER_TITLE(mode):
-    return f"{SHORT[mode].split()[0]}. {LABEL[mode]}"
 
 
 def bars(cv, final):

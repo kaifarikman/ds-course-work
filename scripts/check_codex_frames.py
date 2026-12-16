@@ -10,17 +10,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 from ultralytics import YOLO
 
-ROOT = Path(__file__).resolve().parents[1]
+from common import ROOT, iou
+
 OUT = ROOT / "data/derived/codex_synth"
 COCO = {2: 0, 0: 1, 9: 2, 11: 3}
 NAMES = ["car", "person", "traffic light", "traffic sign"]
 COLORS = ["red", "yellow", "lime", "cyan"]
-
-
-def iou(a, b):
-    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
-    inter = max(0, w) * max(0, h)
-    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
 
 
 def main():

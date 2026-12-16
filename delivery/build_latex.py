@@ -10,6 +10,7 @@ results/*.csv|json here, so the report cannot drift from the runs. Conventions o
 """
 import csv
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -168,7 +169,7 @@ def tokens():
         for r in rows("model_choice_road.csv"):
             V[f"choice.road.{r['model']}.map"] = f(r["map50_95"], 4)
             V[f"choice.road.{r['model']}.epoch"] = n(r["seconds_per_epoch"])
-            body.append([r["model"].upper().replace("YOLO11", "YOLO11"), f(r["parameters_m"], 1), f(r["map50_95"], 4),
+            body.append([r["model"].upper(), f(r["parameters_m"], 1), f(r["map50_95"], 4),
                          f(r["map50"], 4), n(r["seconds_per_epoch"]), f(r["eval_ms_per_frame"], 1)])
         T["road_choice"] = table("road_choice", "Сравнение YOLO11n и YOLO11s на первом разбиении (3 эпохи, 640 px)",
                                  ["Модель", "Параметров, млн", "mAP50–95", "mAP50", "Секунд на эпоху", "Оценка, мс/кадр"], body)
@@ -297,7 +298,6 @@ def tokens():
 
 
 # ---------------------------------------------------------------------------------------------------- text
-JOURNAL_TODO = "[[TODO: участник]]"
 
 
 def fill(text, T, V):
@@ -479,7 +479,6 @@ def main():
     if not xe:
         print("xelatex not found: main.tex written, PDF not built")
         return
-    import os
     env = {**os.environ, "PATH": str(Path(xe).parent) + ":" + os.environ["PATH"]}
     pages = "XX"
     for _ in range(3):

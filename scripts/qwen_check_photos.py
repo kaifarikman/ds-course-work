@@ -17,8 +17,9 @@ import requests
 from PIL import Image
 from sklearn.metrics import cohen_kappa_score
 
-from common import CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, read_csv, save_csv, save_json
-from qwen_check_sms import krippendorff_nominal
+from common import iou as xyxy_iou
+from common import (CLASSES, MANIFESTS, RESULTS, ROOT, annotation_protocol, krippendorff_nominal, read_csv,
+                    save_csv, save_json)
 
 MODEL = annotation_protocol()["independent_check"]["photos"]
 RULES = {
@@ -63,11 +64,8 @@ def ask(prompt, img):
 
 
 def iou(a, b):
-    x1, y1 = max(a[1], b[1]), max(a[2], b[2])
-    x2, y2 = min(a[3], b[3]), min(a[4], b[4])
-    inter = max(0, x2 - x1) * max(0, y2 - y1)
-    union = (a[3] - a[1]) * (a[4] - a[2]) + (b[3] - b[1]) * (b[4] - b[2]) - inter
-    return inter / union if union else 0.0
+    """IoU рамок вида (класс, x1, y1, x2, y2)."""
+    return xyxy_iou(a[1:], b[1:])
 
 
 def annotate(path):
