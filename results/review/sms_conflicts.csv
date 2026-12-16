@@ -1,0 +1,7 @@
+id,first,second,training_label,exclusion_reason
+m0002,ham,spam,,snapshot redistribution terms unresolved
+m0073,ham,spam,ham,
+m0077,ham,spam,ham,
+m0100,ham,spam,ham,
+m0102,spam,ham,,snapshot redistribution terms unresolved
+m0130,spam,ham,,snapshot redistribution terms unresolved

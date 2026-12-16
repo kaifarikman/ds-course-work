@@ -49,7 +49,9 @@ def perturb(rows, kind, level, seed):
     return out, changed
 
 
-def run(split, mode, pilot):
+def run(split, mode, pilot, diagnostics=False):
+    if diagnostics and (pilot or split=="final"):
+        raise ValueError("Diagnostics require a validation fold")
     cfg = yaml.safe_load((ROOT/"configs/protocol.yaml").read_text())
     settings = cfg["sms"]
     folder = MANIFESTS/"sms"
@@ -71,7 +73,7 @@ def run(split, mode, pilot):
         if len(synthetic) != settings["synthetic_minimum"]:
             raise ValueError("Unexpected synthetic count")
         train.extend(synthetic)
-    out = ROOT/"runs"/("pilot-sms" if pilot else "sms")/split/mode
+    out = ROOT/"runs"/("sms_diagnostics" if diagnostics else "pilot-sms" if pilot else "sms")/split/mode
     out.mkdir(parents=True,exist_ok=True)
     t0 = time.perf_counter()
     features = FeatureUnion([("word",TfidfVectorizer(ngram_range=(1,2),sublinear_tf=True)),
@@ -91,13 +93,22 @@ def run(split, mode, pilot):
         if cursor==len(y):
             order=rng.permutation(len(y));cursor=batch-len(ids)
             ids=np.concatenate([ids,order[:cursor]])
+        if diagnostics:
+            # First batch uses the same neutral probability for every message.
+            prob = model.predict_proba(X[ids])[:,1] if step > 1 else np.full(len(ids), 0.5)
+            batch_loss = log_loss(y[ids], prob, labels=[0,1])
         model.partial_fit(X[ids],y[ids],classes=[0,1])
-        if step==1 or step%max(1,steps//6)==0 or step==steps:
+        if diagnostics or step==1 or step%max(1,steps//6)==0 or step==steps:
             record=dict(step=step,epoch=step*batch/len(y),train_loss=log_loss(y,model.predict_proba(X),labels=[0,1]))
             if split!="final":
                 val=assess(truth,model.predict_proba(Q)[:,1])
                 record.update(val_loss=val["loss"],val_f1=val["f1_spam"])
+            if diagnostics:
+                record.update(batch_loss=batch_loss, generated_fraction=float(np.mean(ids >= len(y)-len(synthetic))) if mode in ("synthetic","combined") else 0.)
             curve.append(record)
+    if diagnostics:
+        save_csv(out/"curve.csv",curve)
+        return
     prob=model.predict_proba(Q)[:,1]
     measured=time.perf_counter()-t0
     joblib.dump((features,model),out/"model.joblib")

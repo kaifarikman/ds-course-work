@@ -434,11 +434,14 @@ def synth_review(T, N):
     if sum(r[3] for r in out) != len(rows) or any(r["label_preserved"] != "yes" for r in rows):
         raise ValueError("review file has unexpected verdicts")
     N["review_n"] = str(len(rows))
-    examples = [r for r in rows if r["verdict"] == "meaning-changed"]
-    ex = table(T("Примеры синтетических SMS с изменённым смыслом"), ["Класс", "Исходное", "Производное"],
+    examples = [r for r in rows if r["id"] in {"syn-b54ed31ea11296234f74", "syn-7360514543169e0766df"}]
+    if len(examples) != 2:
+        raise ValueError("Missing SMS review examples")
+    title = T(f"Оценка {len(rows)} пар исходных и сгенерированных SMS (финальное разбиение)")
+    ex = table(T("Сохранение и изменение смысла при перефразировании SMS"), ["Класс", "Исходное", "Производное"],
                [[r["label"], r["parent"].strip().replace("<", "&lt;").replace("|", "/"),
                  r["synthetic"].strip().replace("<", "&lt;").replace("|", "/")] for r in examples], ["---", "---", "---"])
-    return (table(T(f"Ручной просмотр {len(rows)} пар «родитель — синтетическое SMS» (финальное разбиение)"),
+    return (table(title,
                   ["Вердикт", "spam", "ham", "Всего"], out) + "\n" + ex + "\n{{SYNTH_REVIEW_TEXT}}")
 
 
