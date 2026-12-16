@@ -1,11 +1,15 @@
-"""Assemble delivery/latex/main.tex (and main.pdf, if XeLaTeX is available) in the structure of delivery/latex/template.tex.
+"""Build the report: delivery/report.md + numbers from results/ -> delivery/latex/main.tex -> main.pdf.
 
-The prose, tables and numbers are the same as in delivery/build_report.py: markdown chapters from delivery/report/ are
-filled from results/ by fill_tokens(), cut into sections, and placed into the slots of the template. Text that exists
-only for the template (terms, EDA, theory of metrics, appendices) is defined below.
+The text lives in one markdown file. Numbers and generated tables are written as {{tokens}} and filled from
+results/*.csv|json here, so the report cannot drift from the runs. Conventions of report.md:
+
+  Таблица: caption {#tab:name}        a line right above a pipe table (or a {{TAB:name}} token)
+  ![caption](path){#fig:name w=0.9}   a figure on its own line
+  @tab:name, @fig:name, @sec:name     references, rendered as \\ref
+  [[TODO: text]]                      a gap for the participants, printed in red
 """
 import csv
-import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -14,253 +18,311 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "delivery"))
-from report_tokens import fill_tokens  # noqa: E402
-from build_report import widen_tables  # noqa: E402
+from modes import LABEL, MODES  # noqa: E402
 
-SRC = ROOT / "delivery/report"
+R = ROOT / "results"
+SRC = ROOT / "delivery/report.md"
 OUT = ROOT / "delivery/latex"
 TEMPLATE = OUT / "template.tex"
-REPO_URL = "https://github.com/kaifarikman/ds-course-work"
 TOPIC = ("СРАВНИТЕЛЬНЫЙ АНАЛИЗ ВЛИЯНИЯ РУЧНОГО И ИСКУССТВЕННОГО ОБОГАЩЕНИЯ ДАННЫХ НА КАЧЕСТВО "
          "И УСТОЙЧИВОСТЬ ОБУЧЕНИЯ МОДЕЛЕЙ МАШИННОГО ОБУЧЕНИЯ")
 
-# ----------------------------------------------------------------------------------------------------------------
-# text that exists only in the template structure (old table / figure numbers continue the old numbering: 14+)
-# ----------------------------------------------------------------------------------------------------------------
-TERMS = """**Ручное обогащение** — добавление в обучающие данные новых реальных примеров, найденных, проверенных и размеченных людьми (или по правилам codebook).
 
-**Искусственное (синтетическое) обогащение** — добавление производных примеров, порождённых из уже имеющихся (преобразования, перефразирование языковой моделью).
-
-**Codebook** — письменная инструкция разметки: определения классов, примеры, правила разрешения спорных случаев.
-
-**Аннотатор** — исполнитель, присваивающий метки или рамки примерам по codebook.
-
-**Фолд** — одна из частей данных при k-кратной кросс-валидации; здесь k = 5, фолды групповые: близкие копии одного примера не попадают в разные части.
-
-**Режим обучения** — вариант обучающего набора: `base`, `real`, `synthetic`, `combined`.
-
-**Отложенный тест** — выборка, не участвующая ни в обучении, ни в выборе параметров; оценивается один раз."""
-
-ABBR = """ИИ — искусственный интеллект; LLM (ЛЛМ) — большая языковая модель; EDA — разведочный анализ данных (exploratory data analysis); FID — расстояние Фреше между признаками Inception (Fréchet Inception Distance); IoU — отношение площади пересечения рамок к площади объединения; mAP50–95 — средняя по классам и порогам IoU 0,5–0,95 точность детектора; F1 — гармоническое среднее точности и полноты; TF-IDF — взвешивание слов по частоте и обратной частоте в документах; SGD — стохастический градиентный спуск; YOLO — семейство одностадийных детекторов; t-SNE — стохастическое вложение соседей с t-распределением; KS — критерий Колмогорова — Смирнова; CV — кросс-валидация; ДИ — доверительный интервал."""
-
-CONCEPTS = """Обогащение данных — это расширение обучающей выборки без смены задачи и модели. **Ручное** обогащение добавляет новые реальные примеры: каждый нужно найти, проверить лицензию и разметить, зато он приносит новую информацию о распределении (другие формулировки, условия съёмки, источники). **Искусственное** обогащение порождает производные примеры из имеющихся: оно дёшево и масштабируется до любого объёма, но производные примеры наследуют смещения исходных и могут вносить артефакты. **Совместное** обогащение объединяет оба подхода.
-
-Для изображений в литературе описаны геометрические и цветовые преобразования, CutMix, MixUp, RandAugment, AutoAugment и генеративные модели [15]; для текста — синонимическая замена, обратный перевод, вставка, удаление и замена слов, генерация языковыми моделями [16]. Обзор и выбор методов для этой работы приведены в разделе§4."""
-
-JUSTIFY = """Набор SMS Spam Collection (5 572 сообщения, метки spam / ham, лицензия CC BY 4.0) удовлетворяет требованию к текстовому датасету: не менее 1 000 записей, чёткие метки, открытая лицензия. Набор BDD100K содержит кадры с рамками объектов: задача — детекция четырёх классов, а не только классификация изображений; выбрано 3 500 кадров, что выше порога в 3 000 экземпляров. Лицензия BDD100K допускает некоммерческое исследовательское использование, поэтому в архив сдачи входят только идентификаторы кадров и процедура получения.
-
-Для обоих наборов взят небольшой фрагмент, а не весь корпус: на очень большом наборе эффект обогащения был бы незаметен."""
-
-COLLECT_VOLUME = """Требование — от 50 до 100 новых экземпляров на каждый класс. Для текста собрано 167 SMS: 100 `ham` и 67 `spam`. Для кадров единица квоты — разный принятый кадр, содержащий класс; итог по классам приведён в таблице 4: от 50 до 66 кадров на каждый из четырёх классов, всего 79 кадров (25 собственных и 54 из Open Images)."""
-
-METRICS_AGREEMENT = r"""Согласие двух аннотаторов измеряется четырьмя способами, из которых подходят первые три: метки категориальные, непрерывных оценок нет, поэтому коэффициент внутриклассовой корреляции (ICC) не применялся.
-
-**Процент согласия** — доля экземпляров, получивших одинаковую метку: $P_o = \frac{1}{N}\sum_i [a_i = b_i]$.
-
-**κ Коэна** учитывает случайное совпадение: $\kappa = \frac{P_o - P_e}{1 - P_e}$, где $P_e$ — ожидаемая доля совпадений при независимом выборе меток с наблюдаемыми частотами. Значения 0,61–0,80 считают хорошим согласием, выше 0,80 — почти полным.
-
-**α Криппендорфа** работает с любым числом аннотаторов и пропусками: $\alpha = 1 - D_o / D_e$, где $D_o$ — наблюдаемое, $D_e$ — ожидаемое несовпадение; для двух аннотаторов и номинальной шкалы близка к κ.
-
-Для рамок на кадрах рамки двух аннотаторов сопоставляются по IoU ≥ 0,5, по сопоставленным рассчитывается F1 согласия; отдельно считается согласие по наличию класса на кадре."""
-
-TIME_NOTE = """Время разметки фиксировалось по аннотатору и этапу; затраты на получение данных, включая генерацию, приведены в таблице 28. Пробелы хронометража описаны в разделе 8.2."""
-
-SYNTH_OVERVIEW = """**Изображения.** Геометрические преобразования (поворот, отражение, масштаб, сдвиг), цветовые (яркость, контраст, насыщенность), смешивание изображений (MixUp, CutMix), политики RandAugment и AutoAugment, генеративные модели (GAN, VAE). Для детекции преобразование должно точно пересчитывать рамки; смешивание сцен и генеративные модели требуют дополнительной разметки.
-
-**Текст.** Синонимическая замена, обратный перевод, вставка, удаление и замена слов, генерация и перефразирование языковыми моделями. Для коротких разговорных SMS обратный перевод разрушает сокращения и смысл, а языковая модель сохраняет намерение сообщения.
-
-**Табличные данные** (в работе не использовались): SMOTE, ADASYN, вариационные автоэнкодеры, шумовые преобразования."""
-
-SYNTH_WHY = """Для кадров выбраны горизонтальное отражение, масштаб, сдвиг, яркость и контраст: рамки пересчитываются точно, метка не меняется, генерация занимает секунды. Повороты отвергнуты (рамка повёрнутого объекта становится неплотной), MixUp и CutMix смешивают сцены, генеративные модели требуют разметки сгенерированных кадров и вычислительного бюджета.
-
-Для SMS по результатам двух пилотов выбраны перефразирование моделью qwen3:8b (основной объём и лексическое разнообразие) и словарные замены эквивалентных слов (надёжная часть, близкая к оригиналу); обратный перевод отвергнут (из 40 проверенных пар принято 10), а модель llama3.2:3b искажала сообщения. Подробности и числа приведены в подразделе «Реализация генерации»."""
-
-METRICS_SYNTH = r"""**Перплексия** текста по языковой модели — $\mathrm{PPL} = \exp\!\big(-\frac{1}{n}\sum_i \log p(w_i \mid w_{<i})\big)$: чем она ниже, тем «типичнее» текст для модели. Для SMS со сленгом абсолютное значение высокое, поэтому сравнивается сдвиг относительно базы. Использована малая модель GPT-2 [11].
-
-**FID** — расстояние Фреше между гауссовыми приближениями признаков InceptionV3 двух наборов изображений: $\mathrm{FID} = \lVert \mu_1-\mu_2\rVert^2 + \mathrm{Tr}\big(\Sigma_1+\Sigma_2-2(\Sigma_1\Sigma_2)^{1/2}\big)$ [10]. Значение зависит от размера выборки, поэтому за точку отсчёта берётся расстояние между двумя непересекающимися выборками базы.
-
-**Критерий Колмогорова — Смирнова** сравнивает распределения двух выборок по максимальной разности эмпирических функций распределения, **критерий Манна — Уитни** — по рангам значений (сдвиг распределений). Применены к длине сообщения, перплексии, яркости кадра и числу объектов.
-
-**t-SNE** [20] отображает признаки в плоскость, сохраняя соседство точек; используется для визуального сравнения базы, реального дополнения и синтетики. Метод UMAP не применялся."""
-
-VARIANTS_NOTE = """Задание перечисляет шесть вариантов обучающего набора. Соответствие им режимов, выполненных в работе, показано в таблице 30. Варианты 3 и 6 в основной серии не запускались; результаты по ним в отчёте не приводятся."""
-
-VARIANTS_TABLE = """Таблица 30 — Соответствие вариантов задания режимам обучения
-
-| № | Вариант по заданию | Режим в работе | Состояние |
-|---|---|---|---|
-| 1 | без обогащения | `base` | выполнен |
-| 2 | с ручным обогащением | `real` | выполнен |
-| 3 | с синтетикой в объёме ручных данных (167 SMS, 79 кадров) | — | не запускался |
-| 4 | с совместным обогащением | `combined` (ручное + полная синтетика) | выполнен |
-| 5 | с синтетикой в полном объёме | `synthetic` | выполнен |
-| 6 | «полный набор» | — | не запускался |
-"""
-
-HYPER_TABLE = """Таблица 31 — Единые гиперпараметры обучения
-
-| Параметр | SMS | Детектор |
-|---|---|---|
-| Модель | TF-IDF (слова 1–2, символы 3–5) + SGDClassifier (log_loss) | YOLO11n, веса COCO |
-| Оптимизатор | SGD, alpha = 1e-4 | AdamW, lr0 = 0,001, линейный спад, без прогрева |
-| Размер пакета | 128 | 8 |
-| Бюджет обучения | 3 прохода по самому большому режиму | 3 эпохи, длина эпохи равна размеру режима `combined` |
-| Вход | — | 640 px |
-| Онлайн-аугментации | — | отключены (mosaic, mixup, отражения, HSV, масштаб) |
-| Порог классификации | 0,5 | — |
-| Random seed | 42 | 42 |
-| Основная метрика | F1 класса spam | mAP50–95 |
-"""
-
-SCREENSHOTS = [
-    ("01-projects", "Label Studio: проекты разметки (SMS, собственные фото, Open Images)"),
-    ("02-sms-config", "Label Studio: настройка интерфейса разметки SMS (классы spam и ham)"),
-    ("03-sms-list", "Label Studio: список заданий проекта SMS"),
-    ("04-sms-spam", "Label Studio: размеченное SMS класса spam"),
-    ("05-sms-ham", "Label Studio: размеченное SMS класса ham"),
-    ("06-photos-list", "Label Studio: список заданий проекта собственных фото"),
-    ("07-own-1", "Label Studio: рамки четырёх классов на собственном кадре (1)"),
-    ("07-own-2", "Label Studio: рамки четырёх классов на собственном кадре (2)"),
-    ("07-own-3", "Label Studio: рамки четырёх классов на собственном кадре (3)"),
-    ("08-openimages-1", "Label Studio: рамки на кадре Open Images (1)"),
-    ("08-openimages-2", "Label Studio: рамки на кадре Open Images (2)"),
-]
+# ---------------------------------------------------------------------------------------------------- numbers
+def f(x, d=3):
+    s = f"{float(x):.{d}f}".replace(".", ",").replace("-", "−")
+    return s
 
 
-def eda_text():
-    import pandas as pd
-    sms = pd.read_csv(ROOT / "manifests/sms/base.csv")
-    ln = sms["text"].str.len()
-    n, spam = len(sms), int((sms.label == "spam").sum())
-    med = {k: int(ln[sms.label == k].median()) for k in ("ham", "spam")}
-    bdd = pd.read_csv(ROOT / "manifests/road/base.csv")
-    light = bdd["lighting"].fillna("undefined").value_counts(normalize=True)
-    scene = bdd["scene"].fillna("undefined").value_counts(normalize=True)
-    f1 = lambda x: f"{x * 100:.1f}".replace(".", ",")
-    nb = lambda x: f"{x:,}".replace(",", "\u00a0")
-    return (
-        f"**Текст.** После маскирования контактов и удаления точных повторов остаётся {nb(n)} уникальных сообщений "
-        f"(`ham` — {nb(n - spam)}, `spam` — {nb(spam)}; доля спама {f1(spam / n)} %), пропусков в тексте и метках нет, "
-        f"конфликтов меток у одинаковых текстов нет (таблица 1). Классы несбалансированы, поэтому основная метрика — F1 класса spam, "
-        f"а не accuracy: постоянный ответ `ham` даёт около {(n - spam) / n * 100:.0f} %. Спам заметно длиннее обычных сообщений "
-        f"(медиана {med['spam']} против {med['ham']} символов, рисунок 14); близкие шаблоны рассылок объединены в группы, "
-        f"чтобы копии не попадали в обучение и проверку одновременно.\n\n"
-        f"**Изображения.** В выборке 3 500 кадров: покадровые рамки четырёх классов, из них кадров с классом `car` — 3 468, "
-        f"`traffic sign` — 2 888, `traffic light` — 1 959, `person` — 1 120 (таблица 2, рисунок 15). Выборка неоднородна по условиям: "
-        f"дневных кадров {f1(light.get('daytime', 0))} %, ночных {f1(light.get('night', 0))} %; наиболее частые сцены — "
-        + ", ".join(f"{k} ({f1(v)} %)" for k, v in scene.head(3).items())
-        + ". Рамок на кадр в среднем "
-        f"{bdd['boxes'].mean():.1f}".replace(".", ",") + ", распределение смещено вправо: большая часть объектов — мелкие. "
-        "Именно поэтому светофоры и пешеходы труднее для детектора при входе 640 px.\n\n"
-        "Сравнение распределений до и после обогащения (длины, перплексия, яркость, число объектов, t-SNE) приведено в разделе§4.\n\n"
-        "![Рисунок 14 — Разведочный анализ SMS: баланс классов и распределение длины сообщения](results/figures/eda_sms.png){width=100%}\n\n"
-        "![Рисунок 15 — Разведочный анализ BDD100K: классы, сцены, время суток, число рамок на кадр](results/figures/eda_road.png){width=100%}"
-    )
+def n(x):
+    return f"{int(round(float(x))):,}".replace(",", "\u00a0")
 
 
-# ----------------------------------------------------------------------------------------------------------------
-# slots of the template: (title, [keys of markdown sections | ("md", text)])
-# ----------------------------------------------------------------------------------------------------------------
-def slots(eda):
-    M = lambda t: ("md", t)
-    return [
-        ("Выбор и подготовка исходных датасетов (EDA)", [
-            ("Понятийный аппарат: ручное и искусственное обогащение данных", [M(CONCEPTS)]),
-            ("Описание табличного/текстового датасета", ["1.1"]),
-            ("Описание датасета изображений/аудио/видео/3D", ["1.2"]),
-            ("Разведочный анализ данных (EDA)", [M(eda)]),
-            ("Обоснование выбора датасетов", [M(JUSTIFY)]),
-        ]),
-        ("Сбор дополнительных данных вручную", [
-            ("Источники данных: URL, дата обращения, лицензия", ["2.1"]),
-            ("Процедура сбора и фиксации источников", ["2.2"]),
-            ("Объём собранных данных по классам", [M(COLLECT_VOLUME)]),
-        ]),
-        ("Разметка собранных данных", [
-            ("Разработка схемы разметки (codebook)", ["2.3"]),
-            ("Инструменты разметки и организация работы аннотаторов", ["2.4"]),
-            ("Метрики качества разметки", [M(METRICS_AGREEMENT)]),
-            ("Оценка согласованности аннотаторов", ["2.5", "5.1"]),
-            ("Фиксация времени, затраченного на разметку", [M(TIME_NOTE), "7.2"]),
-        ]),
-        ("Генерация синтетических данных", [
-            ("Обзор методов синтеза данных", [M(SYNTH_OVERVIEW)]),
-            ("Обоснование выбора методов аугментации", [M(SYNTH_WHY)]),
-            ("Реализация генерации", ["3.1", "3.2", "3.3"]),
-            ("Метрики качества синтетических данных", [M(METRICS_SYNTH)]),
-            ("Оценка качества синтетических данных", ["5.2", "5.3", "5.4"]),
-        ]),
-        ("Обучение моделей машинного обучения", [
-            ("Обоснование выбора моделей", ["1.3"]),
-            ("Единые гиперпараметры и фиксация random seed", ["4.2", M(HYPER_TABLE)]),
-            ("Эксперименты на разных вариантах датасетов ", ["4.1", M(VARIANTS_NOTE), M(VARIANTS_TABLE)]),
-            ("Протокол обучения и валидации", ["4.3", "4.4"]),
-        ]),
-        ("Сравнительный анализ качества и устойчивости обучения", [
-            ("Метрики качества на каждом варианте датасета", ["6.2", "6.5", "6.6"]),
-            ("Метрики устойчивости и разброс по фолдам", ["6.1"]),
-            ("Кривые обучения", ["6.3"]),
-            ("Тест на устойчивость к шуму и искажениям", ["6.4"]),
-            ("Анализ вычислительных затрат", ["7.1", "7.3"]),
-        ]),
-        ("Обсуждение ограничений и рекомендации", [
-            ("Возможные источники смещения и ограничения обобщения", ["8.2"]),
-            ("Рекомендации по практическому применению", ["8.1", "8.3"]),
-        ]),
-    ]
+def pct(x, d=1):
+    return f(100 * float(x), d) + "\u00a0%"
 
 
-def secmap(sl):
-    """old markdown section key -> new number in the template structure."""
-    m = {}
-    for i, (_, subs) in enumerate(sl, 1):
-        for j, (_, items) in enumerate(subs, 1):
-            for it in items:
-                if isinstance(it, str) and it not in m:
-                    m[it] = f"{i}.{j}"
-    m.update({"8": "7", "6": "6", "4": "5", "5": "4", "3": "4", "2": "2", "1": "1", "7": "6",
-              "4.4": m["4.3"], "3.1": m["3.1"], "7.4": "Г"})
-    return m
+def pval(p):
+    p = float(p)
+    return "< 0,001" if p < 0.001 else f(p, 3)
 
 
-# ----------------------------------------------------------------------------------------------------------------
-def filled_text(draft=False):
-    parts = sorted(SRC.glob("[0-9][0-9]-*.md"))
-    body = "\n\n".join(p.read_text(encoding="utf-8") for p in parts)
-    tokens = fill_tokens(draft)
-    values = {k: v for k, v in tokens.items() if k != "_N" and isinstance(v, str)}
-    text = body.replace("{{TOC}}", "")
-    for _ in range(2):
-        for k, v in values.items():
-            text = text.replace("{{" + k + "}}", v)
-    text = re.sub(r"\{\{N:([\w.]+)\}\}", lambda m: tokens["_N"][m.group(1)], text)
-    text = text.replace("p = < 0,001", "p < 0,001").replace("(p = < ", "(p < ").replace(" и < 0,001)", " и p < 0,001)")
+def rows(name):
+    with (R / name).open() as fh:
+        return list(csv.DictReader(fh))
+
+
+def load(name):
+    return json.loads((R / name).read_text())
+
+
+def table(name, caption, header, body, align=None):
+    align = align or ["---"] + ["---:"] * (len(header) - 1)
+    lines = [f"Таблица: {caption} {{#tab:{name}}}", "", "| " + " | ".join(header) + " |", "|" + "|".join(align) + "|"]
+    lines += ["| " + " | ".join(str(c) for c in r) + " |" for r in body]
+    return "\n".join(lines)
+
+
+def tokens():
+    T, V = {}, {}
+    cv = {(r["task"], r["mode"]): r for r in rows("cv_summary.csv")}
+    test = {(r["task"], r["mode"]): r for r in rows("final_test.csv")}
+    rob = {(r["task"], r["mode"], r["condition"]): r for r in rows("robustness.csv")}
+    metric = {"sms": "F1", "road": "mAP50–95"}
+    for task, key in (("sms", "S"), ("road", "R")):
+        body = []
+        for i, m in enumerate(MODES, 1):
+            if (task, m) not in cv or (task, m) not in test:
+                continue
+            c, t = cv[task, m], test[task, m]
+            V[f"{key}.cv.{m}"] = f(c["mean"], 4)
+            V[f"{key}.sd.{m}"] = f(c["std"], 4)
+            V[f"{key}.test.{m}"] = f(t["test"], 4)
+            V[f"{key}.d.{m}"] = f(t["diff_vs_base"], 4)
+            V[f"{key}.lo.{m}"] = f(t["diff_ci95_low"], 4)
+            V[f"{key}.hi.{m}"] = f(t["diff_ci95_high"], 4)
+            V[f"{key}.cvd.{m}"] = f(c["diff_vs_base_mean"], 4)
+            V[f"{key}.p.{m}"] = "—" if m == "base" else pval(c["paired_t_p"])
+            V[f"{key}.better.{m}"] = c["folds_better"] or "—"
+            body.append([f"{i}. {LABEL[m]}", f"{f(c['mean'], 4)} ± {f(c['std'], 4)}",
+                         "—" if m == "base" else f"{f(c['diff_vs_base_mean'], 4)} (p = {pval(c['paired_t_p'])}, {c['folds_better']} из 5)",
+                         f(t["test"], 4),
+                         "—" if m == "base" else f"{f(t['diff_vs_base'], 4)} [{f(t['diff_ci95_low'], 4)}; {f(t['diff_ci95_high'], 4)}]"])
+        T[f"{task}_scores"] = table(
+            f"{task}_scores", f"{metric[task]} для шести вариантов обучающей выборки" +
+            (" (F1 класса spam)" if task == "sms" else ""),
+            ["Вариант", "Кросс-валидация, среднее ± σ", "Разность с вариантом 1 на кросс-валидации",
+             "Тест", "Разность с вариантом 1 на тесте [95 % ДИ]"], body, ["---", "---:", "---:", "---:", "---:"])
+    conditions = {"sms": {"adjacent_letter_swap_0.05": "перестановки 5 %", "adjacent_letter_swap_0.1": "перестановки 10 %",
+                          "case_inversion_0.5": "регистр 50 %"},
+                  "road": {"brightness_0.75": "яркость ×0,75", "brightness_0.50": "яркость ×0,5",
+                           "blur_sigma1": "размытие σ = 1", "blur_sigma2": "размытие σ = 2"}}
+    for task, key in (("sms", "S"), ("road", "R")):
+        cond = conditions[task]
+        body = []
+        for i, m in enumerate(MODES, 1):
+            if (task, m, next(iter(cond))) not in rob:
+                continue
+            first = rob[task, m, next(iter(cond))]
+            line = [f"{i}. {LABEL[m]}", f(first["clean"], 4)]
+            for c in cond:
+                r = rob[task, m, c]
+                V[f"{key}.rob.{m}.{c}"] = f(r["distorted"], 4)
+                V[f"{key}.drop.{m}.{c}"] = pct(abs(float(r["relative_drop"])))
+                change = -float(r["relative_drop"])
+                line.append(f"{f(r['distorted'], 4)} ({'+' if change > 0 else ''}{pct(change)})")
+            body.append(line)
+        T[f"{task}_robust"] = table(f"{task}_robust", "Качество на исходном и искажённом тесте (в скобках — относительное изменение)",
+                                    ["Вариант", "Исходный тест", *cond.values()], body)
+    for task, key in (("sms", "S"), ("road", "R")):
+        for c in conditions[task]:
+            if (task, "base", c) in rob:
+                V[f"{key}.changed.{c}"] = rob[task, "base", c]["changed"].replace("/", " из ")
+
+    # composition of the six variants
+    size = {k: sum(1 for _ in open(ROOT / f"manifests/{k}", encoding="utf-8")) - 1 for k in
+            ("sms/real.csv", "road/real.csv", "sms/synthetic_final.csv", "road/synthetic_final.csv",
+             "sms/synthetic_small_final.csv", "road/synthetic_small_final.csv")}
+    dev = {"sms": 4125, "road": 3000}
+    add = {"base": (0, 0), "real": (1, 0), "synthetic_small": (0, "small"), "combined_small": (1, "small"),
+           "synthetic": (0, "full"), "combined": (1, "full")}
+    body = []
+    assignment = {"base": "без обогащения", "real": "с ручным обогащением",
+                  "synthetic_small": "с искусственным обогащением в объёме ручных данных",
+                  "combined_small": "с ручным и искусственным обогащением в объёме ручных данных",
+                  "synthetic": "с искусственным обогащением в полном объёме",
+                  "combined": "полный набор: ручное и всё искусственное обогащение"}
+    for i, m in enumerate(MODES, 1):
+        real, syn = add[m]
+        cells = []
+        for task in ("sms", "road"):
+            s = {0: 0, "small": size[f"{task}/synthetic_small_final.csv"], "full": size[f"{task}/synthetic_final.csv"]}[syn]
+            cells.append(n(dev[task] + real * size[f"{task}/real.csv"] + s))
+        body.append([str(i), assignment[m], f"`{m}`", *cells])
+    T["variants"] = table("variants", "Варианты обучающей выборки и их объём при итоговом обучении",
+                          ["№", "Вариант задания", "Режим", "Сообщений", "Кадров"], body, ["---:", "---", "---", "---:", "---:"])
+    V["sms.small_spam"] = str(sum(r["label"] == "spam" for r in rows("../manifests/sms/synthetic_small_final.csv")))
+
+    # costs
+    body = []
+    for r in rows("costs.csv"):
+        body.append(["SMS" if r["task"] == "sms" else "Детекция", f"{MODES.index(r['mode']) + 1}. {LABEL[r['mode']]}",
+                     f(r["mean_train_seconds"], 2 if r["task"] == "sms" else 0), n(r["max_peak_rss_mb"]),
+                     "—" if not r["max_peak_mps_mb"] else n(r["max_peak_mps_mb"])])
+        V[f"cost.{r['task']}.{r['mode']}"] = f(r["mean_train_seconds"], 2 if r["task"] == "sms" else 0)
+    T["costs"] = table("costs", "Время обучения и память (среднее по пяти разбиениям и итоговому запуску)",
+                       ["Задача", "Вариант", "Время обучения, с", "Память процесса, МБ", "Память GPU (MPS), МБ"], body)
+
+    # model choice
+    if (R / "model_choice_sms.csv").exists():
+        body = []
+        for r in rows("model_choice_sms.csv"):
+            V[f"choice.sms.{r['model']}"] = f(r["f1_mean"], 4)
+            body.append([r["model"], f"{f(r['f1_mean'], 4)} ± {f(r['f1_std'], 4)}", f(r["fit_seconds"], 3),
+                         "да" if r["probabilities"] == "True" else "нет", "да" if r["partial_fit"] == "True" else "нет"])
+        T["sms_choice"] = table("sms_choice", "Сравнение классификаторов SMS на пяти разбиениях исходной выборки",
+                                ["Модель", "F1 spam, среднее ± σ", "Обучение, с", "Вероятности", "Пошаговое обучение"], body)
+    if (R / "model_choice_road.csv").exists():
+        body = []
+        for r in rows("model_choice_road.csv"):
+            V[f"choice.road.{r['model']}.map"] = f(r["map50_95"], 4)
+            V[f"choice.road.{r['model']}.epoch"] = n(r["seconds_per_epoch"])
+            body.append([r["model"].upper().replace("YOLO11", "YOLO11"), f(r["parameters_m"], 1), f(r["map50_95"], 4),
+                         f(r["map50"], 4), n(r["seconds_per_epoch"]), f(r["eval_ms_per_frame"], 1)])
+        T["road_choice"] = table("road_choice", "Сравнение YOLO11n и YOLO11s на первом разбиении (3 эпохи, 640 px)",
+                                 ["Модель", "Параметров, млн", "mAP50–95", "mAP50", "Секунд на эпоху", "Оценка, мс/кадр"], body)
+
+    # extended run
+    long = load("road_long.json")
+    body = []
+    for m in ("base", "real", "synthetic", "combined"):
+        d = long[m]
+        V[f"long.{m}"] = f(d["test"], 4)
+        body.append([f"{MODES.index(m) + 1}. {LABEL[m]}", f(d["test"], 4),
+                     "—" if m == "base" else f"{f(d['diff'], 4)} [{f(d['diff_ci'][0], 4)}; {f(d['diff_ci'][1], 4)}]",
+                     f(d["ap_by_class"]["car"], 3), f(d["ap_by_class"]["person"], 3),
+                     f(d["ap_by_class"]["traffic light"], 3), f(d["ap_by_class"]["traffic sign"], 3)])
+    T["long"] = table("long", "Итоговое разбиение: 15 эпох, вход 960 px (mAP50–95 на тесте и AP по классам)",
+                      ["Вариант", "mAP50–95", "Разность с вариантом 1 [95 % ДИ]", "car", "person", "traffic light", "traffic sign"], body)
+    codex = load("codex_experiment.json")
+    V["codex.test"], V["codex.syn"] = f(codex["test_codex"], 4), f(codex["test_synthetic"], 4)
+    V["codex.cv"] = f(codex["cv_diff_mean"], 4)
+    V["codex.lo"], V["codex.hi"] = f(codex["cv_diff_ci95"][0], 4), f(codex["cv_diff_ci95"][1], 4)
+    V["codex.p"] = pval(codex["paired_t_p"])
+
+    # agreement
+    a = load("sms_agreement.json")
+    V["agr.sms.p"], V["agr.sms.k"], V["agr.sms.a"] = pct(a["percent_agreement"]), f(a["cohen_kappa"], 3), f(a["krippendorff_alpha"], 3)
+    c = a["confusion"]
+    T["sms_confusion"] = table("sms_confusion", "Метки двух аннотаторов SMS (строки — аннотатор 1, столбцы — аннотатор 2)",
+                               ["Аннотатор 1", "spam", "ham", "Всего"],
+                               [["spam", c["spam->spam"], c["spam->ham"], c["spam->spam"] + c["spam->ham"]],
+                                ["ham", c["ham->spam"], c["ham->ham"], c["ham->spam"] + c["ham->ham"]]])
+    p = load("photo_agreement.json")
+    V["agr.photo.f1"], V["agr.photo.p"], V["agr.photo.k"] = f(p["box_f1_agreement_iou50"], 3), pct(p["presence_percent_agreement"]), f(p["presence_cohen_kappa"], 3)
+    V["agr.photo.alpha"], V["agr.photo.trunc"] = f(p["presence_krippendorff_alpha"], 3), str(p["truncated_answers"])
+    body = [[k, v["boxes_annotator_1"], v["boxes_annotator_2"], v["matched_iou50"], f(v["f1_agreement"], 3), f(v["mean_iou_matched"], 3)]
+            for k, v in p["per_class"].items()]
+    T["photo_agreement"] = table("photo_agreement", "Согласие по рамкам на 79 кадрах (сопоставление при IoU ≥ 0,5)",
+                                 ["Класс", "Рамок у аннотатора 1", "Рамок у аннотатора 2", "Совпало", "F1 согласия", "Средний IoU совпавших"], body)
+    names = {"missed_small": "Пропуск мелкого объекта (короткая сторона < 20 px)", "missed_large": "Пропуск крупного объекта",
+             "boundary": "Сдвиг границ (IoU 0,1–0,5)", "class": "Другой класс", "extra": "Лишняя рамка аннотатора 2"}
+    d = {r["cls"]: r for r in rows("review/photo_disagreements.csv")}
+    T["disagree"] = table("disagree", "Типы расхождений в разметке кадров, число рамок",
+                          ["Тип", "car", "person", "traffic light", "traffic sign", "Всего"],
+                          [[names[t], *[d[c][t] for c in ("car", "person", "traffic light", "traffic sign", "всего")]] for t in names])
+    for t in names:
+        V[f"dis.{t}"] = d["всего"][t]
+    V["dis.extra_sign"] = d["traffic sign"]["extra"]
+    sms_dis = rows("review/sms_disagreements.csv")
+    T["sms_disagree"] = table("sms_disagree", "Разногласия при разметке SMS и принятые решения",
+                              ["id", "Источник", "Аннотатор 1", "Аннотатор 2", "Решение"],
+                              [[r["id"], r["source"], r["annotator_1"], r["annotator_2"], r["training_label"]] for r in sms_dis],
+                              ["---", "---", "---", "---", "---"])
+
+    # generated data quality
+    q = load("sms_synthetic_quality.json")
+    s = q["samples"]
+    body = [[name, n(s[k]["n"]), pct(s[k]["spam_share"]), f(s[k]["mean_chars"], 1), f(s[k]["perplexity_gpt2"], 1),
+             f(s[k]["type_token_ratio"], 3), pct(s[k]["share_words_unseen_in_base"])]
+            for name, k in (("Исходные", "base"), ("Ручное дополнение", "real"), ("Сгенерированные, всего", "synthetic"),
+                            ("в т. ч. перефразирование", "synthetic:llm-paraphrase"), ("в т. ч. словарные замены", "synthetic:dictionary-edit"))]
+    T["sms_quality"] = table("sms_quality", "Характеристики выборок сообщений",
+                             ["Выборка", "Сообщений", "Доля spam", "Средняя длина, симв.", "Перплексия GPT-2", "Доля уникальных слов", "Слова вне словаря исходных"], body)
+    for k in ("base", "real", "synthetic"):
+        V[f"ppl.{k}"] = f(s[k]["perplexity_gpt2"], 1)
+    tests = q["tests"]
+    body = []
+    for name, k in (("Исходные — ручное дополнение", "base_vs_real"), ("Исходные — сгенерированные", "base_vs_synthetic")):
+        for feat, fname in (("chars", "длина"), ("text_perplexity", "перплексия")):
+            t = tests[k][feat]
+            body.append([name, fname, f(t["median_a"], 1), f(t["median_b"], 1), f(t["ks_stat"], 3), pval(t["ks_p"]), pval(t["mannwhitney_p"])])
+    rq = load("road_synthetic_quality.json")
+    for name, k in (("Исходные — новые фото", "real"), ("Исходные — преобразованные", "synthetic")):
+        for feat, fname in (("brightness", "яркость"), ("objects_per_frame", "объектов на кадре")):
+            t = rq[feat][k]
+            body.append([name, fname, f(t["median_a"], 1), f(t["median_b"], 1), f(t["ks_stat"], 3), pval(t["ks_p"]), pval(t["mannwhitney_p"])])
+    T["tests"] = table("tests", "Сравнение распределений критериями Колмогорова — Смирнова и Манна — Уитни",
+                       ["Пара выборок", "Признак", "Медиана 1", "Медиана 2", "KS", "p (KS)", "p (Манн — Уитни)"], body,
+                       ["---", "---", "---:", "---:", "---:", "---:", "---:"])
+    V["fid.bb"], V["fid.bs"] = f(rq["fid_base_vs_base"], 2), f(rq["fid_base_vs_synthetic"], 2)
+    V["fid.br"], V["fid.bb79"] = f(rq["fid_base_vs_real"], 2), f(rq["fid_base_vs_base_at_real_size"], 2)
+    V["ks.ppl.p"] = pval(tests["base_vs_synthetic"]["text_perplexity"]["ks_p"])
+
+    syn = load("sms_synthesis.json")
+    rej = syn["rejected"]
+    reasons = {"identical to parent": "совпадает с исходным", "number changed": "изменено число",
+               "duplicate": "дубликат", "control token leaked": "служебный токен модели", "model commentary": "комментарий модели",
+               "placeholder changed": "изменено обозначение контакта", "length out of range": "длина вне диапазона"}
+    body = []
+    for key, ru in reasons.items():
+        body.append([ru, rej.get(f"llm-paraphrase: {key}", 0), rej.get(f"dictionary-edit: {key}", 0)])
+    body.append(["**Принято в пул**", syn["accepted_pool"]["llm-paraphrase"], syn["accepted_pool"]["dictionary-edit"]])
+    body.append(["Всего кандидатов", syn["candidates"]["llm-paraphrase"], syn["candidates"]["dictionary-edit"]])
+    T["sms_filter"] = table("sms_filter", "Отбор сгенерированных сообщений", ["Причина отказа", "Перефразирование", "Словарные замены"],
+                            [[a, n(b), n(c)] for a, b, c in body])
+    V["syn.llm"], V["syn.dict"] = n(syn["candidates"]["llm-paraphrase"]), n(syn["candidates"]["dictionary-edit"])
+    V["syn.llm_ok"], V["syn.dict_ok"] = n(syn["accepted_pool"]["llm-paraphrase"]), n(syn["accepted_pool"]["dictionary-edit"])
+    V["syn.near"] = n(syn["splits"]["fold1"]["near_duplicates_of_heldout"])
+    llm = load("sms_llm_timing.json")
+    V["llm.hours"] = f(llm["parents"] / llm["resumed_session_rate_msg_per_s"] / 3600, 1)
+    rs = load("road_synthesis.json")
+    V["road.redraws"], V["road.dropped"], V["road.gen_s"] = n(rs["redraws"]), n(rs["dropped_boxes"]), f(rs["generation_wall_seconds"], 1)
+
+    # EDA tables
+    audit = list(csv.reader(open(R / "eda/sms_audit.csv", encoding="utf-8")))
+    T["sms_audit"] = table("sms_audit", "Очистка корпуса SMS Spam Collection", ["Этап", "Всего", "ham", "spam", "Доля spam"],
+                           [[r[0], n(r[1]), n(r[2]), n(r[3]), f(r[4], 2) + "\u00a0%"] for r in audit[1:]])
+    words = list(csv.reader(open(R / "eda/sms_words.csv", encoding="utf-8")))[1:9]
+    T["sms_words"] = table("sms_words", "Слова с наибольшей разницей встречаемости в классах (доля сообщений, %)",
+                           ["Слово", "ham", "spam"], [[f"`{w}`", f(a, 1), f(b, 1)] for w, a, b, _ in words])
+    sig = {r[0]: r[1:] for r in list(csv.reader(open(R / "eda/sms_signals.csv", encoding="utf-8")))[1:]}
+    for k, name in (("Цифры", "digits"), ("Восклицание", "excl"), ("Капс", "caps"), ("Вопрос", "q")):
+        V[f"sig.{name}.ham"], V[f"sig.{name}.spam"] = f(sig[k][0], 1), f(sig[k][1], 1)
+    light = list(csv.reader(open(R / "eda/road_lighting.csv", encoding="utf-8")))[1:]
+    scene = list(csv.reader(open(R / "eda/road_scene.csv", encoding="utf-8")))[1:]
+    T["road_conditions"] = table("road_conditions", "Условия съёмки в выборке BDD100K",
+                                 ["Признак", "Значение", "Кадров", "Разработка, %", "Тест, %", "Медиана рамок"],
+                                 [["время суток", r[0], n(r[1]), f(r[2], 1), f(r[3], 1), f(r[4], 0)] for r in light] +
+                                 [["сцена", r[0], n(r[1]), f(r[2], 1), f(r[3], 1), f(r[4], 0)] for r in scene[:4]],
+                                 ["---", "---", "---:", "---:", "---:", "---:"])
+    cov = list(csv.reader(open(R / "eda/road_coverage.csv", encoding="utf-8")))[1:]
+    real = {r[0]: r for r in list(csv.reader(open(R / "eda/road_real.csv", encoding="utf-8")))[1:]}
+    boxes = {"car": 449, "person": 231, "traffic light": 200, "traffic sign": 344}
+    T["road_classes"] = table("road_classes", "Кадры с объектами каждого класса: исходная выборка и ручное дополнение",
+                              ["Класс", "Кадров BDD100K", "Доля, %", "Новых кадров", "Рамок на новых кадрах", "Доля после добавления, %"],
+                              [[r[0], n(r[1]), f(r[2], 1), real[r[0]][1], boxes[r[0]], f(real[r[0]][4], 1)] for r in cov])
+    return T, V
+
+
+# ---------------------------------------------------------------------------------------------------- text
+JOURNAL_TODO = "[[TODO: участник]]"
+
+
+def fill(text, T, V):
+    def tab(m):
+        return T[m.group(1)]
+
+    def include(m):
+        body = re.sub(r"^# .*\n", "", (ROOT / m.group(1)).read_text(encoding="utf-8"))
+        return re.sub(r"^#{2,4} (.+)$", r"**\1**", body, flags=re.M).strip()
+
+    text = re.sub(r"\{\{FILE:([\w./\-]+)\}\}", include, text)
+    text = re.sub(r"\{\{TAB:([\w]+)\}\}", tab, text)
+    missing = set()
+
+    def val(m):
+        if m.group(1) in ("PAGES", "FIGS", "TABS", "SRCS", "APPS"):
+            return m.group(0)
+        if m.group(1) not in V:
+            missing.add(m.group(1))
+            return "??"
+        return V[m.group(1)]
+
+    text = re.sub(r"\{\{([\w.\-]+)\}\}", val, text)
+    if missing:
+        print("missing tokens:", sorted(missing))
     return text
-
-
-def split_sections(text):
-    secs, key, buf = {}, None, []
-    def flush():
-        if key is not None:
-            secs[key] = "\n".join(buf).strip("\n")
-    for line in text.split("\n"):
-        m = re.match(r"^(#{1,2}) (.+)$", line)
-        if m:
-            flush()
-            title = m.group(2).strip()
-            n = re.match(r"^(\d+(?:\.\d+)?) ", title)
-            if n:
-                key = n.group(1)
-            elif title.startswith("ПРИЛОЖЕНИЕ "):
-                key = "П" + title.split()[1].rstrip(".")
-            else:
-                key = title
-            buf = []
-        else:
-            buf.append(line)
-    flush()
-    return secs
 
 
 def esc(s):
@@ -270,41 +332,59 @@ def esc(s):
     return s
 
 
-def convert_captions(md, refs):
-    """Tables: 'Таблица N — title' above a pipe table -> pandoc 'Table:' caption below; figures -> raw LaTeX.
-    Records the old numbers in document order to renumber in-text references."""
-    lines, out, i = md.split("\n"), [], 0
+def latexify(md):
+    """Report conventions -> pandoc markdown with raw LaTeX pieces."""
+    out, lines, i = [], md.split("\n"), 0
     while i < len(lines):
-        m = re.match(r"^Таблица (\d+) — (.+)$", lines[i])
-        if m and i + 2 < len(lines) and lines[i + 1] == "" and lines[i + 2].startswith("|"):
-            refs["table"].append(int(m.group(1)))
-            j = i + 2
-            while j < len(lines) and lines[j].startswith("|"):
+        line = lines[i]
+        m = re.match(r"^Таблица: (.+?) \{#(tab:[\w]+)\}\s*$", line)
+        if m:
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith("|"):
                 j += 1
-            out += lines[i + 2:j] + ["", "Table: " + m.group(2), ""]
-            i = j
+            k = j
+            while k < len(lines) and lines[k].startswith("|"):
+                k += 1
+            out += lines[j:k] + ["", f"Table: {m.group(1)} `\\label{{{m.group(2)}}}`{{=latex}}", ""]
+            i = k
             continue
-        f = re.match(r"^!\[Рисунок (\d+) — (.*?)\]\((.*?)\)(?:\{width=(\d+)%\})?\s*$", lines[i])
-        if f:
-            refs["figure"].append(int(f.group(1)))
-            path = f.group(3).replace("../../", "")
-            if path.startswith("screenshots/"):
-                path = "delivery/report/" + path
-            w = int(f.group(4) or 100) / 100
+        m = re.match(r"^!\[(.*)\]\((.+?)\)\{#(fig:[\w]+)(?: w=([\d.]+))?\}\s*$", line)
+        if m:
+            w = m.group(4) or "1"
+            cap = re.sub(r"\[\[TODO: (.+?)\]\]", r"\\todo{\1}", esc(m.group(1)))
             out += ["```{=latex}",
-                    r"\begin{figure}[htbp]\centering\includegraphics[width=%.2f\linewidth]{%s}\caption{%s}\end{figure}" % (w, path, esc(f.group(2))),
-                    "```"]
+                    "\\begin{figure}[!htbp]\\centering\\includegraphics[width=%s\\linewidth]{%s}\\caption{%s}\\label{%s}\\end{figure}"
+                    % (w, m.group(2), cap, m.group(3)), "```"]
             i += 1
             continue
-        out.append(lines[i])
+        out.append(line)
         i += 1
-    return "\n".join(out)
+    md = "\n".join(out)
+    md = re.sub(r"@((?:tab|fig|sec):[\w]+)", r"`\\ref{\1}`{=latex}", md)
+    md = re.sub(r"\[\[TODO: (.+?)\]\]", lambda m: "`\\todo{" + esc(m.group(1)) + "}`{=latex}", md)
+    return md.replace("\u202f", "\u00a0").replace("\u2011", "-")
+
+
+def widen_tables(text):
+    """Pipe-table column widths follow the dash counts of the separator line: make them follow content."""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if re.fullmatch(r"\|(\s*:?-+:?\s*\|)+", line.strip()) and i > 0 and lines[i - 1].startswith("|"):
+            j = i + 1
+            while j < len(lines) and lines[j].startswith("|"):
+                j += 1
+            cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in [lines[i - 1]] + lines[i + 1:j]]
+            seps = [c.strip() for c in line.strip().strip("|").split("|")]
+            width = [min(max(max(len(r[k]) if k < len(r) else 0 for r in cells), 10), 45) for k in range(len(seps))]
+            lines[i] = "|" + "|".join((":" if s.startswith(":") else "") + "-" * w + (":" if s.endswith(":") else "")
+                                      for s, w in zip(seps, width)) + "|"
+    return "\n".join(lines)
 
 
 def pandoc(md):
-    md = widen_tables(md)
-    r = subprocess.run(["pandoc", "-f", "markdown-smart+pipe_tables+raw_attribute+autolink_bare_uris+tex_math_dollars",
-                        "-t", "latex", "--wrap=none"], input=md, capture_output=True, text=True, check=True)
+    r = subprocess.run(["pandoc", "-f", "markdown-smart-citations+pipe_tables+raw_attribute+autolink_bare_uris+tex_math_dollars",
+                        "-t", "latex", "--wrap=none", "--top-level-division=section"],
+                       input=widen_tables(md), capture_output=True, text=True, check=True)
     tex = r.stdout
 
     def brk(m):
@@ -312,14 +392,9 @@ def pandoc(md):
     return re.sub(r"\\texttt\{((?:[^{}\\]|\\[^a-zA-Z])*)\}", brk, tex)
 
 
-def sec_body(secs, key, stages_cut=None):
-    t = secs[key]
-    return t
-
-
 PREAMBLE_EXTRA = r"""
 % ---------- added by delivery/build_latex.py ----------
-\usepackage{longtable,array,calc,etoolbox,caption,newunicodechar,amsmath}
+\usepackage{longtable,array,calc,etoolbox,caption,newunicodechar,amsmath,xcolor}
 \usepackage{xurl}
 \graphicspath{{../../}}
 \newcounter{none}
@@ -327,150 +402,68 @@ PREAMBLE_EXTRA = r"""
 \IfFontExistsTF{Menlo}{\setmonofont[Scale=0.82]{Menlo}}{\setmonofont[Scale=0.82]{TeX Gyre Cursor}}
 \newunicodechar{⌈}{\ensuremath{\lceil}}
 \newunicodechar{⌉}{\ensuremath{\rceil}}
+\newunicodechar{−}{\ensuremath{-}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
 \captionsetup[table]{name=Таблица,labelsep=endash,justification=raggedright,singlelinecheck=false,font=normalsize}
 \captionsetup[figure]{name=Рисунок,labelsep=endash,justification=centering,font=normalsize}
 \AtBeginEnvironment{longtable}{\small\singlespacing}
 \setlength{\emergencystretch}{3em}
+\setcounter{secnumdepth}{2}
 \sloppy
 \urlstyle{same}
 """
 
 
-def renumber(text, refs, secm):
-    tmap = {o: n for n, o in enumerate(refs["table"], 1)}
-    fmap = {o: n for n, o in enumerate(refs["figure"], 1)}
-    def tab(m):
-        return m.group(1) + " " + str(tmap.get(int(m.group(2)), m.group(2)))
-    def fig(m):
-        return m.group(1) + " " + str(fmap.get(int(m.group(2)), m.group(2)))
-    text = re.sub(r"(таблиц\w*) (\d+)", tab, text)
-    text = re.sub(r"(рисунк\w*) (\d+)", fig, text)
-    text = re.sub(r"((?:п\.|разделе|раздел|разделы|разделах)\s+)(\d+(?:\.\d+)?)",
-                  lambda m: m.group(1) + secm.get(m.group(2), m.group(2)), text)
-    text = text.replace("разделов 6–7", "разделов 4–6").replace("раздел Г", "приложение Г")
-    text = re.sub(r"(приложени[а-я]+ )([АБВ])\b", lambda m: m.group(1) + {"А": "А", "Б": "Г", "В": "Д"}[m.group(2)], text)
-    return text.replace("§", " ")
-
-
 def build(pages="XX"):
-    text = filled_text()
-    secs = split_sections(text)
-    sl = slots(eda_text())
-    secm = secmap(sl)
-
-    # appendix pieces
-    ai = secs["ПВ"]
-    m = re.search(r"\*\*Алгоритм разработки по этапам\*\*.*?(?=\n\*\*Решения участников)", ai, re.S)
-    stages = m.group(0)
-    ai = ai.replace(stages, "")
-    roles = secs["8.4"]
-
-    def items(keys):
-        out = []
-        for k in keys:
-            out.append(k[1] if isinstance(k, tuple) else secs[k])
-        return "\n\n".join(out)
-
-    refs = {"table": [], "figure": []}
-    body = []
-    flat = []  # (kind, title, md)
-    for i, (st, subs) in enumerate(sl, 1):
-        flat.append(("section", st, None))
-        for sub, keys in subs:
-            flat.append(("subsection", sub, items(keys)))
-    # appendices
-    shots = "\n\n".join(f"![Рисунок {20 + i} — {cap}](screenshots/{name}.png){{width=100%}}"
-                        for i, (name, cap) in enumerate(SCREENSHOTS, 1))
-    shot_intro = ("Скриншоты сделаны в Label Studio 1.23.2 после импорта готовых экспортов разметки. "
-                  "В проект SMS загружены 170 сообщений из 200: тексты SmishTank не воспроизводятся из-за условий распространения.")
-    libs = [l.strip() for l in (ROOT / "requirements.lock").read_text().splitlines() if l.strip() and not l.startswith("#")]
-    repo = (f"Репозиторий: <{REPO_URL}> (приватный; доступ предоставляется по запросу). В корне — `README.md` с описанием этапов, "
-            "единая точка входа `run.py`, протокол `configs/protocol.yaml`, код этапов `scripts/`, сборщик SMS `sms_collector/`, "
-            "манифесты данных `manifests/`, сводные результаты `results/`. Данные BDD100K и производные кадры в репозиторий не входят. "
-            "Основные библиотеки и фреймворки: Python 3.12, PyTorch (MPS), Ultralytics YOLO11, scikit-learn, pandas, NumPy, SciPy, "
-            "matplotlib, RapidFuzz, ImageHash, pytorch-fid, Label Studio, Ollama (qwen3:8b, qwen2.5vl:7b). Полный список версий:\n\n"
-            + ", ".join(f"`{l}`" for l in libs) + ".\n\n" + secs["7.4"])
-    apps = [
-        ("Приложение А. Codebook разметки", secs["ПА"]),
-        ("Приложение Б. Журнал учёта работ", "**Распределение работы в паре**\n\n" + roles + "\n\n" + stages),
-        ("Приложение В. Скриншоты инструментов разметки", shot_intro + "\n\n" + shots),
-        ("Приложение Г. Ссылка на репозиторий", repo + "\n\n" + secs["ПБ"]),
-        ("Приложение Д. Протокол общения с ЛЛМ", ai),
-    ]
-    full_md = "\n\n".join([x[2] for x in flat if x[2]] + [a[1] for a in apps] + [secs["ЗАКЛЮЧЕНИЕ"], secs["ВВЕДЕНИЕ"]])
-    # figure/table order for renumbering = order of appearance in the assembled report
-    order_md = "\n\n".join([secs["ВВЕДЕНИЕ"]] + [x[2] for x in flat if x[2]] + [secs["ЗАКЛЮЧЕНИЕ"]] + [a[1] for a in apps])
-    convert_captions(order_md, refs)
-    refs_final = refs
-
-    def conv(md):
-        md = renumber(md, refs_final, secm)
-        md = convert_captions(md, {"table": [], "figure": []})
-        md = md.replace("\u202f", "\u00a0").replace("\u2011", "-")
-        return pandoc(md)
-
-    # introduction
-    intro = secs["ВВЕДЕНИЕ"]
-    # abstract
-    abs_paras = [p for p in secs["РЕФЕРАТ"].split("\n\n") if p.strip()]
-    keywords = next(p for p in abs_paras if p.isupper() or p.startswith("ОБОГАЩЕНИЕ"))
-    abs_body = [p for p in abs_paras[2:] if p != keywords]
-    n_fig, n_tab = len(set(refs["figure"])), len(set(refs["table"]))
-    n_src = len(re.findall(r"^\d+\.\s", secs["СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ"], re.M))
-    abstract = (f"Отчёт содержит {pages} с., {n_fig} рис., {n_tab} табл., {n_src} источников, 5 приложений.\n\n"
-                + "\n\n".join(abs_body))
+    T, V = tokens()
+    md = fill(SRC.read_text(encoding="utf-8"), T, V)
+    head, body = md.split("<!-- body -->")
+    body, sources = body.split("<!-- sources -->")
+    sources, apps = sources.split("<!-- appendices -->")
+    n_fig = len(re.findall(r"^!\[", md, re.M))
+    n_tab = len(re.findall(r"^Таблица: ", md, re.M))
+    n_src = len(re.findall(r"^\d+\.\s", sources, re.M))
+    n_app = len(re.findall(r"^# ПРИЛОЖЕНИЕ", apps, re.M))
+    head = head.replace("{{PAGES}}", str(pages)).replace("{{FIGS}}", str(n_fig)).replace("{{TABS}}", str(n_tab))
+    head = head.replace("{{SRCS}}", str(n_src)).replace("{{APPS}}", str(n_app))
 
     tpl = TEMPLATE.read_text(encoding="utf-8")
-    head = tpl.split("% ============================================================\n% РЕФЕРАТ")[0]
-    head = re.sub(r"\\vspace\{1cm\}\s*\\vspace\{1cm\}",
-                  lambda _: "\\vspace{1cm}\n\n\\textbf{" + TOPIC + "}\n\n\\vspace{1cm}", head, count=1)
-    head = head.replace("\\begin{document}", PREAMBLE_EXTRA + "\n\\begin{document}", 1)
-
-    def sect(title, star=True):
-        return (f"\\section*{{{title}}}\n\\addcontentsline{{toc}}{{section}}{{{title}}}\n\n" if star else "")
-
-    tex = [head]
-    tex.append(sect("РЕФЕРАТ") + conv(abstract) + "\n\n\\noindent\\textbf{Ключевые слова:} " + esc(keywords.lower().capitalize().replace("sms", "SMS").replace("yolo11", "YOLO11").replace("tf-idf", "TF-IDF").replace("fid", "FID")) + ".\n\n\\newpage\n\\tableofcontents\n\\newpage\n")
-    tex.append(sect("ТЕРМИНЫ И ОПРЕДЕЛЕНИЯ") + conv(TERMS) + "\n\n\\newpage\n")
-    tex.append(sect("ПЕРЕЧЕНЬ СОКРАЩЕНИЙ И ОБОЗНАЧЕНИЙ") + conv(ABBR) + "\n\n\\newpage\n")
-    tex.append(sect("ВВЕДЕНИЕ") + conv(intro) + "\n")
-    for kind, title, md in flat:
-        if kind == "section":
-            tex.append(f"\\section{{{esc(title)}}}\n")
-        else:
-            tex.append(f"\\subsection{{{esc(title.strip())}}}\n" + conv(md) + "\n")
-    tex.append(sect("ЗАКЛЮЧЕНИЕ") + conv(secs["ЗАКЛЮЧЕНИЕ"]) + "\n")
-    bib = []
-    for line in re.findall(r"^\d+\.\s*(.+)$", secs["СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ"], re.M):
-        bib.append("\\bibitem{ref%d} %s" % (len(bib) + 1, pandoc(line).strip()))
-    tex.append("\\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}\n\\begin{thebibliography}{99}\n"
-               + "\n".join(bib) + "\n\\end{thebibliography}\n")
-    tex.append(sect("ПРИЛОЖЕНИЯ"))
-    for title, md in apps:
-        tex.append(f"\\clearpage\n\\section*{{{esc(title)}}}\n\\addcontentsline{{toc}}{{section}}{{{esc(title)}}}\n" + conv(md) + "\n")
-    tex.append("\\end{document}\n")
+    top = tpl.split("% ============================================================\n% РЕФЕРАТ")[0]
+    top = re.sub(r"\\vspace\{1cm\}\s*\\vspace\{1cm\}",
+                 lambda _: "\\vspace{1cm}\n\n\\textbf{" + TOPIC + "}\n\n\\vspace{1cm}", top, count=1)
+    top = top.replace("\\begin{document}", PREAMBLE_EXTRA + "\n\\begin{document}", 1)
+    front = pandoc(latexify(head))
+    bib = ["\\bibitem{ref%d} %s" % (k + 1, pandoc(line).strip())
+           for k, line in enumerate(re.findall(r"^\d+\.\s*(.+)$", sources, re.M))]
+    tex = [top, front.replace("\\section*", "\\newpage\n\\section*"),
+           "\\newpage\n", pandoc(latexify(body)).replace("\\section{", "\\newpage\n\\section{"),
+           "\\newpage\n\\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}\n"
+           "\\renewcommand{\\refname}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}\n\\begin{thebibliography}{99}\n" + "\n".join(bib) +
+           "\n\\end{thebibliography}\n",
+           pandoc(latexify(apps)).replace("\\section*", "\\clearpage\n\\section*"),
+           "\\end{document}\n"]
     OUT.mkdir(exist_ok=True)
     (OUT / "main.tex").write_text("\n".join(tex), encoding="utf-8")
-    return len(refs["figure"]), len(refs["table"])
+    todos = re.findall(r"\\todo\{(.+?)\}", "\n".join(tex))
+    (OUT / "todo.txt").write_text("\n".join(todos) + "\n", encoding="utf-8")
+    return n_fig, n_tab, len(todos)
 
 
 def find_xelatex():
-    for c in [shutil.which("xelatex"), *sorted(Path.home().glob("Library/TinyTeX/bin/*/xelatex")),
-              "/Library/TeX/texbin/xelatex"]:
+    for c in [shutil.which("xelatex"), *sorted(Path.home().glob("Library/TinyTeX/bin/*/xelatex")), "/Library/TeX/texbin/xelatex"]:
         if c and Path(c).exists():
             return str(c)
     return None
 
 
 def main():
-    print("figures, tables:", build())
+    print("figures, tables, todo:", build())
     xe = find_xelatex()
     if not xe:
         print("xelatex not found: main.tex written, PDF not built")
         return
-    env_path = str(Path(xe).parent)
     import os
-    env = {**os.environ, "PATH": env_path + ":" + os.environ["PATH"]}
+    env = {**os.environ, "PATH": str(Path(xe).parent) + ":" + os.environ["PATH"]}
     pages = "XX"
     for _ in range(3):
         r = subprocess.run([xe, "-interaction=nonstopmode", "-halt-on-error", "main.tex"], cwd=OUT, env=env,
@@ -481,7 +474,9 @@ def main():
         info = subprocess.run(["pdfinfo", str(OUT / "main.pdf")], capture_output=True, text=True).stdout
         pages = re.search(r"Pages:\s+(\d+)", info).group(1)
         build(pages)
-    print(OUT / "main.pdf", pages, "pages")
+    log = (OUT / "main.log").read_text(errors="ignore")
+    undefined = re.findall(r"Reference `([^']+)' on page \d+ undefined", log)
+    print(OUT / "main.pdf", pages, "pages; undefined refs:", sorted(set(undefined)) or "none")
 
 
 if __name__ == "__main__":
