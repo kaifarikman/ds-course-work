@@ -4,7 +4,7 @@
 
 # ПРИЛОЖЕНИЕ Б. Перечень запусков и команды воспроизведения
 
-Протокол: `configs/protocol.yaml`, SHA-256 `{{PROTOCOL_SHA}}`. Архивы данных: `sms.zip` (SHA-256 `{{SMS_ZIP_SHA}}`), `road.zip` (SHA-256 `{{ROAD_ZIP_SHA}}`).
+При запуске серии SHA-256 файла `configs/protocol.yaml` составлял `{{PROTOCOL_SHA}}`. После экспериментов в файле уточнили авторство разметки. Архивы данных: `sms.zip` (SHA-256 `{{SMS_ZIP_SHA}}`), `road.zip` (SHA-256 `{{ROAD_ZIP_SHA}}`).
 
 ```
 PYTHONPATH=scripts python scripts/train_sms.py --split <fold1..fold5|final> --mode <base|real|synthetic|combined>

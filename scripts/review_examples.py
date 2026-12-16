@@ -2,7 +2,7 @@
 from collections import Counter
 import random
 from PIL import Image
-from common import MANIFESTS, RESULTS, read_csv, save_csv
+from common import MANIFESTS, RESULTS, annotation_protocol, read_csv, save_csv
 
 def index(path):
     return {r['id']: r for r in read_csv(path)}
@@ -11,7 +11,9 @@ def main():
     out = RESULTS / 'review'
     out.mkdir(exist_ok=True)
     sms = MANIFESTS / 'sms'
+    reviewer = annotation_protocol()['synthetic']['reviewer']
     review = index(RESULTS / 'sms_synthetic_review.csv')
+    assert {r['reviewer'] for r in review.values()} == {reviewer}
     generated = index(sms / 'synthetic_final.csv')
     base = index(sms / 'base.csv')
     assert Counter(r['verdict'] for r in review.values()) == {'ok':42,'minor':5,'meaning-changed':3}
@@ -23,12 +25,12 @@ def main():
     real = index(sms / 'real.csv')
     excluded = index(sms / 'excluded.csv')
     conflicts = []
-    for r in read_csv(RESULTS / 'sms_second_annotation.csv'):
-        if r['annotator_1']==r['annotator_2']:
+    for r in read_csv(RESULTS / 'sms_qwen_annotation.csv'):
+        if r['manual_label']==r['qwen_label']:
             continue
         key = r['id']
         assert (key in real) != (key in excluded)
-        conflicts.append(dict(id=key, first=r['annotator_1'], second=r['annotator_2'],
+        conflicts.append(dict(id=key, manual_label=r['manual_label'], qwen_label=r['qwen_label'],
                               training_label=real.get(key,{}).get('label',''),
                               exclusion_reason=excluded.get(key,{}).get('reason','')))
     assert len(conflicts)==6
@@ -44,7 +46,7 @@ def main():
         page, line = divmod(i,5)
         pairs.append(dict(sheet=f'fold1-{page:02}.jpg', row=line+1, id=row['id'],
                           before=p['parent_boxes'], after=p['boxes'], flip=p['flip'],
-                          removed=int(p['parent_boxes'])-int(p['boxes'])))
+                          removed=int(p['parent_boxes'])-int(p['boxes']), reviewer=reviewer))
     save_csv(out/'road_pairs.csv',pairs)
     assert max(pairs,key=lambda p:p['removed'])['id']=='995059c3-a6cec6a6-s1'
     for pair in pairs:

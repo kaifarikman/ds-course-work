@@ -1,4 +1,4 @@
-id,annotator_1,annotator_2,agree,seconds_annotator_2
+id,manual_label,qwen_label,agree,qwen_seconds
 m0001,ham,ham,1,5.51
 m0002,ham,spam,0,0.365
 m0003,ham,ham,1,0.362

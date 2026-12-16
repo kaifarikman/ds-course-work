@@ -101,16 +101,14 @@ def polish(path):
 
 def build(text, name):
     text = widen_tables(text)
-    md = OUT / f"{name}.md"
-    md.write_text(text, encoding="utf-8")
+    # report.md is the source of the current LaTeX report. Feed this edition to pandoc on stdin.
     docx = OUT / f"{name}.docx"
-    subprocess.run(["pandoc", str(md), "-o", str(docx), "--reference-doc", str(OUT / "reference.docx"),
+    subprocess.run(["pandoc", "-o", str(docx), "--reference-doc", str(OUT / "reference.docx"),
                     "--resource-path", str(SRC), "-f", "markdown+pipe_tables+raw_attribute+implicit_figures"],
-                   check=True)
+                   input=text, text=True, check=True)
     polish(docx)
     subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(OUT), str(docx)],
                    check=True, capture_output=True)
-    md.unlink()
     return docx, OUT / f"{name}.pdf"
 
 

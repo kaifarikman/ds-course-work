@@ -84,7 +84,7 @@ def main():
         if line.startswith("| m"):
             for pid in re.findall(r'\bm\d{4}\b', line):
                 notes[pid] = line.split("|")[-2].strip()
-    for task in read_json(directory/"annotation/ai_annotations.json"):
+    for task in read_json(directory/"annotation/manual_annotations.json"):
         pid = task["data"]["pool_id"]
         annotation, = task["annotations"]
         result, = annotation["result"]
@@ -131,7 +131,7 @@ def main():
     save_csv(RESULTS/"annotation_audit.csv", audits)
     result = dict(raw_records=len(rows), exact_texts=len(unique), masked_texts=len(base),
                   raw_classes=Counter(r["label"] for r in rows), source_hashes=hashes,
-                  ai_annotations=len(extras), final_by_source=source_counts,
+                  manual_annotations=len(extras), final_by_source=source_counts,
                   disagreements=sum(r["prior"]!=r["final"] for r in audits),
                   accepted_real=counts, partitions=Counter(assignments.values()),
                   base_groups=len({r["group"] for r in base}))

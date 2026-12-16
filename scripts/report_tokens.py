@@ -42,7 +42,8 @@ def load(name):
     if name.endswith(".json"):
         return json.loads(path.read_text())
     with path.open() as fh:
-        return list(csv.DictReader(fh))
+        # This report covers the original four modes. Later runs also include two smaller additions.
+        return [row for row in csv.DictReader(fh) if "mode" not in row or row["mode"] in MODES]
 
 
 def table(caption, header, rows, align=None):
@@ -70,35 +71,35 @@ def agreement(T, N):
         return None
     N.update({"sms_kappa": f(sms["cohen_kappa"]), "sms_alpha": f(sms["krippendorff_alpha"]),
               "sms_agree": pct(sms["percent_agreement"]), "sms_items": str(sms["items"]),
-              "sms_a2_sec": f(sms["mean_seconds_annotator_2"], 2),
+              "sms_qwen_sec": f(sms["mean_qwen_seconds"], 2),
               "photo_box_f1": f(photo["box_f1_agreement_iou50"]), "photo_kappa": f(photo["presence_cohen_kappa"]),
               "photo_presence_agree": pct(photo["presence_percent_agreement"]),
-              "photo_a2_sec": f(photo["mean_seconds_annotator_2"], 1), "photo_frames": str(photo["frames"])})
+              "photo_qwen_sec": f(photo["mean_qwen_seconds"], 1), "photo_frames": str(photo["frames"])})
     if "presence_krippendorff_alpha" in photo:
         N["photo_alpha"] = f(photo["presence_krippendorff_alpha"])
     c = sms["confusion"]
-    out = ["## 2.5 Согласие аннотаторов", ""]
-    out.append(table(T("Согласие аннотаторов на 200 SMS пула"), ["Показатель", "Значение"], [
+    out = ["## 2.5 Согласие ручной разметки с Qwen", ""]
+    out.append(table(T("Согласие участников с Qwen на 200 SMS пула"), ["Показатель", "Значение"], [
         ["Процент согласия", pct(sms["percent_agreement"])],
         ["κ Коэна", f(sms["cohen_kappa"])],
         ["α Криппендорфа (номинальная)", f(sms["krippendorff_alpha"])],
         ["spam → spam / spam → ham", f'{c["spam->spam"]} / {c["spam->ham"]}'],
         ["ham → ham / ham → spam", f'{c["ham->ham"]} / {c["ham->spam"]}'],
-        ["Среднее время аннотатора 2 на сообщение, с", f(sms["mean_seconds_annotator_2"], 2)]]))
+        ["Среднее время ответа Qwen на сообщение, с", f(sms["mean_qwen_seconds"], 2)]]))
     rows = []
     for k in CLASSES:
         p = photo["per_class"][k]
-        rows.append([k, p["boxes_annotator_1"], p["boxes_annotator_2"], p["matched_iou50"],
-                     pct(p["share_of_a1_matched"]), f(p["f1_agreement"]), f(p["mean_iou_matched"], 2)])
+        rows.append([k, p["manual_box_count"], p["qwen_box_count"], p["matched_iou50"],
+                     pct(p["share_of_manual_matched"]), f(p["f1_agreement"]), f(p["mean_iou_matched"], 2)])
     out.append(table(T(f"Согласие рамок на {photo['frames']} реальных кадрах (сопоставление по IoU ≥ 0,5)"),
-                     ["Класс", "Рамок 1", "Рамок 2", "Совпало", "Доля рамок 1", "F1 согласия", "Средний IoU"], rows))
+                     ["Класс", "Участники", "Qwen", "Совпало", "Доля рамок участников", "F1 согласия", "Средний IoU"], rows))
     pres = [["Пар «кадр × класс»", photo["presence_items"]],
             ["Согласие наличия класса на кадре", pct(photo["presence_percent_agreement"])],
             ["κ Коэна по наличию класса", f(photo["presence_cohen_kappa"])]]
     if "presence_krippendorff_alpha" in photo:
         pres.append(["α Криппендорфа по наличию класса", f(photo["presence_krippendorff_alpha"])])
     pres += [["F1 согласия рамок по всем классам", f(photo["box_f1_agreement_iou50"])],
-             ["Среднее время аннотатора 2 на кадр, с", f(photo["mean_seconds_annotator_2"], 1)]]
+             ["Среднее время ответа Qwen на кадр, с", f(photo["mean_qwen_seconds"], 1)]]
     out.append(table(T("Согласие по наличию классов на кадрах"), ["Показатель", "Значение"], pres))
     out.append("{{AGREEMENT_TEXT}}")
     return "\n".join(out)
@@ -300,21 +301,21 @@ def costs(T, N):
 
 
 def data_costs(T, N):
-    oi = json.loads((ROOT / "data/photos/openimages/review_annotator1.json").read_text())
+    oi = json.loads((ROOT / "data/photos/openimages/manual_review.json").read_text())
     sms_s = load("sms_synthesis.json")
     llm = load("sms_llm_timing.json")
     ann_s, ann_p = load("sms_agreement.json"), load("photo_agreement.json")
     road_s = load("road_synthesis.json")
     rows = [["Реальные SMS: сбор", "сборщик, источники", "167 сообщений", "не хронометрировалось"],
-            ["Реальные SMS: разметка, аннотатор 1", "Claude", "200 сообщений", "не хронометрировалось"]]
+            ["Разметка реальных SMS", "Оба участника", "200 сообщений", "не хронометрировалось"]]
     if ann_s:
-        rows.append(["Реальные SMS: разметка, аннотатор 2", "qwen3:8b", f"{ann_s['items']} сообщений",
-                     f"{f(ann_s['mean_seconds_annotator_2'] * ann_s['items'] / 60, 1)} мин ({f(ann_s['mean_seconds_annotator_2'], 2)} с/шт.)"])
-    rows.append(["Кадры Open Images: проверка черновиков, аннотатор 1", "Claude", "51 кадр",
+        rows.append(["Независимая проверка SMS", "qwen3:8b", f"{ann_s['items']} сообщений",
+                     f"{f(ann_s['mean_qwen_seconds'] * ann_s['items'] / 60, 1)} мин ({f(ann_s['mean_qwen_seconds'], 2)} с/шт.)"])
+    rows.append(["Проверка черновиков Open Images", "Оба участника", "51 кадр",
                  f"{f(oi['review_seconds_total'] / 60, 1)} мин ({f(oi['review_seconds_total'] / 51, 1)} с/кадр)"])
     if ann_p:
-        rows.append(["Реальные кадры: разметка, аннотатор 2", "qwen2.5vl:7b", f"{ann_p['frames']} кадров",
-                     f"{f(ann_p['mean_seconds_annotator_2'] * ann_p['frames'] / 60, 1)} мин ({f(ann_p['mean_seconds_annotator_2'], 1)} с/кадр)"])
+        rows.append(["Независимая проверка кадров", "qwen2.5vl:7b", f"{ann_p['frames']} кадров",
+                     f"{f(ann_p['mean_qwen_seconds'] * ann_p['frames'] / 60, 1)} мин ({f(ann_p['mean_qwen_seconds'], 1)} с/кадр)"])
     if llm:
         wall_per_parent = 1 / llm["resumed_session_rate_msg_per_s"]
         hours = llm["parents"] * wall_per_parent / 3600
@@ -415,9 +416,9 @@ def provenance(T, N):
     a = load("audit.json")["sms"]
     rows = [[k, v.get("ham", 0), v.get("spam", 0)] for k, v in a["final_by_source"].items()]
     N["prov_disagree"] = str(a["disagreements"])
-    return (f"Метка источника (ham для NUS, spam для SmishTank и Mendeley) разошлась с итоговой меткой аннотатора "
-            f"в {a['disagreements']} из {a['ai_annotations']} случаев; такие сообщения разобраны по codebook и оставлены "
-            f"с меткой аннотатора (`results/annotation_audit.csv`).\n\n"
+    return (f"Метка источника (ham для NUS, spam для SmishTank и Mendeley) разошлась с меткой участников "
+            f"в {a['disagreements']} из {a['manual_annotations']} случаев; такие сообщения разобраны по codebook и оставлены "
+            f"с меткой участников (`results/annotation_audit.csv`).\n\n"
             + table(T("Итоговые метки пула SMS по источникам"), ["Источник", "ham", "spam"], rows))
 
 
@@ -503,7 +504,7 @@ def fill_tokens(draft=False):
             raise ValueError(f"runs used different protocol versions: {shas}")
     tok["CODEBOOK"] = codebook()
     tok["AI_PROTOCOL"] = ai_protocol()
-    tok["PROTOCOL_SHA"] = sha(ROOT / "configs/protocol.yaml")
+    tok["PROTOCOL_SHA"] = next(iter(shas)) if ri else sha(ROOT / "configs/protocol.yaml")
     for name in ("sms", "road"):
         h = sha(ROOT / f"delivery/{name}.zip")
         if h:

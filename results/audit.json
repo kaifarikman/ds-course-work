@@ -13,7 +13,7 @@
       "data/sms/raw/smishtank/20261023T015956Z/getsmish.json": "58c4dccc1810871dde884b7209ce158fef9fa96c8b923609d01c2e3b944220ea",
       "data/sms/raw/uci_codesignal/20261023T015952Z/sms-spam-collection.csv": "02036afebc8c1b3e034f9dded2dbb15974048aa5e733f564b7b9991e70fa8b97"
     },
-    "ai_annotations": 200,
+    "manual_annotations": 200,
     "final_by_source": {
       "nus": {
         "ham": 100

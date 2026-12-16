@@ -13,6 +13,12 @@ RESULTS = ROOT / "results"
 CLASSES = ("car", "person", "traffic light", "traffic sign")
 
 
+def annotation_protocol():
+    """Manual annotators, the independent model check and synthetic data review."""
+    import yaml
+    return yaml.safe_load((ROOT / "configs/protocol.yaml").read_text(encoding="utf-8"))["annotation"]
+
+
 def sha256(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()

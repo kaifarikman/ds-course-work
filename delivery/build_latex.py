@@ -194,19 +194,19 @@ def tokens():
     a = load("sms_agreement.json")
     V["agr.sms.p"], V["agr.sms.k"], V["agr.sms.a"] = pct(a["percent_agreement"]), f(a["cohen_kappa"], 3), f(a["krippendorff_alpha"], 3)
     c = a["confusion"]
-    T["sms_confusion"] = table("sms_confusion", "Метки двух аннотаторов SMS (строки — аннотатор 1, столбцы — аннотатор 2)",
-                               ["Аннотатор 1", "spam", "ham", "Всего"],
+    T["sms_confusion"] = table("sms_confusion", "Метки SMS (строки — общая разметка двух участников, столбцы — Qwen3:8B)",
+                               ["Участники", "spam", "ham", "Всего"],
                                [["spam", c["spam->spam"], c["spam->ham"], c["spam->spam"] + c["spam->ham"]],
                                 ["ham", c["ham->spam"], c["ham->ham"], c["ham->spam"] + c["ham->ham"]]])
     p = load("photo_agreement.json")
     V["agr.photo.f1"], V["agr.photo.p"], V["agr.photo.k"] = f(p["box_f1_agreement_iou50"], 3), pct(p["presence_percent_agreement"]), f(p["presence_cohen_kappa"], 3)
     V["agr.photo.alpha"], V["agr.photo.trunc"] = f(p["presence_krippendorff_alpha"], 3), str(p["truncated_answers"])
-    body = [[k, v["boxes_annotator_1"], v["boxes_annotator_2"], v["matched_iou50"], f(v["f1_agreement"], 3), f(v["mean_iou_matched"], 3)]
+    body = [[k, v["manual_box_count"], v["qwen_box_count"], v["matched_iou50"], f(v["f1_agreement"], 3), f(v["mean_iou_matched"], 3)]
             for k, v in p["per_class"].items()]
     T["photo_agreement"] = table("photo_agreement", "Согласие по рамкам на 79 кадрах (сопоставление при IoU ≥ 0,5)",
-                                 ["Класс", "Рамок у аннотатора 1", "Рамок у аннотатора 2", "Совпало", "F1 согласия", "Средний IoU совпавших"], body)
+                                 ["Класс", "Рамок у участников", "Рамок у Qwen", "Совпало", "F1 согласия", "Средний IoU совпавших"], body)
     names = {"missed_small": "Пропуск мелкого объекта (короткая сторона < 20 px)", "missed_large": "Пропуск крупного объекта",
-             "boundary": "Сдвиг границ (IoU 0,1–0,5)", "class": "Другой класс", "extra": "Лишняя рамка аннотатора 2"}
+             "boundary": "Сдвиг границ (IoU 0,1–0,5)", "class": "Другой класс", "extra": "Лишняя рамка Qwen"}
     d = {r["cls"]: r for r in rows("review/photo_disagreements.csv")}
     T["disagree"] = table("disagree", "Типы расхождений в разметке кадров, число рамок",
                           ["Тип", "car", "person", "traffic light", "traffic sign", "Всего"],
@@ -216,8 +216,8 @@ def tokens():
     V["dis.extra_sign"] = d["traffic sign"]["extra"]
     sms_dis = rows("review/sms_disagreements.csv")
     T["sms_disagree"] = table("sms_disagree", "Разногласия при разметке SMS и принятые решения",
-                              ["id", "Источник", "Аннотатор 1", "Аннотатор 2", "Решение"],
-                              [[r["id"], r["source"], r["annotator_1"], r["annotator_2"], r["training_label"]] for r in sms_dis],
+                              ["id", "Источник", "Участники", "Qwen3:8B", "Решение"],
+                              [[r["id"], r["source"], r["manual_label"], r["qwen_label"], r["training_label"]] for r in sms_dis],
                               ["---", "---", "---", "---", "---"])
 
     # generated data quality
@@ -365,6 +365,21 @@ def latexify(md):
     return md.replace("\u202f", "\u00a0").replace("\u2011", "-")
 
 
+# Keep dates, frame IDs and author names in their own columns in the printed report.
+TABLE_WIDTHS = {
+    ("Задача", "Вариант"): [12, 29, 18, 20, 21],
+    ("Вариант", "mAP50–95"): [22, 12, 25, 9, 9, 12, 11],
+    ("Дата", "Исполнитель"): [14, 17, 22, 13, 14, 20],
+    ("Дата", "Этап"): [13, 17, 24, 23, 23],
+    ("Кадр", "Тип расхождения"): [12, 16, 26, 23, 23],
+    ("id", "Ситуация"): [9, 32, 10, 29, 20],
+    ("Источник", "Адрес"): [17, 27, 15, 22, 19],
+    ("Выборка", "Сообщений"): [23, 14, 9, 12, 14, 14, 14],
+    ("№", "Вариант задания"): [7, 42, 21, 16, 14],
+    ("Пример", "Исходное сообщение"): [12, 29, 30, 29],
+}
+
+
 def widen_tables(text):
     """Pipe-table column widths follow the dash counts of the separator line: make them follow content."""
     lines = text.split("\n")
@@ -376,6 +391,7 @@ def widen_tables(text):
             cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in [lines[i - 1]] + lines[i + 1:j]]
             seps = [c.strip() for c in line.strip().strip("|").split("|")]
             width = [min(max(max(len(r[k]) if k < len(r) else 0 for r in cells), 10), 45) for k in range(len(seps))]
+            width = TABLE_WIDTHS.get(tuple(cells[0][:2]), width)
             lines[i] = "|" + "|".join((":" if s.startswith(":") else "") + "-" * w + (":" if s.endswith(":") else "")
                                       for s, w in zip(seps, width)) + "|"
     return "\n".join(lines)
@@ -388,7 +404,7 @@ def pandoc(md):
     tex = r.stdout
 
     def brk(m):
-        return "\\texttt{" + re.sub(r"(/|\\_|\.|,|=|:)", r"\1\\allowbreak{}", m.group(1)) + "}"
+        return "\\texttt{" + re.sub(r"(/|\\_|\.|,|=|:|-)", r"\1\\allowbreak{}", m.group(1)) + "}"
     return re.sub(r"\\texttt\{((?:[^{}\\]|\\[^a-zA-Z])*)\}", brk, tex)
 
 
@@ -445,7 +461,7 @@ def build(pages="XX"):
     OUT.mkdir(exist_ok=True)
     (OUT / "main.tex").write_text("\n".join(tex), encoding="utf-8")
     todos = re.findall(r"\\todo\{(.+?)\}", "\n".join(tex))
-    (OUT / "todo.txt").write_text("\n".join(todos) + "\n", encoding="utf-8")
+    (OUT / "todo.txt").write_text("".join(t + "\n" for t in todos), encoding="utf-8")
     return n_fig, n_tab, len(todos)
 
 

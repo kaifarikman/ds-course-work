@@ -23,8 +23,13 @@ SMS_SOURCES = """# Источники SMS (дата обращения 23.10.202
 | SMS Phishing Dataset (Mishra, Soni), Mendeley Data | https://data.mendeley.com/datasets/f45bkkt8pr | CC BY 4.0 | снимок архива, spam-дополнение |
 | SmishTank (Timko, Rahman) | https://smishtank.com | условия передачи не указаны | не включён; 30 размеченных сообщений исключены |
 
+Аннотатор № 1 — Амир Князев, аннотатор № 2 — Егор Барышников.
+В `annotation/manual_annotations.json` хранится общая ручная разметка двух участников.
+Её сравнили с независимыми ответами Qwen3:8B в `quality/sms_qwen_annotation.csv`.
+
 Синтетические SMS (`manifests/synthetic_*.csv`) созданы локальной моделью qwen3:8b (Ollama) и словарными заменами
-из обучающих SMS соответствующего разбиения; поле `parent` указывает исходное сообщение.
+из обучающих SMS соответствующего разбиения. Метка наследуется от исходного сообщения (`parent`).
+Модель Qwen проверила 50 пар сообщений (`quality/sms_synthetic_review.csv`).
 """
 
 ROAD_README = """# Набор дорожных кадров
@@ -35,10 +40,15 @@ ROAD_README = """# Набор дорожных кадров
   скрипт сверяет SHA-256 каждого кадра с `base.csv`.
 * `manifests/synthetic_pool.csv`, `synthetic_<split>.csv` — 6 000 производных кадров (родитель, seed, параметры,
   SHA-256 пикселей) и выборка 3 500 на разбиение; восстанавливаются детерминированно `scripts/synthesize_road.py`.
+Аннотатор № 1 — Амир Князев, аннотатор № 2 — Егор Барышников.
+Оба участника вручную проверили и исправили рамки. Их общая разметка хранится в файлах `manual_annotations.json`.
+
 * `real/own/` — собственные фотографии (авторы — участники пары), экспорт разметки Label Studio, YOLO-метки.
 * `real/openimages/` — 55 фотографий Open Images V7 (лицензия CC BY 2.0, автор и страница каждой фотографии в
-  `attribution.csv`), экспорт разметки, решения аннотатора 1, YOLO-метки. Принятые кадры — `manifests/real.csv`.
-* `annotation/` — инструкция (codebook), ответы аннотатора 2 и метрики согласия.
+  `attribution.csv`), экспорт разметки, правки участников, YOLO-метки. Принятые кадры — `manifests/real.csv`.
+* `annotation/` — инструкция (codebook).
+* `quality/` — независимые ответы Qwen2.5-VL:7B и метрики согласия с разметкой участников.
+Qwen проверила 40 пар исходных и преобразованных кадров (`quality/road_pairs.csv`).
 Классы YOLO: 0 car, 1 person, 2 traffic light, 3 traffic sign.
 """
 
@@ -76,7 +86,7 @@ def redacted_annotation():
     writer.writeheader()
     writer.writerows(rows)
     files = {"annotation/provenance.csv": out.getvalue()}
-    for name in ("pool.json", "ai_annotations.json"):
+    for name in ("pool.json", "manual_annotations.json"):
         tasks = json.loads((folder / name).read_text(encoding="utf-8"))
         for t in tasks:
             if t["data"]["pool_id"] in secret:
@@ -98,7 +108,7 @@ def main():
     for sub in ("uci_codesignal", "nus", "mendeley"):
         sms.update(tree(f"data/sms/raw/{sub}", f"raw/{sub}"))
     sms["annotation/codebook.md"] = ROOT / "docs/annotation-codebook.md"
-    for f in ("sms_second_annotation.csv", "sms_agreement.json", "sms_synthesis.json", "sms_synthetic_review.csv",
+    for f in ("sms_qwen_annotation.csv", "sms_agreement.json", "sms_synthesis.json", "sms_synthetic_review.csv",
               "sms_synthetic_quality.json"):
         if (ROOT / "results" / f).exists():
             sms[f"quality/{f}"] = ROOT / "results" / f
@@ -110,8 +120,9 @@ def main():
     road.update(tree("data/derived/own/labels", "real/own/labels_yolo"))
     road.update(tree("data/photos/openimages", "real/openimages"))
     road.update(tree("data/derived/openimages/labels", "real/openimages/labels_yolo"))
+    road["quality/road_pairs.csv"] = ROOT / "results/review/road_pairs.csv"
     road["annotation/codebook.md"] = ROOT / "docs/annotation-codebook.md"
-    for f in ("photo_second_annotation.csv", "photo_agreement.json", "road_synthesis.json", "road_coverage.csv",
+    for f in ("photo_qwen_annotation.csv", "photo_agreement.json", "road_synthesis.json", "road_coverage.csv",
               "road_synthetic_quality.json", "openimages_audit.json"):
         if (ROOT / "results" / f).exists():
             road[f"quality/{f}"] = ROOT / "results" / f

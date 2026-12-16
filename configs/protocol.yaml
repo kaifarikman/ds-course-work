@@ -12,8 +12,17 @@ modes:
 - synthetic
 - combined
 model_status: proposed_by_pair_used_without_instructor_confirmation
-annotation: 'annotator 1: Claude (codebook, review); annotator 2: independent blind
-  local model (qwen3:8b for SMS, qwen2.5vl:7b for boxes)'
+annotation:
+  manual:
+    annotator_1: Амир Князев
+    annotator_2: Егор Барышников
+  independent_check:
+    sms: qwen3:8b
+    photos: qwen2.5vl:7b
+  synthetic:
+    reviewer: Qwen
+    sms_labels: inherited from parent SMS
+    photo_boxes: transformed from parent boxes
 photo_quota_unit: distinct_accepted_frames_per_class
 sms:
   model: TF-IDF word (1,2) and char_wb (3,5) + SGDClassifier

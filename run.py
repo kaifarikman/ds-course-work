@@ -52,8 +52,8 @@ STAGES = {
     "synth-small": ("Варианты 3 и 4: подвыборки сгенерированных данных в объёме ручного дополнения",
                     [script("make_small_synthetic")]),
     # --- 3. разметка и качество ---
-    "annotate": ("Вторые аннотаторы SMS и фото, согласие (нужен Ollama)",
-                 [script("second_annotator_sms"), script("second_annotator_photos")]),
+    "annotate": ("Сравнение ручной разметки двух участников с ответами Qwen (нужен Ollama)",
+                 [script("qwen_check_sms"), script("qwen_check_photos")]),
     "quality": ("Качество синтетики: перплексия, FID, распределения, t-SNE",
                 [script("synthetic_quality", "sms"), script("synthetic_quality", "road")]),
     # --- 4. обучение ---
