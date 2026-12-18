@@ -156,7 +156,26 @@ def evaluate(weights, val_list, directory, name, imgsz, device):
     )
 
 
-def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
+def control_ready(directory, expected, epoch, evaluation):
+    try:
+        metrics = json.loads((directory / "metrics.json").read_text())
+        metrics.setdefault("init", "coco")
+        if "imgsz" not in metrics:
+            metrics["imgsz"] = yaml.safe_load((directory / "detector/args.yaml").read_text())["imgsz"]
+        return (
+            all(metrics[key] == value for key, value in expected.items())
+            and (directory / "train.txt").read_text().splitlines() == epoch
+            and (directory / "val.txt").read_text().splitlines() == evaluation
+            and metrics["weights_sha256"] == sha256(directory / "detector/weights/last.pt")
+            and len((directory / "curve.csv").read_text().splitlines()) == expected["epochs"] + 1
+            and all(math.isfinite(metrics["clean"][key]) for key in ("map50", "map50_95"))
+            and metrics["train_seconds"] > 0
+        )
+    except (OSError, KeyError, ValueError, TypeError, yaml.YAMLError):
+        return False
+
+
+def run(split, mode, device, epochs=None, imgsz=None, labels="manual", scratch=False, coco_control=False):
     cfg = protocol()
     s = dict(cfg["road"]["series"])
     extended = epochs is not None or imgsz is not None  # побочный эксперимент с большим бюджетом: своя папка запусков
@@ -164,15 +183,35 @@ def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
     s["image_size"] = imgsz or s["image_size"]
     epoch, evaluation, unique = lists(split, mode, cfg, labels)
     root = "runs/road_long" if extended else ("runs/road_codex" if mode == "codex" else "runs/road")
+    init = "scratch" if scratch else "coco"
+    control = scratch or coco_control
+    if control:
+        root = f"runs/road_{init}"
     if labels == "averaged":
         root += "_averaged"
     directory = ROOT / root / split / mode
-    if (directory / "metrics.json").exists():
+    if control:
+        expected = dict(init=init, imgsz=s["image_size"], epochs=s["epochs"], split=split, mode=mode,
+                        labels=labels, device=device, protocol_sha256=sha256(PROTOCOL_PATH), batch=s["batch"])
+        candidates = [directory, *sorted(directory.parent.glob(f"{mode}-retry-*"))]
+        if coco_control and labels == "manual":
+            candidates.append(ROOT / "runs/road_long" / split / mode)
+        for candidate in candidates:
+            if control_ready(candidate, expected, epoch, evaluation):
+                print("done", candidate)
+                return
+        index = 0
+        while directory.exists():
+            index += 1
+            directory = directory.with_name(f"{mode}-retry-{index}")
+        directory.mkdir(parents=True)
+    elif (directory / "metrics.json").exists():
         print("done", directory)
         return
-    if directory.exists():
-        shutil.rmtree(directory)
-    directory.mkdir(parents=True)
+    else:
+        if directory.exists():
+            shutil.rmtree(directory)
+        directory.mkdir(parents=True)
     (directory / "train.txt").write_text("\n".join(epoch) + "\n")
     # финальные модели мониторятся на фиксированной части разработки; тест оценивается один раз после обучения
     monitor = evaluation if split != "final" else epoch[:200]
@@ -180,10 +219,10 @@ def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
     (directory / "dataset.yaml").write_text(
         yaml.safe_dump({"path": str(directory), "train": "train.txt", "val": "val.txt", "names": list(CLASSES)})
     )
-    if sha256(WEIGHTS) != cfg["road"]["initial_weights_sha256"]:
+    if not scratch and sha256(WEIGHTS) != cfg["road"]["initial_weights_sha256"]:
         raise ValueError(f"{WEIGHTS}: контрольная сумма начальных весов не совпала с протоколом")
     memory = []
-    model = YOLO(str(WEIGHTS))
+    model = YOLO("yolo11n.yaml") if scratch else YOLO(str(WEIGHTS))
 
     def sample(trainer):
         if device == "mps":
@@ -192,6 +231,7 @@ def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
     model.add_callback("on_train_batch_end", sample)
     start = time.perf_counter()
     model.train(
+        **({"pretrained": False} if scratch else {}),
         data=str(directory / "dataset.yaml"),
         project=str(directory),
         name="detector",
@@ -259,6 +299,8 @@ def run(split, mode, device, epochs=None, imgsz=None, labels="manual"):
             evaluation if condition == "clean" else [str(ROBUST / condition / "images" / os.path.basename(f)) for f in evaluation]
         )
         result[condition] = evaluate(weights, files, directory, condition, s["image_size"], device)
+    if control:
+        result.update(init=init, imgsz=s["image_size"])
     save_json(directory / "metrics.json", result)
     print(json.dumps({k: v for k, v in result.items() if k != "clean"}, default=str)[:400])
     print("clean", result["clean"])
@@ -272,5 +314,8 @@ if __name__ == "__main__":
     parser.add_argument("--imgsz", type=int)
     parser.add_argument("--device", choices=["mps", "cpu"], default="mps")
     parser.add_argument("--labels", choices=["manual", "averaged"], default="manual")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--scratch", action="store_true")
+    group.add_argument("--coco-control", action="store_true")
     args = parser.parse_args()
-    run(args.split, args.mode, args.device, args.epochs, args.imgsz, args.labels)
+    run(**vars(args))

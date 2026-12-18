@@ -44,6 +44,15 @@ def train(task, out, extra=(), splits=SPLITS, modes=MODES):
 
 # Этап: (описание, список команд или (команда, файл-признак готовности))
 STAGES = {
+    "road-scratch": (
+        "YOLO11n на fold1 с нуля и с весами COCO",
+        [
+            script("training.train_road", "--split", "fold1", "--mode", mode, "--epochs", "30",
+                   "--imgsz", "640", "--device", "mps", "--labels", "manual", flag)
+            for mode in ("base", "combined")
+            for flag in ("--scratch", "--coco-control")
+        ],
+    ),
     # --- 1. данные ---
     "data-sms": ("Аудит SMS, разбиения на фолды", [script("prepare.prepare_sms")]),
     "data-bdd": ("Выборка BDD100K 3000+500, YOLO-метки (нужны кадры BDD100K и сеть)", [script("prepare.prepare_bdd")]),
