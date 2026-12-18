@@ -102,9 +102,81 @@ def summary(df, folder):
     print(pd.DataFrame(rows).to_string())
 
 
+def controls():
+    """Five-fold interventions, keeping the optimizer budget and original validation sets fixed."""
+    from coursework.training.train_sms import run
+
+    experiments = [
+        ("size", 5572, {}), *[("size", n, {"synthetic_limit": n}) for n in (3000, 1500, 500)],
+        *[("weight", w, {"synthetic_weight": w}) for w in (0.25, 0.5)],
+        ("batch", "stratified", {"stratified": True}),
+    ]
+    baseline = pd.read_csv(RESULTS / "sms_diagnostics/steps.csv")
+    frames = []
+    for experiment, value, options in experiments:
+        for i in range(1, 6):
+            if not options:
+                data = baseline[(baseline["mode"] == "synthetic") & (baseline.fold == i)].copy()
+            else:
+                data = pd.DataFrame(run(f"fold{i}", "synthetic", False, diagnostics=True, control=True, **options))
+            frames.append(data.assign(experiment=experiment, factor=str(value), fold=i))
+    data = pd.concat(frames, ignore_index=True)
+    data.to_csv(RESULTS / "synthetic_slowdown_steps.csv", index=False)
+    rows = []
+    for (experiment, factor), d in data.groupby(["experiment", "factor"], sort=False):
+        for fold, f in d.groupby("fold"):
+            rows.append(control_metrics(experiment, factor, fold, f))
+        mean = d.groupby("step").mean(numeric_only=True).reset_index()
+        rows.append(control_metrics(experiment, factor, "mean_curve", mean))
+    for experiment, factor in (("weight", "1"), ("batch", "random")):
+        rows.extend([{**r, "experiment": experiment, "factor": factor}
+                     for r in rows.copy() if r["experiment"] == "size" and r["factor"] == "5572"])
+    detail = pd.DataFrame(rows)
+    stats = detail[detail.fold != "mean_curve"].drop(columns="fold").groupby(["experiment", "factor"], sort=False)
+    aggregate = stats.agg(["mean", "std"])
+    aggregate.columns = ["_".join(c) for c in aggregate.columns]
+    detail = detail.merge(aggregate.reset_index(), on=["experiment", "factor"])
+    fold_rows = detail[detail.fold != "mean_curve"]
+    metrics = ["step_of_min", "val_loss_min", "val_loss_last"]
+    reference = fold_rows[(fold_rows.experiment == "size") & (fold_rows.factor == "5572")].set_index("fold")[metrics]
+    paired = []
+    for (experiment, factor), group in fold_rows.groupby(["experiment", "factor"]):
+        delta = group.set_index("fold")[metrics] - reference
+        paired.append(dict(experiment=experiment, factor=factor, **{
+            f"{metric}_paired_{stat}": getattr(delta[metric], stat)()
+            for metric in metrics for stat in ("mean", "std")
+        }))
+    detail = detail.merge(pd.DataFrame(paired), on=["experiment", "factor"])
+    detail.to_csv(RESULTS / "synthetic_slowdown.csv", index=False)
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.8), layout="constrained")
+    for ax, experiment, title in zip(axes, ("size", "weight", "batch"),
+                                    ("Число синтетических SMS", "Вес синтетического SMS", "Состав пакета")):
+        for factor, f in detail[(detail.experiment == experiment) & (detail.fold == "mean_curve")].groupby("factor"):
+            ax.errorbar(f.step_of_min_mean, f.val_loss_min_mean, xerr=f.step_of_min_std, yerr=f.val_loss_min_std,
+                        marker="o", capsize=3, label=factor)
+        ax.set_title(title)
+        ax.set_xlabel("Шаг минимума")
+        ax.grid(alpha=0.2)
+        ax.legend(fontsize=8)
+    axes[0].set_ylabel("Минимум log loss (среднее ± SD)")
+    fig.savefig(RESULTS / "figures/synthetic_slowdown.png", dpi=170)
+    plt.close(fig)
+
+
+def control_metrics(experiment, factor, fold, d):
+    d = d.sort_values("step")
+    best = d.loc[d.val_loss.idxmin()]
+    return dict(experiment=experiment, factor=factor, fold=fold, step_of_min=int(best.step),
+                val_loss_min=best.val_loss, val_loss_last=d.val_loss.iloc[-1],
+                generated_fraction=d.generated_fraction.mean(), epoch_of_min=best.epoch)
+
+
 if __name__ == "__main__":
     folder = RESULTS / "sms_diagnostics"
     folder.mkdir(exist_ok=True)
+    if "--controls" in sys.argv:
+        controls()
+        sys.exit(0)
     if "--plot-only" in sys.argv:
         data = pd.read_csv(folder / "steps.csv")
     else:

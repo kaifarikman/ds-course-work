@@ -112,18 +112,42 @@ def load_data(split, mode, pilot, settings, labels="manual"):
     return train, evaluation, largest, n_generated
 
 
-def train_model(X, y, weight, steps, batch, alpha, seed, on_step):
+def stratified_batches(generated, batch, seed):
+    """Shuffle each source independently; use its proportional share in every batch."""
+    rng = np.random.default_rng(seed)
+    pools = [np.flatnonzero(~generated), np.flatnonzero(generated)]
+    n_generated = round(batch * generated.mean())
+    orders = [rng.permutation(pool) for pool in pools]
+    cursors = [0, 0]
+    while True:
+        parts = []
+        for i, count in enumerate((batch - n_generated, n_generated)):
+            picked = orders[i][cursors[i]:cursors[i] + count]
+            cursors[i] += len(picked)
+            if cursors[i] == len(orders[i]):
+                orders[i] = rng.permutation(pools[i])
+                cursors[i] = count - len(picked)
+                picked = np.concatenate([picked, orders[i][:cursors[i]]])
+            parts.append(picked)
+        yield rng.permutation(np.concatenate(parts))
+
+
+def train_model(X, y, weight, steps, batch, alpha, seed, on_step, generated=None):
     """Мини-батчевое обучение. `on_step(step, model, ids)` вызывается после каждого шага; ids — индексы батча."""
     model = SGDClassifier(loss="log_loss", alpha=alpha, random_state=seed, shuffle=False)
     rng = np.random.default_rng(seed)
     order, cursor = rng.permutation(len(y)), 0
+    batches = stratified_batches(generated, batch, seed) if generated is not None else None
     for step in range(1, steps + 1):
-        ids = order[cursor : cursor + batch]
-        cursor += len(ids)
-        if cursor == len(y):  # эпоха закончилась ровно здесь: новая перестановка, добираем батч
-            order = rng.permutation(len(y))
-            cursor = batch - len(ids)
-            ids = np.concatenate([ids, order[:cursor]])
+        if batches is not None:
+            ids = next(batches)
+        else:
+            ids = order[cursor : cursor + batch]
+            cursor += len(ids)
+            if cursor == len(y):  # эпоха закончилась ровно здесь: новая перестановка, добираем батч
+                order = rng.permutation(len(y))
+                cursor = batch - len(ids)
+                ids = np.concatenate([ids, order[:cursor]])
         on_step(step, model, ids, before=True)
         model.partial_fit(X[ids], y[ids], classes=[0, 1], sample_weight=weight[ids])
         on_step(step, model, ids, before=False)
@@ -137,7 +161,8 @@ def predictions(rows, probability):
     )
 
 
-def run(split, mode, pilot, diagnostics=False, labels="manual"):
+def run(split, mode, pilot, diagnostics=False, labels="manual", *, synthetic_limit=None, synthetic_weight=1.0,
+        stratified=False, control=False):
     """Одно обучение. В режиме diagnostics пишется только кривая по каждому шагу (для разбора динамики)."""
     if diagnostics and (pilot or split == "final"):
         raise ValueError("Диагностика работает только на проверочных фолдах")
@@ -146,9 +171,21 @@ def run(split, mode, pilot, diagnostics=False, labels="manual"):
     cfg = protocol()
     settings = cfg["sms"]
     train, evaluation, largest, n_generated = load_data(split, mode, pilot, settings, labels)
+    if control:
+        if not diagnostics or mode != "synthetic":
+            raise ValueError("Контрольные эксперименты предназначены для диагностики synthetic")
+        if synthetic_limit is not None and synthetic_limit < n_generated:
+            from sklearn.model_selection import train_test_split
+
+            generated = train[-n_generated:]
+            _, selected = train_test_split(generated, test_size=synthetic_limit, random_state=cfg["seed"],
+                                           stratify=[r["label"] for r in generated])
+            train = train[:-n_generated] + selected
+            n_generated = len(selected)
     folder = "sms_diagnostics" if diagnostics else "pilot-sms" if pilot else "sms"
     out = ROOT / "runs" / (folder + ("_averaged" if labels == "averaged" else "")) / split / mode
-    out.mkdir(parents=True, exist_ok=True)
+    if not control:
+        out.mkdir(parents=True, exist_ok=True)
 
     started = time.perf_counter()
     features = FeatureUnion(
@@ -161,6 +198,8 @@ def run(split, mode, pilot, diagnostics=False, labels="manual"):
     Q = features.transform([r["text"] for r in evaluation])
     y = np.array([r["label"] == "spam" for r in train], dtype=int)
     weight = np.array([float(r.get("weight") or 1) for r in train])
+    generated = np.arange(len(y)) >= len(y) - n_generated
+    weight[generated] *= synthetic_weight
     truth = np.array([r["label"] == "spam" for r in evaluation], dtype=int)
 
     batch = settings["batch"]
@@ -190,7 +229,9 @@ def run(split, mode, pilot, diagnostics=False, labels="manual"):
             )
         curve.append(record)
 
-    model = train_model(X, y, weight, steps, batch, settings["alpha"], cfg["seed"], on_step)
+    model = train_model(X, y, weight, steps, batch, settings["alpha"], cfg["seed"], on_step, generated if stratified else None)
+    if control:
+        return curve
     if diagnostics:
         save_csv(out / "curve.csv", curve)
         return
