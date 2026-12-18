@@ -13,9 +13,9 @@
 | Qwen | проверка синтетических SMS и преобразованных кадров | `results/sms_synthetic_review.csv`, `results/review/road_pairs.csv` |
 | llama3.2:3b (Ollama, локально) | кандидат в генераторы SMS, отклонён в пилоте | раздел 3.2 отчёта |
 | Codex (OpenAI), gpt-6.1-terra, через Codex SDK | побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) | `coursework/experiments/edit_frames_codex.py`, `results/codex_experiment.json` |
-| YOLO11x (Ultralytics, COCO) | черновые рамки для проверки двумя участниками | `results/openimages_selection.json` |
+| YOLO11x (Ultralytics, COCO, предобученная модель детекции) | черновые рамки для проверки двумя участниками | `results/openimages_selection.json` |
 
-Локальные модели запускались на одном ноутбуке.
+Локальные модели запускались на одном ноутбуке. В основной серии дорожный детектор YOLO11n дообучался из общих весов COCO (80 классов, метаданные и хеш в `results/pretrained_weights.json`). YOLO11x использовался отдельно для черновой разметки.
 
 ## Алгоритм разработки по этапам
 
