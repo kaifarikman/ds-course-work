@@ -40,6 +40,9 @@ def page_count():
 
 
 def main():
+    from delivery.prompt_registry import render
+
+    render()
     xe = find_xelatex()
     for ext in ("aux", "toc", "out", "log"):
         (LATEX / f"main.{ext}").unlink(missing_ok=True)
@@ -54,6 +57,8 @@ def main():
     log = (LATEX / "main.log").read_text(errors="ignore")
     undefined = sorted(set(re.findall(r"Reference `([^']+)' on page \d+ undefined", log)))
     print(LATEX / "main.pdf", pages, "pages; undefined refs:", undefined or "none")
+    if undefined or "There were undefined references" in log:
+        raise SystemExit("Неразрешённые ссылки в отчёте")
 
 
 if __name__ == "__main__":

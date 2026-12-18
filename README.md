@@ -41,7 +41,7 @@ uv pip install --python .venv/bin/python -e sms_collector
 | `train-road` * | 36 запусков детектора, около 4,5 часа на Apple Silicon (MPS) | — |
 | `model-choice` * | обоснование моделей: классификаторы SMS и YOLO11n против YOLO11s (читает отчёт) | `data-sms`, `data-bdd` |
 | `summarize` * | сводные таблицы и рисунки из `runs/` → `results/` | — |
-| `report` * | сборка `delivery/latex/main.pdf` | pandoc, XeLaTeX |
+| `report` * | сборка `delivery/latex/main.pdf` | XeLaTeX, pdfinfo |
 | `package` * | архивы `sms.zip`, `road.zip`, чистый репозиторий сдачи | — |
 | `pilots` | технические пилоты до основной серии | Ollama |
 | `extra-long` | побочный эксперимент: 15 эпох, вход 960 px, финальное разбиение | около 5 часов |
@@ -86,7 +86,7 @@ notebooks/              разведочный анализ данных (EDA)
 
 ### Как устроен запуск
 
-Каждый запуск обучения сохраняет в `runs/<задача>/<разбиение>/<режим>/` применённый список данных, кривую обучения, веса, предсказания и `metrics.json` (время, память, число шагов, хеш протокола). `summarize.py` пересчитывает все таблицы из этих файлов без повторного обучения, а отчёт подставляет числа из `results/` через метки вида `{{S.cv.base}}`, поэтому текст и таблицы не расходятся. Протокол читается через `common.protocol()`.
+Каждый запуск обучения сохраняет в `runs/<задача>/<разбиение>/<режим>/` применённый список данных, кривую обучения, веса, предсказания и `metrics.json` (время, память, число шагов, хеш протокола). `summarize.py` пересчитывает все таблицы из этих файлов без повторного обучения, а числа отчёта сверяются с `results/`. Протокол читается через `common.protocol()`.
 
 ## Проверка кода
 
@@ -125,6 +125,20 @@ CODEX_PYTHON=.cache/coursework/codex-venv/bin/python <ваш способ зап
 ## Что заполнить перед сдачей
 
 Пропуски в отчёте заполнены; если появятся новые, искать `TODO` в `delivery/latex/main.tex`. Раздел «Участники» — в конце `delivery/ai-protocol.md`.
+
+Дополнительная диагностика замедления и потерь на проверочных фолдах:
+
+```bash
+.venv/bin/python -m coursework.analysis.sms_diagnostics
+.venv/bin/python -m coursework.analysis.sms_diagnostics --controls
+.venv/bin/python -m coursework.analysis.synthetic_factors
+.venv/bin/python -m coursework.analysis.summarize
+.venv/bin/python -m delivery.check_plan_results
+```
+
+Контрольные эксперименты используют только часть разработки. Их таблицы — `results/synthetic_slowdown.csv`, `results/synthetic_similarity.csv`, `results/synthetic_shift.csv`, `results/synthetic_origin_auc.csv`, `results/road_timing_comparison.csv` и `results/loss_summary.csv`. Основные таблицы сравнения сохраняют зафиксированный протокол.
+
+Реестр этапов работы с ИИ ведётся в `delivery/ai-protocol.md`. Команда `.venv/bin/python -m delivery.prompt_registry --export` выгружает тексты программных запросов из кода; обычная сборка отчёта сверяет экспорт и формирует приложения Д и Е.
 
 Потом `.venv/bin/python run.py report package`.
 

@@ -25,11 +25,10 @@ FILES = {
     "docs/annotation-codebook.md": "docs/annotation-codebook.md",
     "docs/datasets.md": "docs/datasets.md",
     "docs/annotation-summary.md": "docs/annotation-summary.md",
-    "docs/prompts/annotation-agent-prompt.md": "docs/prompts/annotation-agent-prompt.md",
-    "docs/prompts/coursework-planning-prompt.md": "docs/prompts/coursework-planning-prompt.md",
+    "docs/plan-fixes.md": "docs/plan-fixes.md",
     "delivery/ai-protocol.md": "delivery/ai-protocol.md",
 }
-TREES = {"coursework": "**/*.py", "delivery": "*.py", "delivery/report/screenshots": "*.png", "results/figures": "*.png"}
+TREES = {"docs/prompts": "*.md", "delivery/latex": "ai_*.tex", "coursework": "**/*.py", "delivery": "*.py", "delivery/report/screenshots": "*.png", "results/figures": "*.png"}
 RESULT_FILES = ["*.csv", "*.json"]
 COLLECTOR = ["pyproject.toml", "README.md", "sources.yaml", "src", "tests"]
 GITIGNORE = "__pycache__/\n.venv/\n.cache/\ndata/\n!data/SHA256SUMS\nruns/\nmanifests/\n.DS_Store\n"

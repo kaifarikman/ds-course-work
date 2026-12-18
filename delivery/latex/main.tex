@@ -107,7 +107,7 @@
 \section*{РЕФЕРАТ}\label{ux440ux435ux444ux435ux440ux430ux442}
 \addcontentsline{toc}{section}{РЕФЕРАТ}
 
-Отчёт 60 с., 25 рис., 28 табл., 21 источников, 5 прил.
+Отчёт 73 с., 26 рис., 30 табл., 21 источников, 6 прил.
 
 ОБОГАЩЕНИЕ ДАННЫХ, РУЧНАЯ РАЗМЕТКА, АУГМЕНТАЦИЯ, ПЕРЕФРАЗИРОВАНИЕ, КЛАССИФИКАЦИЯ SMS, ДЕТЕКЦИЯ ОБЪЕКТОВ, YOLO11, КРОСС-ВАЛИДАЦИЯ, БУТСТРЕП, СОГЛАСОВАННОСТЬ РАЗМЕТКИ
 
@@ -315,7 +315,7 @@ YOLO & семейство одностадийных детекторов объ
 
 \subsection{Единые гиперпараметры}\label{ux435ux434ux438ux43dux44bux435-ux433ux438ux43fux435ux440ux43fux430ux440ux430ux43cux435ux442ux440ux44b}
 
-Дорожный детектор во всех вариантах дообучался из одного чекпойнта YOLO11n с весами COCO (	exttt{yolo11n.pt}). SHA-256 весов совпадает с зафиксированным в протоколе: 	exttt{0ebbc80d4a7680d14987a577cd21342b65e}\allowbreak	exttt{cfd94632bd9a8da63ae6417644ee1}. В метаданных чекпойнта указаны Ultralytics 8.2.100, датасет COCO и 80 классов, включая car, person, traffic light и stop sign. Последний класс покрывает только часть нашего класса traffic sign. Уже усвоенные признаки могут уменьшить эффект добавления данных. Общие начальные веса позволяют сравнивать способы обогащения при равном старте. Голова адаптируется к четырём классам, веса сети дообучаются. Метаданные сохранены в 	exttt{results/pretrained\_weights.json}.
+Дорожный детектор во всех вариантах дообучался из одного чекпойнта YOLO11n с весами COCO (\texttt{yolo11n.pt}). SHA-256 совпадает с хешем протокола и файла из официального релиза Ultralytics Assets v8.3.0\footnote{\url{https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt}}. Хеш весов: \texttt{0ebbc80d4a7680d14987a577cd21342b65e}\allowbreak{}\texttt{cfd94632bd9a8da63ae6417644ee1}. В метаданных чекпойнта указаны Ultralytics 8.2.100, датасет COCO и 80 классов, включая car, person, traffic light и stop sign. Последний класс покрывает только часть нашего класса traffic sign. Уже усвоенные признаки могут уменьшить эффект добавления данных. Общие начальные веса позволяют сравнивать способы обогащения при равном старте. Голова адаптируется к четырём классам, веса сети дообучаются. Метаданные сохранены в \texttt{results/pretrained\_weights.json}.
 
 Гиперпараметры одинаковы для всех вариантов задачи и не подбирались по тесту (таблица \ref{tab:hyper}). Встроенные случайные преобразования YOLO отключены во всех вариантах. Иначе вариант 1 тоже получал бы аугментацию при обучении, и сравнение с вариантами 3--6 потеряло бы смысл.
 
@@ -1293,7 +1293,7 @@ YOLO11N & 2,6 & 0,1484 & 0,3164 & 59 & 6,2 \\
 YOLO11S & 9,5 & 0,1650 & 0,3633 & 102 & 8,8 \\
 \end{longtable}
 
-YOLO11s точнее: mAP50--95 0,1650 против 0,1484. При этом эпоха длится в 1,7 раза дольше (102 и 59 с). Основная серия из 36 запусков заняла бы около 7,5 ч вместо 4,5 ч, продлённое обучение --- около 9 ч вместо 5 ч. Выбрана YOLO11n: при ограниченном времени важнее обучить все шесть вариантов на пяти разбиениях, чем повысить точность одной модели. Все варианты обучаются на одной модели, поэтому сравнение вариантов между собой от этого выбора не зависит.
+YOLO11s точнее: mAP50--95 0,1650 против 0,1484. При этом эпоха длится в 1,7 раза дольше (102 и 59 с). Основная серия из 36 запусков заняла бы около 7,5 ч вместо 4,5 ч, продлённое дообучение --- около 9 ч вместо 5 ч. Выбрана YOLO11n: при ограниченном времени важнее дообучить все шесть вариантов на пяти разбиениях, чем повысить точность одной модели. Все варианты дообучаются из одних начальных весов, поэтому сравнение вариантов между собой от этого выбора не зависит.
 
 \clearpage
 
@@ -1305,7 +1305,7 @@ YOLO11s точнее: mAP50--95 0,1650 против 0,1484. При этом эп
 
 \begin{figure}[!htbp]\centering\includegraphics[width=0.8\linewidth]{results/figures/road_metric_curves.png}\caption{mAP50–95 на проверке по эпохам для шести вариантов}\label{fig:road_metric}\end{figure}
 
-Признак переобучения --- рост потерь на независимой проверке при снижении обучающих потерь. По средним кривым всех шести вариантов минимум проверки приходится на третью эпоху, совпадающую с \texttt{last.pt}; потери проверки падают от второй к третьей эпохе. В вариантах 1--4 конечный разрыв между проверкой и обучением составляет 0,58--0,66, в вариантах 5--6 --- 0,15--0,17 (безразмерные потери). Числа по фолдам и средним кривым приведены в \texttt{results/loss\_summary.csv}. Трёх эпох мало, чтобы судить о сходимости: к третьей эпохе mAP50--95 продолжает расти во всех вариантах. Поэтому на итоговом разбиении проведено продлённое обучение: 15 эпох при входе 960 пикселей для вариантов 1, 2, 5 и 6 (рисунок \ref{fig:road_long}). Отдельной проверочной части на итоговом разбиении нет: все 3 000 кадров используются для обучения. Поэтому кривые на рисунке построены по 200 обучающим кадрам, а точки справа показывают результат на отложенном тесте после 15-й эпохи.
+Признак переобучения --- рост потерь на независимой проверке при снижении обучающих потерь. На каждом из пяти фолдов всех шести вариантов минимум проверки приходится на третью эпоху, совпадающую с \texttt{last.pt}; потери проверки падают от второй к третьей эпохе. В вариантах 1--4 конечный разрыв между проверкой и обучением составляет 0,58--0,66, в вариантах 5--6 --- 0,15--0,17 (безразмерные потери). Числа по фолдам и средним кривым приведены в \texttt{results/loss\_summary.csv}. Трёх эпох мало, чтобы судить о сходимости: к третьей эпохе mAP50--95 продолжает расти во всех вариантах. Поэтому на итоговом разбиении проведено продлённое обучение: 15 эпох при входе 960 пикселей для вариантов 1, 2, 5 и 6 (рисунок \ref{fig:road_long}). Отдельной проверочной части на итоговом разбиении нет: все 3 000 кадров используются для обучения. Поэтому кривые на рисунке построены по 200 обучающим кадрам, а точки справа показывают результат на отложенном тесте после 15-й эпохи.
 
 \begin{figure}[!htbp]\centering\includegraphics[width=1\linewidth]{results/figures/road_long_curves.png}\caption{Продлённое дообучение, итоговое разбиение: суммарные потери обучения, потери и mAP50–95 на обучающем мониторе и mAP50–95 на тесте после 15 эпох}\label{fig:road_long}\end{figure}
 
@@ -1426,7 +1426,7 @@ YOLO11s точнее: mAP50--95 0,1650 против 0,1484. При этом эп
 
 \subsection{Дополнительные эксперименты}\label{sec:road_extra}
 
-Продлённое обучение (15 эпох, вход 960 пикселей) проведено только на итоговом разбиении, без кросс-валидации (таблица \ref{tab:long}). В нём одновременно изменены число эпох и размер входа, поэтому прирост по сравнению с основной серией нельзя отнести к одному из этих факторов. Варианты 5 и 6 дали 0,2382 и 0,2402 против 0,1887 в варианте 1, а ручное обогащение --- 0,1877. Различие между вариантами здесь больше, чем в основной серии: результат согласуется с более сильной подгонкой модели без преобразований (раздел \ref{sec:road_curves}).
+Продлённое дообучение (15 эпох, вход 960 пикселей) проведено только на итоговом разбиении, без кросс-валидации (таблица \ref{tab:long}). В нём одновременно изменены число эпох и размер входа, поэтому прирост по сравнению с основной серией нельзя отнести к одному из этих факторов. Варианты 5 и 6 дали 0,2382 и 0,2402 против 0,1887 в варианте 1, а ручное обогащение --- 0,1877. Различие между вариантами здесь больше, чем в основной серии: результат согласуется с более сильной подгонкой модели без преобразований (раздел \ref{sec:road_curves}).
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2075}}
@@ -2114,7 +2114,7 @@ cb607ba8 & другой класс & узкая плоская табличка 
 \texttt{delivery/\allowbreak{}latex/\allowbreak{}main.\allowbreak{}tex}, \texttt{delivery/\allowbreak{}build\_\allowbreak{}pdf.\allowbreak{}py} & текст отчёта и его сборка в PDF \\
 \end{longtable}
 
-Порядок воспроизведения: \texttt{python\ run.\allowbreak{}py} выполняет этапы по порядку. Сводные таблицы пересчитываются командой \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}summarize}, рисунки --- \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}report\_\allowbreak{}figures} и \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}sms\_\allowbreak{}diagnostics\ -\allowbreak{}\/\allowbreak{}-\allowbreak{}plot-\allowbreak{}only}, отчёт --- \texttt{python\ -\allowbreak{}m\ delivery.\allowbreak{}build\_\allowbreak{}latex}. Все числа отчёта подставляются из \texttt{results/\allowbreak{}} при сборке. Версии библиотек зафиксированы в \texttt{requirements.\allowbreak{}lock}: Python 3.12, PyTorch, Ultralytics, scikit-learn, pandas, NumPy, SciPy, matplotlib, RapidFuzz, ImageHash, pytorch-fid.
+Порядок воспроизведения: \texttt{python\ run.\allowbreak{}py} выполняет этапы по порядку. Сводные таблицы пересчитываются командой \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}summarize}, рисунки --- \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}report\_\allowbreak{}figures} и \texttt{python\ -\allowbreak{}m\ coursework.\allowbreak{}analysis.\allowbreak{}sms\_\allowbreak{}diagnostics\ -\allowbreak{}\/\allowbreak{}-\allowbreak{}plot-\allowbreak{}only}, отчёт --- \texttt{python\ -\allowbreak{}m\ delivery.\allowbreak{}build\_\allowbreak{}pdf}. Числа отчёта сверяются с \texttt{results/\allowbreak{}} при подготовке текста. Версии библиотек зафиксированы в \texttt{requirements.\allowbreak{}lock}: Python 3.12, PyTorch, Ultralytics, scikit-learn, pandas, NumPy, SciPy, matplotlib, RapidFuzz, ImageHash, pytorch-fid.
 
 \clearpage
 \section*{ПРИЛОЖЕНИЕ Д. Протокол использования ИИ}\label{ux43fux440ux438ux43bux43eux436ux435ux43dux438ux435-ux434.-ux43fux440ux43eux442ux43eux43aux43eux43b-ux438ux441ux43fux43eux43bux44cux437ux43eux432ux430ux43dux438ux44f-ux438ux438}
@@ -2148,7 +2148,7 @@ qwen2.5vl:7b (Ollama, локально) & независимая разметк�
 Qwen & проверка синтетических SMS и преобразованных кадров & \texttt{results/\allowbreak{}sms\_\allowbreak{}synthetic\_\allowbreak{}review.\allowbreak{}csv}, \texttt{results/\allowbreak{}review/\allowbreak{}road\_\allowbreak{}pairs.\allowbreak{}csv} \\
 llama3.2:3b (Ollama, локально) & кандидат в генераторы SMS, отклонён в пилоте & раздел 3.2 отчёта \\
 Codex (OpenAI), gpt-6.1-terra, через Codex SDK & побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) & \texttt{coursework/\allowbreak{}experiments/\allowbreak{}edit\_\allowbreak{}frames\_\allowbreak{}codex.\allowbreak{}py}, \texttt{results/\allowbreak{}codex\_\allowbreak{}experiment.\allowbreak{}json} \\
-YOLO11x (Ultralytics, COCO) & черновые рамки для проверки двумя участниками & \texttt{results/\allowbreak{}openimages\_\allowbreak{}selection.\allowbreak{}json} \\
+YOLO11x (Ultralytics, COCO) & предобученная модель детекции, черновые рамки для проверки двумя участниками & \texttt{results/\allowbreak{}openimages\_\allowbreak{}selection.\allowbreak{}json} \\
 \end{longtable}
 }
 
@@ -2243,6 +2243,12 @@ qwen2.5vl при одном запросе на все классы называ
 \end{longtable}
 }
 
+\textbf{Реестр этапов использования ИИ}
+
+Для каждого этапа указаны модель, параметры, запрос, вход и выход, сохранённый протокол и проверка. Полные тексты сохранённых запросов приведены в \hyperref[app:prompts]{приложении Е}. Для этапов, где история не сохранилась, пробелы указаны явно.
+
+\input{ai_registry.tex}
+
 \textbf{Сохранённые запросы и ответы}
 
 \begin{itemize}
@@ -2252,7 +2258,7 @@ qwen2.5vl при одном запросе на все классы называ
 \item
   Системные промпты локальных моделей лежат в коде: \texttt{SYSTEM} в \texttt{coursework/\allowbreak{}synthesis/\allowbreak{}generate\_\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}py} и \texttt{coursework/\allowbreak{}annotation/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}sms.\allowbreak{}py}, функция \texttt{class\_\allowbreak{}prompt} в \texttt{coursework/\allowbreak{}annotation/\allowbreak{}qwen\_\allowbreak{}check\_\allowbreak{}photos.\allowbreak{}py}.
 \item
-  Все ответы генератора SMS с секундами и числом токенов: \texttt{.\allowbreak{}cache/\allowbreak{}coursework/\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}sqlite} (включён в архив \texttt{sms.\allowbreak{}zip} как \texttt{llm\_\allowbreak{}responses.\allowbreak{}sqlite}).
+  Разобранные варианты ответов генератора SMS с секундами и числом токенов: \texttt{.\allowbreak{}cache/\allowbreak{}coursework/\allowbreak{}sms\_\allowbreak{}llm.\allowbreak{}sqlite} (включён в архив \texttt{sms.\allowbreak{}zip} как \texttt{llm\_\allowbreak{}responses.\allowbreak{}sqlite}).
 \item
   Ответы Qwen для сравнения с ручной разметкой хранятся в файлах \texttt{results/\allowbreak{}sms\_\allowbreak{}qwen\_\allowbreak{}annotation.\allowbreak{}csv} и \texttt{results/\allowbreak{}photo\_\allowbreak{}qwen\_\allowbreak{}annotation.\allowbreak{}csv}. Для каждого из 200 сообщений и 79 кадров в столбце \texttt{qwen\_\allowbreak{}seconds} указано время ответа модели в секундах. Для кадра в этот интервал входят четыре запроса, по одному на класс.
 \item
@@ -2268,7 +2274,7 @@ qwen2.5vl при одном запросе на все классы называ
 \begin{itemize}
 \tightlist
 \item
-  Участники уточнили, что синтетические примеры проверяла Qwen. В репозитории нет отдельных логов ответов и номера версии модели для этой проверки.
+  Участники уточнили, что синтетические примеры проверяла Qwen. В репозитории нет текста запроса, параметров, отдельных логов ответов и номера версии модели для этой проверки. Для пилотов Codex сохранены таблицы вердиктов и критерии; полные запросы и ответы отсутствуют. Для Qwen-разметки сохранены извлечённые метки и рамки. Для редактирования Codex сохранены изображения, параметры шаблона и журнал результатов; полные ответы SDK отсутствуют.
 \item
   Полные диалоги прошлых сессий с ИИ (октябрь --- начало декабря) в репозитории не сохранились. Этапы восстановлены по сводкам и коммитам.
 \end{itemize}
@@ -2282,5 +2288,13 @@ qwen2.5vl при одном запросе на все классы называ
 Для расчёта согласия общие ручные метки сравнили с независимыми ответами Qwen. В журнале время ответов моделей учитывается отдельно от ручной работы.
 
 При разборе шести SMS с расхождениями между ручной разметкой и ответами Qwen участники сверяли текст с правилами для классов spam и ham. На изображениях они проверяли видимые границы объектов и различия между дорожными знаками и светофорами. Примеры решений приведены в приложении А.
+
+\clearpage
+\section*{ПРИЛОЖЕНИЕ Е. Тексты промптов}\phantomsection\label{app:prompts}
+\addcontentsline{toc}{section}{ПРИЛОЖЕНИЕ Е. Тексты промптов}
+
+Файлы из \texttt{docs/prompts/} приведены целиком. Тексты программных запросов экспортированы из констант и функций; для отсутствующих текстов указаны известные пробелы. Архивные задания описывают первоначальные планы, актуальный порядок работ изложен в приложении Д.
+
+\input{ai_prompts.tex}
 
 \end{document}
