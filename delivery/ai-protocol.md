@@ -15,7 +15,7 @@
 | Codex (OpenAI), gpt-6.1-terra, через Codex SDK | побочный эксперимент: переработка 900 кадров BDD100K (погода, освещение) | `coursework/experiments/edit_frames_codex.py`, `results/codex_experiment.json` |
 | YOLO11x (Ultralytics, COCO, предобученная модель детекции) | черновые рамки для проверки двумя участниками | `results/openimages_selection.json` |
 
-Локальные модели запускались на одном ноутбуке. В основной серии дорожный детектор YOLO11n дообучался из общих весов COCO (80 классов, SHA-256 совпадает с официальным релизом Ultralytics Assets v8.3.0, метаданные и хеш в `results/pretrained_weights.json`). YOLO11x использовался отдельно для черновой разметки.
+Локальные модели запускались на одном ноутбуке. В основной серии дорожный детектор YOLO11n дообучался из общих весов COCO (80 классов, SHA-256 совпадает с официальным релизом Ultralytics Assets v8.3.0, метаданные и хеш в `results/pretrained_weights.json`). В контрольной серии на первом фолде сравнили случайную инициализацию и веса COCO для base и combined за 30 эпох (`results/road_scratch.csv`). YOLO11x использовался отдельно для черновой разметки.
 
 ## Реестр этапов с ИИ
 
@@ -43,6 +43,7 @@
 | Перплексия SMS | GPT-2 small, Transformers; версия весов не сохранена; eval, без генерации | текст SMS без чат-промпта | Выборки текстов → PPL | coursework/analysis/synthetic_quality.py, results/sms_synthetic_quality.json; сравнение равных выборок |
 | Черновые рамки | YOLO11x, Ultralytics, COCO; модель детекции, без LLM-промпта | вызов детектора | Собственные фото и Open Images → рамки | results/openimages_selection.json; ручная проверка двумя участниками |
 | Правки отчёта 18.12.2026 | Codex; модель и параметры сессии не сохранены | codex-plan-fixes.md; docs/plan-fixes.md | План правок → анализ, скрипты, отчёт | Коммиты, CSV диагностики, сборка PDF, проверки; полный диалог в репозитории не сохранён |
+| Веса YOLO11n | Codex | yolo-scratch.md | Первый фолд → четыре запуска по 30 эпох | results/road_scratch.csv, кривые потерь, проверка хешей весов |
 
 ## Алгоритм разработки по этапам
 

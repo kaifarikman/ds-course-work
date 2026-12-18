@@ -241,3 +241,75 @@ Answer with JSON only: \{"label": "spam"\} or \{"label": "ham"\}.\allowbreak{}\p
 You rewrite SMS messages for a dataset used to train a spam filter.\allowbreak{} Paraphrase the given SMS so it keeps exactly the same purpose, meaning and sender intent.\allowbreak{} Keep it a realistic SMS in the same register (casual chat stays casual, abbreviations allowed).\allowbreak{} Copy every placeholder in angle brackets such as \textless{}URL\textgreater{} or \textless{}PHONE\textgreater{}, every number, price, code and keyword in capitals exactly.\allowbreak{} Do not add new facts, links, names or numbers.\allowbreak{} Do not answer the message.\allowbreak{} Return JSON: \{"variants": [".\allowbreak{}.\allowbreak{}.\allowbreak{}", ".\allowbreak{}.\allowbreak{}.\allowbreak{}"]\} with two different rewrites.\allowbreak{}\par
 ```\par
 \endgroup
+\subsection*{yolo-\allowbreak{}scratch.\allowbreak{}md}
+\begingroup\small\singlespacing\raggedright\ttfamily\setlength{\parindent}{0pt}
+\# YOLO11n с нуля и с весами COCO при одинаковом бюджете\par
+\vspace{.5\baselineskip}
+В корне `ds-\allowbreak{}course-\allowbreak{}work` реализуй и проведи контрольный эксперимент.\allowbreak{} Выясни, как начальные веса влияют на mAP50–95 после 30 эпох и сохраняется ли разница между `combined` и `base` при смене инициализации.\allowbreak{} Добавь результаты в отчёт.\allowbreak{} Основную серию и её таблицы оставь без изменений.\allowbreak{}\par
+\vspace{.5\baselineskip}
+\#\# 1.\allowbreak{} Подготовь четыре запуска\par
+\vspace{.5\baselineskip}
+| Вариант на fold1 | Случайная инициализация | Веса COCO |\par
+| -\allowbreak{}-\allowbreak{}-\allowbreak{} | -\allowbreak{}-\allowbreak{}-\allowbreak{} | -\allowbreak{}-\allowbreak{}-\allowbreak{} |\par
+| base | `runs/\allowbreak{}road\_\allowbreak{}scratch/\allowbreak{}fold1/\allowbreak{}base` | `runs/\allowbreak{}road\_\allowbreak{}coco/\allowbreak{}fold1/\allowbreak{}base` |\par
+| combined | `runs/\allowbreak{}road\_\allowbreak{}scratch/\allowbreak{}fold1/\allowbreak{}combined` | `runs/\allowbreak{}road\_\allowbreak{}coco/\allowbreak{}fold1/\allowbreak{}combined` |\par
+\vspace{.5\baselineskip}
+Перед изменениями сохрани вывод `git status -\allowbreak{}-\allowbreak{}short` и контрольные суммы файлов\par
+`results/\allowbreak{}cv\_\allowbreak{}summary.\allowbreak{}csv`, `results/\allowbreak{}final\_\allowbreak{}test.\allowbreak{}csv`, `results/\allowbreak{}metrics.\allowbreak{}csv` и всех\par
+`runs/\allowbreak{}road/\allowbreak{}*/\allowbreak{}*/\allowbreak{}metrics.\allowbreak{}json`.\allowbreak{} Проверь содержимое `runs/\allowbreak{}road\_\allowbreak{}long`.\allowbreak{} Этап продлённого обучения использует `final`, 15 эпох и размер 960.\allowbreak{} Эти результаты для сравнения не подходят.\allowbreak{}\par
+\vspace{.5\baselineskip}
+В `coursework/\allowbreak{}training/\allowbreak{}train\_\allowbreak{}road.\allowbreak{}py` добавь в CLI и `run()` два взаимоисключающих флага.\allowbreak{}\par
+\vspace{.5\baselineskip}
+-\allowbreak{} `-\allowbreak{}-\allowbreak{}scratch` создаёт `YOLO("yolo11n.\allowbreak{}yaml")` и передаёт `pretrained=False` в обучение.\allowbreak{} Не читай и не проверяй файл COCO.\allowbreak{} Сохрани четыре класса из `names` в создаваемом `dataset.\allowbreak{}yaml`.\allowbreak{}\par
+-\allowbreak{} `-\allowbreak{}-\allowbreak{}coco-\allowbreak{}control` использует обычную загрузку `.\allowbreak{}cache/\allowbreak{}coursework/\allowbreak{}weights/\allowbreak{}yolo11n.\allowbreak{}pt` с проверкой `road.\allowbreak{}initial\_\allowbreak{}weights\_\allowbreak{}sha256` из `configs/\allowbreak{}protocol.\allowbreak{}yaml`.\allowbreak{}\par
+\vspace{.5\baselineskip}
+Явный выбор режима определяет каталог из таблицы даже при передаче `-\allowbreak{}-\allowbreak{}epochs` и `-\allowbreak{}-\allowbreak{}imgsz`.\allowbreak{} Без обоих флагов сохрани прежнюю маршрутизацию, проверку весов и формат результатов.\allowbreak{}\par
+\vspace{.5\baselineskip}
+Для обеих инициализаций используй `lists()`, ручную разметку и настройки `road.\allowbreak{}series`.\allowbreak{} Измени только длительность обучения.\allowbreak{} Сохрани размер 640, batch 8, AdamW, lr0 0.\allowbreak{}001, seed 42, нулевой warmup, отключённые AMP и встроенные аугментации.\allowbreak{} Оценивай `detector/\allowbreak{}weights/\allowbreak{}last.\allowbreak{}pt` на `clean`.\allowbreak{}\par
+\vspace{.5\baselineskip}
+В новых `metrics.\allowbreak{}json` запиши `init` (`scratch` или `coco`) и `imgsz`.\allowbreak{} Сохрани существующие поля, включая `epochs`, `train\_\allowbreak{}seconds`, `optimizer\_\allowbreak{}steps` и `weights\_\allowbreak{}sha256` (SHA-\allowbreak{}256 итогового `last.\allowbreak{}pt`).\allowbreak{} Старые файлы без `init` читай как COCO, без перезаписи.\allowbreak{}\par
+\vspace{.5\baselineskip}
+\#\# 2.\allowbreak{} Проведи эксперимент\par
+\vspace{.5\baselineskip}
+Добавь в `run.\allowbreak{}py` отдельный этап `road-\allowbreak{}scratch` вне `all`.\allowbreak{} Он должен последовательно выполнить четыре запуска из таблицы.\allowbreak{} Для каждого передай `-\allowbreak{}-\allowbreak{}split fold1 -\allowbreak{}-\allowbreak{}epochs 30 -\allowbreak{}-\allowbreak{}imgsz 640 -\allowbreak{}-\allowbreak{}device mps -\allowbreak{}-\allowbreak{}labels manual`, соответствующий `-\allowbreak{}-\allowbreak{}mode` и один флаг инициализации.\allowbreak{}\par
+\vspace{.5\baselineskip}
+```bash\par
+python run.\allowbreak{}py road-\allowbreak{}scratch -\allowbreak{}-\allowbreak{}dry-\allowbreak{}run\par
+python run.\allowbreak{}py all -\allowbreak{}-\allowbreak{}dry-\allowbreak{}run\par
+```\par
+\vspace{.5\baselineskip}
+Проверь, что первая команда выводит четыре разные комбинации, а вторая сохраняет обычный план.\allowbreak{} До обучения проверь разрешённые пути вывода и доступность MPS.\allowbreak{} Запусти `python run.\allowbreak{}py road-\allowbreak{}scratch`.\allowbreak{} Не запускай параллельные задачи и не останавливай чужие процессы.\allowbreak{}\par
+\vspace{.5\baselineskip}
+Повторно используй готовый запуск, включая найденный в `road\_\allowbreak{}long`, только если подтверждены инициализация, фолд, вариант, разметка, устройство, бюджет, протокол и списки данных.\allowbreak{} Проверь хеш `last.\allowbreak{}pt`, наличие итоговых метрик и 30 эпох в `curve.\allowbreak{}csv`.\allowbreak{} Для старых запусков уточни размер изображения по `detector/\allowbreak{}args.\allowbreak{}yaml`.\allowbreak{} Передай путь к выбранному результату и сборщику сводки.\allowbreak{}\par
+\vspace{.5\baselineskip}
+Для новых режимов исключи безусловное удаление каталога через `shutil.\allowbreak{}rmtree`.\allowbreak{} При неполном или несовместимом результате сохрани его и используй свободный каталог.\allowbreak{} После обучения сверь `train.\allowbreak{}txt` и `val.\allowbreak{}txt` внутри каждой пары и число шагов оптимизатора во всех четырёх запусках.\allowbreak{}\par
+\vspace{.5\baselineskip}
+\#\# 3.\allowbreak{} Собери сводку\par
+\vspace{.5\baselineskip}
+Добавь в `coursework/\allowbreak{}analysis/\allowbreak{}` воспроизводимый скрипт и укажи команду запуска в итоговом сообщении.\allowbreak{} Проверь уникальность пар `(mode, init)` и полноту данных перед публикацией.\allowbreak{}\par
+\vspace{.5\baselineskip}
+-\allowbreak{} В `results/\allowbreak{}road\_\allowbreak{}scratch.\allowbreak{}csv` запиши четыре строки с колонками `split,mode,init,epochs,map50\_\allowbreak{}95,map50,train\_\allowbreak{}seconds`.\allowbreak{} Бери обе mAP из `metrics.\allowbreak{}json` по ключам `clean.\allowbreak{}map50\_\allowbreak{}95` и `clean.\allowbreak{}map50`.\allowbreak{} Время обучения укажи в секундах без `eval\_\allowbreak{}seconds`.\allowbreak{}\par
+-\allowbreak{} В `results/\allowbreak{}figures/\allowbreak{}road\_\allowbreak{}scratch.\allowbreak{}png` покажи потери по эпохам из `curve.\allowbreak{}csv`.\allowbreak{} Размести варианты по столбцам, компоненты `box\_\allowbreak{}loss`, `cls\_\allowbreak{}loss`, `dfl\_\allowbreak{}loss` по строкам.\allowbreak{} На каждой панели различай инициализации цветом, а `train/\allowbreak{}` и `val/\allowbreak{}` типом линии.\allowbreak{} Подпиши оси и добавь легенду.\allowbreak{}\par
+\vspace{.5\baselineskip}
+Если запуск завершился ошибкой, сохрани диагностику и укажи, какой результат отсутствует.\allowbreak{} Не подставляй нули вместо пропусков.\allowbreak{} Низкая mAP после 30 эпох является результатом эксперимента.\allowbreak{} Не подбирай параметры по итогам сравнения.\allowbreak{}\par
+\vspace{.5\baselineskip}
+\#\# 4.\allowbreak{} Обнови отчёт и проверь результат\par
+\vspace{.5\baselineskip}
+В главе о детекции в `delivery/\allowbreak{}latex/\allowbreak{}main.\allowbreak{}tex` опиши условия, добавь таблицу из CSV и рисунок.\allowbreak{} Для каждого варианта рассчитай разность mAP50–95 `coco − scratch`, для каждой инициализации — `combined − base`.\allowbreak{} Укажи шкалу и округляй только при выводе.\allowbreak{} Если знак разности изменился, опиши наблюдение без предположений о причинах.\allowbreak{}\par
+\vspace{.5\baselineskip}
+В ограничениях замени фразу «Контрольного запуска с нуля не было».\allowbreak{} Укажи, что вывод относится к одному фолду, двум вариантам, одному seed и бюджету 30 эпох.\allowbreak{} Доверительные интервалы не рассчитывались.\allowbreak{} Сохрани выводы основной трёхэпоховой серии отдельно.\allowbreak{} Проверь и исправь устаревшие утверждения в `delivery/\allowbreak{}ai-\allowbreak{}protocol.\allowbreak{}md` и `delivery/\allowbreak{}defense.\allowbreak{}html`.\allowbreak{}\par
+\vspace{.5\baselineskip}
+```bash\par
+ruff check coursework delivery run.\allowbreak{}py\par
+python run.\allowbreak{}py all -\allowbreak{}-\allowbreak{}dry-\allowbreak{}run\par
+python run.\allowbreak{}py report\par
+git status -\allowbreak{}-\allowbreak{}short -\allowbreak{}-\allowbreak{} results/\allowbreak{}\par
+git diff -\allowbreak{}-\allowbreak{}stat -\allowbreak{}-\allowbreak{} results/\allowbreak{}\par
+```\par
+\vspace{.5\baselineskip}
+Сверь таблицу и выводы с CSV, проверь PDF на пропавшие страницы, обрезанные рисунки и неразрешённые ссылки.\allowbreak{} Сравни контрольные суммы с исходными.\allowbreak{} В `results/\allowbreak{}` эксперимент должен добавить только свой CSV и PNG.\allowbreak{}\par
+\vspace{.5\baselineskip}
+Сделай три коммита с сообщениями на русском — код запуска, сводка с результатами, отчёт.\allowbreak{} В `git add` явно перечисляй пути.\allowbreak{} Сохрани чужие правки, включая `coursework/\allowbreak{}prepare/\allowbreak{}average\_\allowbreak{}labels.\allowbreak{}py`, вне коммитов.\allowbreak{}\par
+\vspace{.5\baselineskip}
+В конце сообщи, какие запуски выполнены или использованы повторно, приведи числа, команды воспроизведения, результаты проверок и оставшиеся проблемы.\allowbreak{}\par
+\endgroup
