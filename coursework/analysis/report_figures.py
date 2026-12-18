@@ -27,17 +27,19 @@ def long_curves():
     curves show how well each variant fits its training frames; the held-out test after epoch 15 is added."""
     import json
 
+    from coursework.analysis.summarize import road_losses
+
     test = json.loads((RESULTS / "road_long.json").read_text())
     panels = [
-        ("train/box_loss", "Box loss, обучение"),
-        ("val/box_loss", "Box loss, 200 обучающих кадров"),
+        ("train_loss", "Суммарные потери, обучение"),
+        ("val_loss", "Суммарные потери, монитор обучения"),
         ("metrics/mAP50-95(B)", "mAP50–95"),
     ]
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.7), layout="constrained")
     for mode in ("base", "real", "synthetic", "combined"):
-        d = pd.read_csv(ROOT / f"runs/road_long/final/{mode}/curve.csv").rename(columns=lambda c: c.strip())
+        d = road_losses(pd.read_csv(ROOT / f"runs/road_long/final/{mode}/curve.csv").rename(columns=lambda c: c.strip()))
         for ax, (col, title) in zip(axes, panels):
-            ax.plot(d.epoch, d[col], color=COLOR[mode], marker=MARKER[mode], ms=4, label=LABEL[mode])
+            ax.plot(d.epoch, d[col], "--" if col == "val_loss" else "-", color=COLOR[mode], marker=MARKER[mode], ms=4, label=LABEL[mode])
             ax.set_title(title)
         axes[2].plot([15.6], [test[mode]["test"]], marker=MARKER[mode], color=COLOR[mode], ms=7, mfc="white", mew=1.5, ls="none")
     axes[2].annotate(

@@ -197,13 +197,54 @@ def robustness(rows):
     return out
 
 
+def road_losses(data):
+    """Ultralytics logs already-weighted box, classification and DFL components."""
+    for phase in ("train", "val"):
+        data[f"{phase}_loss"] = data[[f"{phase}/{part}_loss" for part in ("box", "cls", "dfl")]].sum(axis=1)
+    return data
+
+
 def fold_curves(task, mode):
     frames = []
     for f in FOLDS:
         path = ROOT / f"runs/{task}/{f}/{mode}/curve.csv"
         if path.exists():
             frames.append(pd.read_csv(path).rename(columns=lambda c: c.strip()).assign(fold=f))
-    return pd.concat(frames) if len(frames) == 5 else None
+    if len(frames) != len(FOLDS):
+        return None
+    data = pd.concat(frames)
+    return road_losses(data) if task == "road" else data
+
+
+def loss_summary():
+    rows = []
+    for task in ("sms", "road"):
+        x = "step" if task == "sms" else "epoch"
+        for mode in MODES:
+            data = fold_curves(task, mode)
+            if task == "sms":
+                # Full step-level diagnostics, same settings and folds as the main series.
+                diagnostic = RESULTS / "sms_diagnostics/steps.csv"
+                if diagnostic.exists():
+                    all_steps = pd.read_csv(diagnostic)
+                    data = all_steps[all_steps["mode"] == mode]
+            if data is None:
+                continue
+            groups = list(data.groupby("fold")) + [("mean", data.groupby(x)[["train_loss", "val_loss"]].mean().reset_index())]
+            for split, d in groups:
+                d = d.sort_values(x).reset_index(drop=True)
+                best, last, previous = d.loc[d.val_loss.idxmin()], d.iloc[-1], d.iloc[-2]
+                rows.append(dict(
+                    task=task, mode=mode, split=split, unit=x,
+                    min_step=int(best[x]), val_loss_min=best.val_loss, last_step=int(last[x]),
+                    train_loss_at_val_min=best.train_loss, train_loss_last=last.train_loss, val_loss_last=last.val_loss,
+                    gap_last=last.val_loss-last.train_loss,
+                    val_rise_from_min=last.val_loss-best.val_loss,
+                    train_change_last=last.train_loss-previous.train_loss,
+                    val_change_last=last.val_loss-previous.val_loss,
+                    overfit_last=bool(last.val_loss > previous.val_loss and last.train_loss < previous.train_loss),
+                ))
+    save_csv(RESULTS / "loss_summary.csv", rows)
 
 
 def curves(task):
@@ -212,8 +253,8 @@ def curves(task):
         x, cols, xlabel = "step", [("train_loss", "обучение"), ("val_loss", "проверка")], "Шаг оптимизатора"
         ylabel, metric, mlabel = "Log loss", "val_f1", "F1 spam на проверке"
     else:
-        x, cols, xlabel = "epoch", [("train/box_loss", "обучение"), ("val/box_loss", "проверка")], "Эпоха"
-        ylabel, metric, mlabel = "Box loss", "metrics/mAP50-95(B)", "mAP50–95 на проверке"
+        x, cols, xlabel = "epoch", [("train_loss", "обучение"), ("val_loss", "проверка")], "Эпоха"
+        ylabel, metric, mlabel = "Суммарные потери (box + cls + dfl)", "metrics/mAP50-95(B)", "mAP50–95 на проверке"
     data = {m: fold_curves(task, m) for m in MODES}
     data = {m: d for m, d in data.items() if d is not None}
     fig, axes = plt.subplots(2, 3, figsize=(11, 6), sharex=True, sharey=True, layout="constrained")
@@ -375,6 +416,10 @@ def main():
     save_csv(RESULTS / "costs.csv", costs)
     for task in ("sms", "road"):
         curves(task)
+    loss_summary()
+    from coursework.analysis.report_figures import long_curves
+
+    long_curves()
     if cv:
         bars(cv, final)
     print(pd.DataFrame(cv).to_string())
